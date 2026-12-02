@@ -18,10 +18,10 @@ export class VfEyebrow {
 
   get toneClass() {
     const tones: Record<string, string> = {
-      indigo: 'bg-indigo-50 text-indigo-600',
-      amber: 'bg-amber-50 text-amber-600',
-      sky: 'bg-sky-50 text-sky-700',
-      neutral: 'bg-zinc-50 text-zinc-500',
+      indigo: 'bg-vf-primary-50 text-vf-primary-600',
+      amber: 'bg-vf-warning-50 text-vf-warning-600',
+      sky: 'bg-vf-info-50 text-vf-info-700',
+      neutral: 'bg-vf-neutral-50 text-vf-neutral-500',
     };
 
     return tones[this.tone] || tones['neutral'];

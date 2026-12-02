@@ -69,6 +69,20 @@ describe('VfRenderer', () => {
         expect(component).toBeTruthy();
     });
 
+    it('shows the schema version beside the title by default', () => {
+        component.document = { ...component.document, version: '2.4.0' };
+        fixture.detectChanges();
+        const label = fixture.nativeElement.querySelector('[data-vf-version]') as HTMLElement | null;
+        expect(label?.textContent?.trim()).toBe('2.4.0');
+    });
+
+    it('hides the schema version when the host turns it off', () => {
+        component.document = { ...component.document, version: '2.4.0' };
+        component.showVersion = false;
+        fixture.detectChanges();
+        expect(fixture.nativeElement.querySelector('[data-vf-version]')).toBeNull();
+    });
+
     it('should initialize FormContext on ngOnInit', () => {
         component.metadata = { currentUser: { role: 'Manager' } };
         fixture.detectChanges();
@@ -515,11 +529,11 @@ describe('VfRenderer', () => {
 
     describe('getIntroClass()', () => {
         it('should return blue class for blue', () => {
-            expect(component.getIntroClass('blue')).toContain('blue');
+            expect(component.getIntroClass('blue')).toContain('vf-info');
         });
 
         it('should fall back to gray for unknown color', () => {
-            expect(component.getIntroClass('unknown')).toContain('zinc');
+            expect(component.getIntroClass('unknown')).toContain('vf-neutral');
         });
     });
 });

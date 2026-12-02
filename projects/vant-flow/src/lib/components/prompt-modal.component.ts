@@ -13,9 +13,9 @@ import { VfIconButton } from './shared/icon-button.component';
   imports: [CommonModule, FormsModule, VfField, VfUiPrimitivesModule, VfIconButton],
   template: `
     <div class="fixed inset-0 bg-black/50 flex items-center justify-center z-[9999] fade-in" (click)="onCancel()">
-      <div class="bg-white rounded-xl shadow-2xl w-full max-w-md mx-4 overflow-hidden zoom-in duration-200" (click)="$event.stopPropagation()">
-        <div class="flex items-center justify-between px-6 py-4 border-b border-zinc-100">
-          <h3 class="text-base font-semibold text-zinc-900">{{ title }}</h3>
+      <div class="bg-vf-surface rounded-xl shadow-2xl w-full max-w-md mx-4 overflow-hidden zoom-in duration-200" (click)="$event.stopPropagation()">
+        <div class="flex items-center justify-between px-6 py-4 border-b border-vf-neutral-100">
+          <h3 class="text-base font-semibold text-vf-neutral-900">{{ title }}</h3>
           <vf-icon-button title="Close" size="md" tone="neutral" (pressed)="onCancel()">
             <span class="text-xl leading-none">&times;</span>
           </vf-icon-button>
@@ -35,7 +35,7 @@ import { VfIconButton } from './shared/icon-button.component';
             </vf-field>
           }
         </div>
-        <div class="flex justify-end gap-2 px-6 py-4 bg-zinc-50 border-t border-zinc-100">
+        <div class="flex justify-end gap-2 px-6 py-4 bg-vf-neutral-50 border-t border-vf-neutral-100">
           @if (readOnly) {
             <button (click)="onCancel()" class="ui-btn-primary w-full sm:w-auto">Close</button>
           } @else {

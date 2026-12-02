@@ -1,8 +1,9 @@
-import { EnvironmentProviders, makeEnvironmentProviders } from '@angular/core';
+import { EnvironmentProviders, makeEnvironmentProviders, provideEnvironmentInitializer } from '@angular/core';
 import { provideMonacoEditor, NgxMonacoEditorConfig } from 'ngx-monaco-editor-v2';
 import { provideQuillConfig, QuillConfig } from 'ngx-quill';
 import QuillTableBetter from "quill-table-better";
 import { VF_LINK_HREF, VfLinkHrefResolver } from './link-href';
+import { installVfTheme } from './theme/theme';
 
 /**
  * Default configuration for Monaco Editor.
@@ -52,6 +53,11 @@ export interface VfFlowConfig {
     quill?: QuillConfig;
     /** Where a Link field's "open" button goes. Without it, Link fields have no open button. */
     linkHref?: VfLinkHrefResolver;
+    /**
+     * Add Vant Flow's theme stylesheet to the page (default true). Turn it off only when the host compiles
+     * Vant's templates with `vant-flow/theme/tailwind-preset.cjs` and imports `vant-flow/theme/tokens.css` itself.
+     */
+    injectTheme?: boolean;
 }
 
 /**
@@ -64,6 +70,7 @@ export function provideVfFlow(config?: VfFlowConfig): EnvironmentProviders {
     return makeEnvironmentProviders([
         provideMonacoEditor(config?.monaco || DEFAULT_MONACO_CONFIG),
         provideQuillConfig(config?.quill || DEFAULT_QUILL_CONFIG),
-        ...(config?.linkHref ? [{ provide: VF_LINK_HREF, useValue: config.linkHref }] : [])
+        ...(config?.linkHref ? [{ provide: VF_LINK_HREF, useValue: config.linkHref }] : []),
+        ...(config?.injectTheme === false ? [] : [provideEnvironmentInitializer(() => installVfTheme())])
     ]);
 }

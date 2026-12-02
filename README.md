@@ -312,6 +312,22 @@ registerVfScriptEditorSupport(monaco, {
 });
 ```
 
+### Theming
+
+Vant's colours are CSS variables. `provideVfFlow()` adds the defaults, which reproduce Vant's own look, plus the colour utilities its templates use, so nothing else is needed. To theme Vant, override any variable on `:root`, a theme class or a container. Values are RGB channels, so opacity variants keep working:
+
+```css
+:root {
+  --vf-primary-600: 22 137 90;  /* buttons, active states */
+  --vf-primary-50: 232 246 239; /* tinted backgrounds */
+  --vf-surface: 255 255 255;    /* cards and inputs */
+}
+```
+
+Scales: `--vf-neutral-*`, `--vf-primary-*`, `--vf-danger-*`, `--vf-success-*`, `--vf-warning-*` and `--vf-info-*` (steps 50 to 950), plus `--vf-surface`. The defaults are in `vant-flow/theme/tokens.css`.
+
+Hosts that compile Vant's templates with their own Tailwind can use the same colours in their pages with `presets: [require('vant-flow/theme/tailwind-preset.cjs')]`, import `vant-flow/theme/tokens.css`, and pass `provideVfFlow({ injectTheme: false })`.
+
 ### Baobab preset
 
 [Baobab](https://github.com/DonnC/baobab) hosts Vant Flow in its Desk. Its integration lives in a separate entry point, `vant-flow/baobab`, which plain Vant Flow apps never import or bundle:

@@ -47,10 +47,10 @@ Quill.register({ 'modules/table-better': QuillTableBetter }, true);
     <div class="field-group transition-all duration-200" [class.ui-field-error]="!validate() && (value || submitted)" [class.compact]="compact">
       @if (shouldShowLabel) {
         <label class="flex items-center justify-between mb-1.5 px-0.5">
-          <span class="text-[12.5px] text-zinc-600 tracking-tight flex items-center gap-1 font-medium">
+          <span class="text-[12.5px] text-vf-neutral-600 tracking-tight flex items-center gap-1 font-medium">
             {{ label }}
             @if (isMandatory) {
-              <span class="text-red-500 font-bold">*</span>
+              <span class="text-vf-danger-500 font-bold">*</span>
             }
             @if (field.fieldtype === 'Signature') {
               <ng-container *ngTemplateOutlet="mediaWarning; context: { $implicit: signatureMediaIssue }"></ng-container>
@@ -72,7 +72,7 @@ Quill.register({ 'modules/table-better': QuillTableBetter }, true);
                 (ngModelChange)="onValueChange($event ? 1 : 0)"
                 [disabled]="disabled">
               @if (!compact) {
-                <span class="text-xs text-zinc-600 font-medium">{{ field.label }}</span>
+                <span class="text-xs text-vf-neutral-600 font-medium">{{ field.label }}</span>
               }
             </label>
           }
@@ -92,7 +92,7 @@ Quill.register({ 'modules/table-better': QuillTableBetter }, true);
             }
           }
           @case ('Html') {
-            <div class="editor-preview rounded-lg overflow-hidden bg-white transition-all border border-zinc-200">
+            <div class="editor-preview rounded-lg overflow-hidden bg-vf-surface transition-all border border-vf-neutral-200">
               <div class="editor-preview__content" [innerHTML]="getTrustedHtml(value)"></div>
             </div>
           }
@@ -129,7 +129,7 @@ Quill.register({ 'modules/table-better': QuillTableBetter }, true);
                   [disabled]="disabled">
 
                 @if (linkLoading) {
-                  <div class="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-300">
+                  <div class="absolute right-3 top-1/2 -translate-y-1/2 text-vf-neutral-300">
                     <svg class="animate-spin" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                       <path d="M21 12a9 9 0 1 1-6.219-8.56"/>
                     </svg>
@@ -164,10 +164,10 @@ Quill.register({ 'modules/table-better': QuillTableBetter }, true);
                 }
 
                 @if (showLinkDropdown) {
-                  <div class="z-30 overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-2xl"
+                  <div class="z-30 overflow-hidden rounded-2xl border border-vf-neutral-200 bg-vf-surface shadow-2xl"
                     [ngStyle]="linkDropdownStyles">
                     @if (linkError) {
-                      <div class="px-4 py-3 text-sm text-red-600 bg-red-50 border-b border-red-100">
+                      <div class="px-4 py-3 text-sm text-vf-danger-600 bg-vf-danger-50 border-b border-vf-danger-100">
                         {{ linkError }}
                       </div>
                     }
@@ -179,22 +179,22 @@ Quill.register({ 'modules/table-better': QuillTableBetter }, true);
                             type="button"
                             (mousedown)="$event.preventDefault()"
                             (click)="selectLinkOption(item)"
-                            class="w-full text-left px-4 py-3 hover:bg-zinc-50 transition-colors border-b border-zinc-100 last:border-b-0">
-                            <div class="text-[14px] font-medium text-zinc-800 leading-tight">{{ getLinkTitle(item) }}</div>
+                            class="w-full text-left px-4 py-3 hover:bg-vf-neutral-50 transition-colors border-b border-vf-neutral-100 last:border-b-0">
+                            <div class="text-[14px] font-medium text-vf-neutral-800 leading-tight">{{ getLinkTitle(item) }}</div>
                             @if (getLinkDescription(item)) {
-                              <div class="text-[12px] text-zinc-500 mt-1 leading-snug">{{ getLinkDescription(item) }}</div>
+                              <div class="text-[12px] text-vf-neutral-500 mt-1 leading-snug">{{ getLinkDescription(item) }}</div>
                             }
                           </button>
                         }
                       </div>
                     } @else if (!linkLoading && !linkError) {
-                      <div class="px-4 py-3 text-sm text-zinc-400">
+                      <div class="px-4 py-3 text-sm text-vf-neutral-400">
                         No results found.
                       </div>
                     }
 
                     @if (linkFilterSummary.length > 0) {
-                      <div class="px-4 py-3 text-xs text-zinc-500 bg-zinc-50 border-t border-zinc-100 italic">
+                      <div class="px-4 py-3 text-xs text-vf-neutral-500 bg-vf-neutral-50 border-t border-vf-neutral-100 italic">
                         Filtered by: {{ linkFilterSummary }}
                       </div>
                     }
@@ -232,7 +232,7 @@ Quill.register({ 'modules/table-better': QuillTableBetter }, true);
                   [disabled]="disabled">
 
                 @if (linkLoading) {
-                  <div class="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-300">
+                  <div class="absolute right-3 top-1/2 -translate-y-1/2 text-vf-neutral-300">
                     <svg class="animate-spin" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                       <path d="M21 12a9 9 0 1 1-6.219-8.56"/>
                     </svg>
@@ -267,10 +267,10 @@ Quill.register({ 'modules/table-better': QuillTableBetter }, true);
                 }
 
                 @if (showLinkDropdown) {
-                  <div class="z-30 overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-2xl"
+                  <div class="z-30 overflow-hidden rounded-2xl border border-vf-neutral-200 bg-vf-surface shadow-2xl"
                     [ngStyle]="linkDropdownStyles">
                     @if (linkError) {
-                      <div class="px-4 py-3 text-sm text-red-600 bg-red-50 border-b border-red-100">
+                      <div class="px-4 py-3 text-sm text-vf-danger-600 bg-vf-danger-50 border-b border-vf-danger-100">
                         {{ linkError }}
                       </div>
                     }
@@ -282,16 +282,16 @@ Quill.register({ 'modules/table-better': QuillTableBetter }, true);
                             type="button"
                             (mousedown)="$event.preventDefault()"
                             (click)="selectLinkOption(item)"
-                            class="w-full text-left px-4 py-3 hover:bg-zinc-50 transition-colors border-b border-zinc-100 last:border-b-0">
-                            <div class="text-[14px] font-medium text-zinc-800 leading-tight">{{ getLinkTitle(item) }}</div>
+                            class="w-full text-left px-4 py-3 hover:bg-vf-neutral-50 transition-colors border-b border-vf-neutral-100 last:border-b-0">
+                            <div class="text-[14px] font-medium text-vf-neutral-800 leading-tight">{{ getLinkTitle(item) }}</div>
                             @if (getLinkDescription(item)) {
-                              <div class="text-[12px] text-zinc-500 mt-1 leading-snug">{{ getLinkDescription(item) }}</div>
+                              <div class="text-[12px] text-vf-neutral-500 mt-1 leading-snug">{{ getLinkDescription(item) }}</div>
                             }
                           </button>
                         }
                       </div>
                     } @else if (!linkLoading && !linkError) {
-                      <div class="px-4 py-3 text-sm text-zinc-400">
+                      <div class="px-4 py-3 text-sm text-vf-neutral-400">
                         No results found.
                       </div>
                     }
@@ -323,16 +323,16 @@ Quill.register({ 'modules/table-better': QuillTableBetter }, true);
           }
           @case ('Text Editor') {
             @if (compact) {
-              <div class="ui-input cursor-pointer truncate italic text-zinc-500" (click)="onInputClick($event)">
+              <div class="ui-input cursor-pointer truncate italic text-vf-neutral-500" (click)="onInputClick($event)">
                 {{ stripHtml(value) || placeholder }}
               </div>
             } @else {
               @if (disabled) {
-                <div class="editor-preview rounded-lg overflow-hidden bg-white transition-all border border-zinc-200">
+                <div class="editor-preview rounded-lg overflow-hidden bg-vf-surface transition-all border border-vf-neutral-200">
                   <div class="editor-preview__content" [innerHTML]="getReadonlyEditorHtml(value)"></div>
                 </div>
               } @else {
-                <div class="rounded-lg overflow-hidden bg-white focus-within:ring-2 focus-within:ring-indigo-50/50 transition-all border border-zinc-200">
+                <div class="rounded-lg overflow-hidden bg-vf-surface focus-within:ring-2 focus-within:ring-vf-primary-50/50 transition-all border border-vf-neutral-200">
                   <quill-editor
                     class="ql-vf-style"
                     [ngModel]="value"
@@ -389,21 +389,21 @@ Quill.register({ 'modules/table-better': QuillTableBetter }, true);
           }
           @case ('Signature') {
             @if (compact) {
-              <div class="flex items-center gap-1.5 py-1 px-2 rounded bg-zinc-50 border border-zinc-200 w-fit cursor-pointer"
+              <div class="flex items-center gap-1.5 py-1 px-2 rounded bg-vf-neutral-50 border border-vf-neutral-200 w-fit cursor-pointer"
                    (click)="onInputClick($event)">
                 @if (signatureMediaIssue) {
                   <ng-container *ngTemplateOutlet="mediaWarning; context: { $implicit: signatureMediaIssue }"></ng-container>
                 } @else if (value) {
-                  <div class="w-1.5 h-1.5 rounded-full bg-emerald-500"></div>
-                  <span class="text-[10px] font-bold text-zinc-600 uppercase tracking-tighter">Signed</span>
+                  <div class="w-1.5 h-1.5 rounded-full bg-vf-success-500"></div>
+                  <span class="text-[10px] font-bold text-vf-neutral-600 uppercase tracking-tighter">Signed</span>
                 } @else {
-                  <div class="w-1.5 h-1.5 rounded-full bg-zinc-300"></div>
-                  <span class="text-[10px] font-bold text-zinc-400 uppercase tracking-tighter">No Signature</span>
+                  <div class="w-1.5 h-1.5 rounded-full bg-vf-neutral-300"></div>
+                  <span class="text-[10px] font-bold text-vf-neutral-400 uppercase tracking-tighter">No Signature</span>
                 }
               </div>
             } @else {
               <div class="space-y-2">
-                <div class="relative bg-zinc-50 border border-zinc-200 rounded-xl overflow-hidden group/sig">
+                <div class="relative bg-vf-neutral-50 border border-vf-neutral-200 rounded-xl overflow-hidden group/sig">
                   <canvas #signatureCanvas
                     class="w-full h-40 cursor-crosshair touch-none"
                     (mousedown)="startDrawing($event)"
@@ -416,7 +416,7 @@ Quill.register({ 'modules/table-better': QuillTableBetter }, true);
                   
                   @if (!value && !isDrawing) {
                     <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
-                      <span class="text-xs text-zinc-400 font-medium">Draw your signature here</span>
+                      <span class="text-xs text-vf-neutral-400 font-medium">Draw your signature here</span>
                     </div>
                   }
   
@@ -426,7 +426,7 @@ Quill.register({ 'modules/table-better': QuillTableBetter }, true);
                   @if (value && !isDrawing && !disabled) {
                     <div class="absolute top-2 right-2 flex gap-1.5 opacity-0 group-sig:opacity-100 group-hover/sig:opacity-100 transition-opacity">
                       <vf-icon-button (pressed)="clearSignature()" 
-                        class="bg-white shadow-sm border border-zinc-200"
+                        class="bg-vf-surface shadow-sm border border-vf-neutral-200"
                         size="md" tone="danger">
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 6L6 18M6 6l12 12"/></svg>
                       </vf-icon-button>
@@ -435,8 +435,8 @@ Quill.register({ 'modules/table-better': QuillTableBetter }, true);
                 </div>
                 @if (value && signatureMediaReady && !signatureMediaIssue) {
                   <div class="flex items-center gap-2 px-1">
-                    <div class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></div>
-                    <span class="text-[10px] text-emerald-600 font-bold tracking-tight uppercase">Signature Captured</span>
+                    <div class="w-2 h-2 rounded-full bg-vf-success-500 animate-pulse"></div>
+                    <span class="text-[10px] text-vf-success-600 font-bold tracking-tight uppercase">Signature Captured</span>
                   </div>
                 }
               </div>
@@ -444,15 +444,15 @@ Quill.register({ 'modules/table-better': QuillTableBetter }, true);
           }
           @case ('Attach') {
             @if (compact) {
-              <div class="flex items-center gap-1.5 py-1 px-2 rounded bg-zinc-50 border border-zinc-200 w-fit cursor-pointer"
+              <div class="flex items-center gap-1.5 py-1 px-2 rounded bg-vf-neutral-50 border border-vf-neutral-200 w-fit cursor-pointer"
                    (click)="onInputClick($event)">
                 <ng-container *ngTemplateOutlet="mediaWarning; context: { $implicit: attachmentMediaIssue }"></ng-container>
                 @if (attachments.length > 0) {
-                  <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" class="text-indigo-600"><path d="M21.44 11.05l-9.19 9.19a6 6 0 01-8.49-8.49l9.19-9.19a4 4 0 015.66 5.66l-9.2 9.19a2 2 0 01-2.83-2.83l8.49-8.48"/></svg>
-                  <span class="text-[10px] font-bold text-zinc-600">{{ attachments.length }} {{ attachments.length === 1 ? 'file' : 'files' }}</span>
+                  <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" class="text-vf-primary-600"><path d="M21.44 11.05l-9.19 9.19a6 6 0 01-8.49-8.49l9.19-9.19a4 4 0 015.66 5.66l-9.2 9.19a2 2 0 01-2.83-2.83l8.49-8.48"/></svg>
+                  <span class="text-[10px] font-bold text-vf-neutral-600">{{ attachments.length }} {{ attachments.length === 1 ? 'file' : 'files' }}</span>
                 } @else {
-                  <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" class="text-zinc-300"><path d="M21.44 11.05l-9.19 9.19a6 6 0 01-8.49-8.49l9.19-9.19a4 4 0 015.66 5.66l-9.2 9.19a2 2 0 01-2.83-2.83l8.49-8.48"/></svg>
-                  <span class="text-[10px] font-bold text-zinc-400 uppercase tracking-tighter">Empty</span>
+                  <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" class="text-vf-neutral-300"><path d="M21.44 11.05l-9.19 9.19a6 6 0 01-8.49-8.49l9.19-9.19a4 4 0 015.66 5.66l-9.2 9.19a2 2 0 01-2.83-2.83l8.49-8.48"/></svg>
+                  <span class="text-[10px] font-bold text-vf-neutral-400 uppercase tracking-tighter">Empty</span>
                 }
               </div>
             } @else {
@@ -460,9 +460,9 @@ Quill.register({ 'modules/table-better': QuillTableBetter }, true);
                 <!-- Dropzone -->
                 @if (!disabled) {
                   <div 
-                    class="relative border-2 border-dashed border-zinc-200 rounded-xl p-6 transition-all group/drop cursor-pointer hover:border-indigo-400 hover:bg-indigo-50/30"
-                    [class.border-indigo-500]="isDraggingFile"
-                    [class.bg-indigo-50]="isDraggingFile"
+                    class="relative border-2 border-dashed border-vf-neutral-200 rounded-xl p-6 transition-all group/drop cursor-pointer hover:border-vf-primary-400 hover:bg-vf-primary-50/30"
+                    [class.border-vf-primary-500]="isDraggingFile"
+                    [class.bg-vf-primary-50]="isDraggingFile"
                     (dragover)="onDragOver($event)"
                     (dragleave)="onDragLeave($event)"
                     (drop)="onDrop($event)"
@@ -483,7 +483,7 @@ Quill.register({ 'modules/table-better': QuillTableBetter }, true);
                     @if (canShowCameraButton) {
                       <button
                         type="button"
-                        class="absolute top-3 right-3 inline-flex h-10 w-10 items-center justify-center rounded-full border border-zinc-200 bg-white/95 text-zinc-500 shadow-sm transition-all hover:border-indigo-200 hover:text-indigo-600 hover:shadow-md disabled:cursor-not-allowed disabled:opacity-60"
+                        class="absolute top-3 right-3 inline-flex h-10 w-10 items-center justify-center rounded-full border border-vf-neutral-200 bg-vf-surface/95 text-vf-neutral-500 shadow-sm transition-all hover:border-vf-primary-200 hover:text-vf-primary-600 hover:shadow-md disabled:cursor-not-allowed disabled:opacity-60"
                         (click)="triggerCameraInput($event)"
                         [disabled]="cameraButtonDisabled"
                         title="Capture image">
@@ -501,15 +501,15 @@ Quill.register({ 'modules/table-better': QuillTableBetter }, true);
                     }
 
                     <div class="flex flex-col items-center gap-2 text-center">
-                      <div class="w-10 h-10 rounded-full bg-zinc-100 flex items-center justify-center text-zinc-400 group-hover/drop:bg-indigo-100 group-hover/drop:text-indigo-600 transition-colors">
+                      <div class="w-10 h-10 rounded-full bg-vf-neutral-100 flex items-center justify-center text-vf-neutral-400 group-hover/drop:bg-vf-primary-100 group-hover/drop:text-vf-primary-600 transition-colors">
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
                       </div>
                       <div>
-                        <p class="text-[13px] text-zinc-600 font-bold">Click or drag to upload</p>
+                        <p class="text-[13px] text-vf-neutral-600 font-bold">Click or drag to upload</p>
                         @if (cameraCaptureEnabled) {
-                          <p class="mt-1 text-[10px] font-medium uppercase tracking-[0.18em] text-indigo-500">or tap the camera to capture</p>
+                          <p class="mt-1 text-[10px] font-medium uppercase tracking-[0.18em] text-vf-primary-500">or tap the camera to capture</p>
                         }
-                        <p class="text-[11px] text-zinc-400">{{ attachConfig.accept || 'All files' }} • Max {{ attachConfig.maxSizeText }}</p>
+                        <p class="text-[11px] text-vf-neutral-400">{{ attachConfig.accept || 'All files' }} • Max {{ attachConfig.maxSizeText }}</p>
                       </div>
                     </div>
                   </div>
@@ -519,8 +519,8 @@ Quill.register({ 'modules/table-better': QuillTableBetter }, true);
                     </div>
                   }
                 } @else if (attachments.length === 0) {
-                  <div class="p-4 bg-zinc-50 border border-zinc-100 rounded-xl text-center">
-                    <p class="text-[11px] text-zinc-400 font-bold uppercase tracking-widest italic">No files attached</p>
+                  <div class="p-4 bg-vf-neutral-50 border border-vf-neutral-100 rounded-xl text-center">
+                    <p class="text-[11px] text-vf-neutral-400 font-bold uppercase tracking-widest italic">No files attached</p>
                   </div>
                 }
   
@@ -528,24 +528,24 @@ Quill.register({ 'modules/table-better': QuillTableBetter }, true);
                 @if (attachments.length > 0) {
                   <div class="space-y-2">
                     @for (file of attachments; track file; let i = $index) {
-                      <div class="flex items-center justify-between p-2.5 bg-white border border-zinc-100 rounded-lg group/file hover:border-zinc-200 transition-all shadow-sm">
+                      <div class="flex items-center justify-between p-2.5 bg-vf-surface border border-vf-neutral-100 rounded-lg group/file hover:border-vf-neutral-200 transition-all shadow-sm">
                         <div class="flex items-center gap-3 min-w-0">
                           <!-- Preview Icon -->
-                          <div class="w-9 h-9 rounded-md bg-zinc-50 flex items-center justify-center shrink-0 overflow-hidden">
+                          <div class="w-9 h-9 rounded-md bg-vf-neutral-50 flex items-center justify-center shrink-0 overflow-hidden">
                             @if (isImage(file.type) && !mediaIssue(file)) {
                               @if (getMediaUrl(file); as mediaUrl) {
                                 <img [src]="mediaUrl" [alt]="file.name || 'Attachment'" class="w-full h-full object-cover" (error)="markMediaUnavailable(file, 'Image preview unavailable')">
                               }
                             } @else {
-                              <svg class="text-zinc-400" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                              <svg class="text-vf-neutral-400" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
                             }
                           </div>
                           <div class="min-w-0">
                             <div class="flex items-center gap-1.5 mb-1">
-                              <p class="text-[12px] font-bold text-zinc-700 truncate leading-none">{{ file.name }}</p>
+                              <p class="text-[12px] font-bold text-vf-neutral-700 truncate leading-none">{{ file.name }}</p>
                               <ng-container *ngTemplateOutlet="mediaWarning; context: { $implicit: mediaIssue(file) }"></ng-container>
                             </div>
-                            <p class="text-[10px] text-zinc-400 font-medium tracking-tight uppercase">{{ getFileSize(file.size) }}</p>
+                            <p class="text-[10px] text-vf-neutral-400 font-medium tracking-tight uppercase">{{ getFileSize(file.size) }}</p>
                           </div>
                         </div>
                         <div class="flex items-center gap-1 transition-opacity" 
@@ -593,7 +593,7 @@ Quill.register({ 'modules/table-better': QuillTableBetter }, true);
 
               @if (showInlineActionLink) {
                 <a
-                  class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-indigo-600 hover:text-indigo-700"
+                  class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-vf-primary-600 hover:text-vf-primary-700"
                   [href]="actionableHref!"
                   target="_blank"
                   rel="noopener noreferrer"
@@ -607,7 +607,7 @@ Quill.register({ 'modules/table-better': QuillTableBetter }, true);
 
         @if (field.description) {
           <div class="mt-1.5 px-0.5">
-            <span class="text-[10.5px] text-zinc-400 font-normal leading-relaxed italic block tracking-tight">{{ field.description }}</span>
+            <span class="text-[10.5px] text-vf-neutral-400 font-normal leading-relaxed italic block tracking-tight">{{ field.description }}</span>
           </div>
         }
 
@@ -618,9 +618,9 @@ Quill.register({ 'modules/table-better': QuillTableBetter }, true);
     </div>
   `,
   styles: [`
-    .vf-media-warning { position:relative; display:inline-flex; flex-shrink:0; align-items:center; justify-content:center; width:14px; height:14px; border-radius:50%; background:#fff7ed; color:#c2410c; border:1px solid #fdba74; font:bold 10px/1 sans-serif; cursor:help; }
-    .vf-media-warning:focus-visible { outline:2px solid #fb923c; outline-offset:2px; }
-    .vf-media-warning-tooltip { display:none; position:absolute; z-index:30; top:calc(100% + 5px); left:0; width:max-content; max-width:220px; padding:5px 8px; border-radius:5px; background:#292524; color:#fff; font:normal 11px/1.4 sans-serif; white-space:normal; }
+    .vf-media-warning { position:relative; display:inline-flex; flex-shrink:0; align-items:center; justify-content:center; width:14px; height:14px; border-radius:50%; background:rgb(var(--vf-warning-50)); color:rgb(var(--vf-warning-700)); border:1px solid rgb(var(--vf-warning-300)); font:bold 10px/1 sans-serif; cursor:help; }
+    .vf-media-warning:focus-visible { outline:2px solid rgb(var(--vf-warning-400)); outline-offset:2px; }
+    .vf-media-warning-tooltip { display:none; position:absolute; z-index:30; top:calc(100% + 5px); left:0; width:max-content; max-width:220px; padding:5px 8px; border-radius:5px; background:rgb(var(--vf-neutral-800)); color:#fff; font:normal 11px/1.4 sans-serif; white-space:normal; }
     .vf-media-warning:hover .vf-media-warning-tooltip, .vf-media-warning:focus .vf-media-warning-tooltip { display:block; }
     .ui-input, .ui-textarea, .ui-select {
       @apply w-full transition-all duration-300;
@@ -632,12 +632,12 @@ Quill.register({ 'modules/table-better': QuillTableBetter }, true);
 
     /* Normal mode */
     :not(.compact) .ui-input, :not(.compact) .ui-textarea, :not(.compact) .ui-select {
-      @apply bg-zinc-50/50 border-zinc-200 focus:bg-white focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-300;
+      @apply bg-vf-neutral-50/50 border-vf-neutral-200 focus:bg-vf-surface focus:ring-4 focus:ring-vf-primary-500/10 focus:border-vf-primary-300;
     }
 
     /* Compact mode (for tables) */
     .field-group.compact .ui-input, .field-group.compact .ui-textarea, .field-group.compact .ui-select {
-      @apply bg-transparent border-0 focus:ring-0 focus:bg-white rounded hover:bg-zinc-100/50 text-xs;
+      @apply bg-transparent border-0 focus:ring-0 focus:bg-vf-surface rounded hover:bg-vf-neutral-100/50 text-xs;
       min-height: 2.1rem;
       padding: 0.35rem 0.5rem;
       line-height: 1.1rem;
@@ -654,17 +654,17 @@ Quill.register({ 'modules/table-better': QuillTableBetter }, true);
     }
 
     .ui-field-error .ui-input, .ui-field-error .ui-textarea, .ui-field-error .ui-select {
-      @apply border-red-500 bg-red-50/30 focus:ring-red-500/10 !important;
+      @apply border-vf-danger-500 bg-vf-danger-50/30 focus:ring-vf-danger-500/10 !important;
     }
 
     ::ng-deep .ql-vf-style .ql-toolbar {
-      @apply bg-zinc-50 border-0 border-b border-zinc-200 py-2 px-3 !important;
+      @apply bg-vf-neutral-50 border-0 border-b border-vf-neutral-200 py-2 px-3 !important;
     }
     ::ng-deep .ql-vf-style.ql-snow {
       @apply border-0 !important;
     }
     ::ng-deep .ql-vf-style .ql-container {
-      @apply border-0 text-zinc-700 font-sans !important;
+      @apply border-0 text-vf-neutral-700 font-sans !important;
       font-size: 13.5px;
       min-height: 150px !important;
     }
@@ -679,20 +679,20 @@ Quill.register({ 'modules/table-better': QuillTableBetter }, true);
       margin-bottom: 1rem;
     }
     ::ng-deep .ql-editor table td {
-      border: 1px solid #e2e8f0 !important;
+      border: 1px solid rgb(var(--vf-neutral-200)) !important;
       padding: 8px !important;
       min-width: 50px;
     }
 
     /* Read-only Text Editor Preview */
     .editor-preview__content {
-      @apply px-4 py-3 text-zinc-700 leading-relaxed;
+      @apply px-4 py-3 text-vf-neutral-700 leading-relaxed;
       min-height: 110px;
       font-size: 13.5px;
     }
     .editor-preview__content:empty::before {
       content: 'No content';
-      @apply text-zinc-400 italic;
+      @apply text-vf-neutral-400 italic;
     }
     .editor-preview__content ::ng-deep p {
       margin: 0 0 0.75rem;
@@ -708,13 +708,13 @@ Quill.register({ 'modules/table-better': QuillTableBetter }, true);
     }
     .editor-preview__content ::ng-deep th,
     .editor-preview__content ::ng-deep td {
-      border: 1px solid #d4d4d8;
+      border: 1px solid rgb(var(--vf-neutral-300));
       padding: 0.55rem 0.7rem;
       vertical-align: top;
       text-align: left;
     }
     .editor-preview__content ::ng-deep th {
-      @apply bg-zinc-50 font-semibold text-zinc-800;
+      @apply bg-vf-neutral-50 font-semibold text-vf-neutral-800;
     }
     .editor-preview__content ::ng-deep ul,
     .editor-preview__content ::ng-deep ol {
@@ -722,13 +722,13 @@ Quill.register({ 'modules/table-better': QuillTableBetter }, true);
       padding-left: 1rem;
     }
     .editor-preview__content ::ng-deep blockquote {
-      border-left: 3px solid #cbd5e1;
+      border-left: 3px solid rgb(var(--vf-neutral-300));
       margin: 0.75rem 0;
       padding-left: 0.9rem;
-      color: #52525b;
+      color: rgb(var(--vf-neutral-600));
     }
     .editor-preview__content ::ng-deep pre {
-      @apply bg-zinc-950 text-emerald-300 rounded-xl;
+      @apply bg-vf-neutral-950 text-vf-success-300 rounded-xl;
       padding: 0.85rem 1rem;
       overflow-x: auto;
       margin: 0.75rem 0;
@@ -936,11 +936,11 @@ export class VfField implements AfterViewInit, OnInit, DoCheck {
       case 'unsupported':
       case 'unavailable':
       case 'error':
-        return 'border-amber-200 bg-amber-50 text-amber-700';
+        return 'border-vf-warning-200 bg-vf-warning-50 text-vf-warning-700';
       case 'ready':
-        return 'border-emerald-200 bg-emerald-50 text-emerald-700';
+        return 'border-vf-success-200 bg-vf-success-50 text-vf-success-700';
       default:
-        return 'border-zinc-200 bg-zinc-50 text-zinc-500';
+        return 'border-vf-neutral-200 bg-vf-neutral-50 text-vf-neutral-500';
     }
   }
 
@@ -985,8 +985,8 @@ export class VfField implements AfterViewInit, OnInit, DoCheck {
   getButtonClass(options?: string) {
     const isPrimary = options === 'Primary';
     return isPrimary
-      ? 'bg-indigo-600 text-white hover:bg-indigo-700 shadow-indigo-100'
-      : 'bg-white border border-zinc-200 text-zinc-600 hover:bg-zinc-50 hover:border-zinc-300';
+      ? 'bg-vf-primary-600 text-white hover:bg-vf-primary-700 shadow-vf-primary-100'
+      : 'bg-vf-surface border border-vf-neutral-200 text-vf-neutral-600 hover:bg-vf-neutral-50 hover:border-vf-neutral-300';
   }
 
   // ── Link Field Logic ─────────────────────────────────────────

@@ -30,24 +30,24 @@ type RightTab = 'properties' | 'script';
     VfDashedAction, VfEmptyState, VfEyebrow, VfIconButton, VfTopSheet
   ],
   template: `
-  <div class="flex flex-col h-full bg-zinc-100 overflow-hidden">
+  <div class="flex flex-col h-full bg-vf-neutral-100 overflow-hidden">
     <!-- ── Top Toolbar ─────────────────────────────────────── -->
-    <header class="z-30 h-12 bg-white border-b border-zinc-200 flex items-center px-4 gap-3 shrink-0 shadow-sm">
+    <header class="z-30 h-12 bg-vf-surface border-b border-vf-neutral-200 flex items-center px-4 gap-3 shrink-0 shadow-sm">
       <!-- Logo / Title -->
       <div class="flex items-center gap-2 mr-4">
-        <div class="w-7 h-7 rounded-md bg-indigo-600 flex items-center justify-center shrink-0">
+        <div class="w-7 h-7 rounded-md bg-vf-primary-600 flex items-center justify-center shrink-0">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5">
             <rect x="3" y="3" width="18" height="18" rx="2"/>
             <path d="M9 9h6M9 12h6M9 15h4"/>
           </svg>
         </div>
-        <span class="text-sm font-semibold text-zinc-800">VantFlow</span>
+        <span class="text-sm font-semibold text-vf-neutral-800">VantFlow</span>
       </div>
 
       <!-- Document Name edit -->
       <input
-        class="text-sm font-medium bg-transparent border-none outline-none text-zinc-700 w-48
-               hover:bg-zinc-50 focus:bg-white focus:border focus:border-zinc-200 focus:px-2 focus:rounded-md px-1 py-1 transition-all"
+        class="text-sm font-medium bg-transparent border-none outline-none text-vf-neutral-700 w-48
+               hover:bg-vf-neutral-50 focus:bg-vf-surface focus:border focus:border-vf-neutral-200 focus:px-2 focus:rounded-md px-1 py-1 transition-all"
         [ngModel]="state.document().name"
         (ngModelChange)="state.setDocumentName($event)"
         placeholder="Document Name"
@@ -56,19 +56,19 @@ type RightTab = 'properties' | 'script';
       <div class="flex-1"></div>
 
       <!-- Stats -->
-      <span class="text-xs text-zinc-400 hidden md:block">
+      <span class="text-xs text-vf-neutral-400 hidden md:block">
         {{ fieldCount() }} fields &bull; {{ sectionCount() }} sections
       </span>
 
       <!-- Mode toggle -->
-      <div class="flex items-center bg-zinc-100 rounded-lg p-0.5 gap-0.5">
+      <div class="flex items-center bg-vf-neutral-100 rounded-lg p-0.5 gap-0.5">
         <button
           (click)="setMode('builder')"
           class="px-3 py-1.5 text-xs font-medium rounded-md transition-all"
-          [class.bg-white]="state.mode() === 'builder'"
+          [class.bg-vf-surface]="state.mode() === 'builder'"
           [class.shadow-sm]="state.mode() === 'builder'"
-          [class.text-zinc-900]="state.mode() === 'builder'"
-          [class.text-zinc-500]="state.mode() !== 'builder'"
+          [class.text-vf-neutral-900]="state.mode() === 'builder'"
+          [class.text-vf-neutral-500]="state.mode() !== 'builder'"
         >
           <span class="flex items-center gap-1.5">
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 9h6M9 12h6"/></svg>
@@ -78,10 +78,10 @@ type RightTab = 'properties' | 'script';
         <button
           (click)="setMode('preview')"
           class="px-3 py-1.5 text-xs font-medium rounded-md transition-all"
-          [class.bg-white]="state.mode() === 'preview'"
+          [class.bg-vf-surface]="state.mode() === 'preview'"
           [class.shadow-sm]="state.mode() === 'preview'"
-          [class.text-zinc-900]="state.mode() === 'preview'"
-          [class.text-zinc-500]="state.mode() !== 'preview'"
+          [class.text-vf-neutral-900]="state.mode() === 'preview'"
+          [class.text-vf-neutral-500]="state.mode() !== 'preview'"
         >
           <span class="flex items-center gap-1.5">
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
@@ -92,11 +92,11 @@ type RightTab = 'properties' | 'script';
 
       <!-- Import / Export -->
       <div class="flex items-center gap-2">
-        <button (click)="showImport = !showImport" class="ui-btn-ghost ui-btn-sm gap-1.5" [class.bg-zinc-100]="showImport">
+        <button (click)="showImport = !showImport" class="ui-btn-ghost ui-btn-sm gap-1.5" [class.bg-vf-neutral-100]="showImport">
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 10 12 15 7 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
           Import
         </button>
-        <button (click)="showExport = !showExport" class="ui-btn-secondary ui-btn-sm gap-1.5" [class.bg-zinc-100]="showExport">
+        <button (click)="showExport = !showExport" class="ui-btn-secondary ui-btn-sm gap-1.5" [class.bg-vf-neutral-100]="showExport">
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
           Export
         </button>
@@ -109,7 +109,7 @@ type RightTab = 'properties' | 'script';
         title="Import Document Schema"
         description="Paste your previously exported Document JSON schema to load the builder state."
         (closed)="showImport = false">
-          <textarea #importArea class="w-full h-64 bg-zinc-50 border border-zinc-200 rounded-lg p-4 font-mono text-xs focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 outline-none transition-all"
+          <textarea #importArea class="w-full h-64 bg-vf-neutral-50 border border-vf-neutral-200 rounded-lg p-4 font-mono text-xs focus:ring-2 focus:ring-vf-primary-500/20 focus:border-vf-primary-500 outline-none transition-all"
             placeholder='{ "name": "Form Name", "sections": [...] }'></textarea>
           <div class="flex justify-end gap-3">
             <button (click)="showImport = false" class="ui-btn-secondary">Cancel</button>
@@ -124,7 +124,7 @@ type RightTab = 'properties' | 'script';
         title="Export Document Schema"
         description="Preview and copy your form schema, or download it as a JSON file."
         (closed)="showExport = false">
-          <pre class="w-full h-64 overflow-auto bg-zinc-900 text-indigo-300 rounded-lg p-4 font-mono text-[11px] select-all leading-relaxed">{{ state.document() | json }}</pre>
+          <pre class="w-full h-64 overflow-auto bg-vf-neutral-900 text-vf-primary-300 rounded-lg p-4 font-mono text-[11px] select-all leading-relaxed">{{ state.document() | json }}</pre>
           <div class="flex justify-end gap-3">
             <button (click)="showExport = false" class="ui-btn-secondary">Close</button>
             <button (click)="downloadJson()" class="ui-btn-primary px-8">Download JSON File</button>
@@ -137,18 +137,18 @@ type RightTab = 'properties' | 'script';
       <div class="flex flex-1 min-h-0 relative">
         <!-- LEFT: Field Palette -->
         <aside 
-          class="shrink-0 bg-white border-r border-zinc-200 flex flex-col overflow-hidden transition-all duration-300 ease-in-out relative group"
+          class="shrink-0 bg-vf-surface border-r border-vf-neutral-200 flex flex-col overflow-hidden transition-all duration-300 ease-in-out relative group"
           [style.width.px]="leftSidebarVisible() ? 208 : 0"
         >
           <!-- Form Settings Trigger -->
-          <div class="px-3 py-4 border-b border-zinc-100 shrink-0">
+          <div class="px-3 py-4 border-b border-vf-neutral-100 shrink-0">
             <button 
               (click)="state.selectFormSettings()"
               class="w-full flex items-center justify-between px-3 py-2 rounded-lg transition-all group/btn"
-              [class.bg-indigo-50]="state.showFormSettings()"
-              [class.text-indigo-600]="state.showFormSettings()"
-              [class.text-zinc-500]="!state.showFormSettings()"
-              [class.hover:bg-zinc-50]="!state.showFormSettings()"
+              [class.bg-vf-primary-50]="state.showFormSettings()"
+              [class.text-vf-primary-600]="state.showFormSettings()"
+              [class.text-vf-neutral-500]="!state.showFormSettings()"
+              [class.hover:bg-vf-neutral-50]="!state.showFormSettings()"
             >
               <div class="flex items-center gap-2.5">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="group-hover/btn:rotate-45 transition-transform duration-500">
@@ -165,7 +165,7 @@ type RightTab = 'properties' | 'script';
           <!-- Collapse Toggle Left -->
           <button 
             (click)="leftSidebarVisible.set(!leftSidebarVisible())"
-            class="absolute top-1/2 -right-3 -translate-y-1/2 w-6 h-12 bg-white border border-zinc-200 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 hover:bg-zinc-50 transition-all shadow-sm z-10"
+            class="absolute top-1/2 -right-3 -translate-y-1/2 w-6 h-12 bg-vf-surface border border-vf-neutral-200 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 hover:bg-vf-neutral-50 transition-all shadow-sm z-10"
           >
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" [class.rotate-180]="!leftSidebarVisible()">
               <polyline points="15 18 9 12 15 6"></polyline>
@@ -176,9 +176,9 @@ type RightTab = 'properties' | 'script';
         @if (!leftSidebarVisible()) {
           <button 
             (click)="leftSidebarVisible.set(true)"
-            class="absolute left-0 top-1/2 -translate-y-1/2 w-4 h-12 bg-white border border-l-0 border-zinc-200 rounded-r-md flex items-center justify-center hover:bg-zinc-50 transition-all shadow-sm z-20 group"
+            class="absolute left-0 top-1/2 -translate-y-1/2 w-4 h-12 bg-vf-surface border border-l-0 border-vf-neutral-200 rounded-r-md flex items-center justify-center hover:bg-vf-neutral-50 transition-all shadow-sm z-20 group"
           >
-            <div class="w-1 h-3 bg-zinc-300 rounded-full group-hover:bg-indigo-400"></div>
+            <div class="w-1 h-3 bg-vf-neutral-300 rounded-full group-hover:bg-vf-primary-400"></div>
           </button>
         }
 
@@ -189,34 +189,34 @@ type RightTab = 'properties' | 'script';
             <div class="flex gap-4 h-full min-h-[500px]">
               <!-- Step List Sidebar -->
               <div class="w-48 shrink-0 flex flex-col gap-2">
-                <div class="text-[10px] font-bold text-zinc-400 uppercase tracking-widest px-2 mb-1">Steps</div>
+                <div class="text-[10px] font-bold text-vf-neutral-400 uppercase tracking-widest px-2 mb-1">Steps</div>
                 @for (step of state.document().steps; track step.id; let i = $index) {
                   <div 
                     (click)="state.selectStep(step.id)"
                     class="group flex items-center justify-between px-3 py-2 rounded-lg cursor-pointer transition-all border"
-                    [class.bg-white]="state.selectedStepId() === step.id"
-                    [class.border-indigo-200]="state.selectedStepId() === step.id"
+                    [class.bg-vf-surface]="state.selectedStepId() === step.id"
+                    [class.border-vf-primary-200]="state.selectedStepId() === step.id"
                     [class.shadow-sm]="state.selectedStepId() === step.id"
-                    [class.bg-zinc-50]="state.selectedStepId() !== step.id"
+                    [class.bg-vf-neutral-50]="state.selectedStepId() !== step.id"
                     [class.border-transparent]="state.selectedStepId() !== step.id"
                   >
                     <div class="flex items-center gap-2 overflow-hidden">
-                      <span class="text-[10px] font-mono text-zinc-400 w-4">{{ i + 1 }}</span>
-                      <span class="text-xs font-medium truncate" [class.text-indigo-600]="state.selectedStepId() === step.id">{{ step.title }}</span>
+                      <span class="text-[10px] font-mono text-vf-neutral-400 w-4">{{ i + 1 }}</span>
+                      <span class="text-xs font-medium truncate" [class.text-vf-primary-600]="state.selectedStepId() === step.id">{{ step.title }}</span>
                     </div>
                     <vf-icon-button (pressed)="state.removeStep(step.id); $event.stopPropagation()" class="opacity-0 group-hover:opacity-100 transition-opacity" tone="danger">
                       <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
                     </vf-icon-button>
                   </div>
                 }
-                <button (click)="state.addStep()" class="mt-2 text-[10px] font-bold text-indigo-500 hover:text-indigo-600 px-2 flex items-center gap-1">
+                <button (click)="state.addStep()" class="mt-2 text-[10px] font-bold text-vf-primary-500 hover:text-vf-primary-600 px-2 flex items-center gap-1">
                   <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
                   ADD STEP
                 </button>
               </div>
 
               <!-- Step Content (Sections) -->
-              <div class="flex-1 bg-white/50 rounded-xl border-2 border-dashed border-zinc-200 p-4">
+              <div class="flex-1 bg-vf-surface/50 rounded-xl border-2 border-dashed border-vf-neutral-200 p-4">
                 @if (state.selectedStep()) {
                   @for (section of state.selectedStep()!.sections; track section.id) {
                     <vf-canvas-section
@@ -230,7 +230,7 @@ type RightTab = 'properties' | 'script';
                     (pressed)="state.addSection(state.selectedStepId()!)">
                   </vf-dashed-action>
                 } @else {
-                  <div class="h-full flex flex-col items-center justify-center text-zinc-400 text-sm italic">
+                  <div class="h-full flex flex-col items-center justify-center text-vf-neutral-400 text-sm italic">
                     Select a step to edit its contents
                   </div>
                 }
@@ -265,56 +265,56 @@ type RightTab = 'properties' | 'script';
 
         <!-- RIGHT: Tools panel -->
         <div 
-          class="w-1 cursor-col-resize hover:bg-indigo-500/50 transition-colors z-20 shrink-0"
+          class="w-1 cursor-col-resize hover:bg-vf-primary-500/50 transition-colors z-20 shrink-0"
           (mousedown)="startResize($event)"
-          [class.bg-indigo-500]="isResizing()"
+          [class.bg-vf-primary-500]="isResizing()"
         ></div>
 
         @if (!rightSidebarVisible()) {
           <button 
             (click)="rightSidebarVisible.set(true)"
-            class="absolute right-0 top-1/2 -translate-y-1/2 w-4 h-12 bg-white border border-r-0 border-zinc-200 rounded-l-md flex items-center justify-center hover:bg-zinc-50 transition-all shadow-sm z-20 group"
+            class="absolute right-0 top-1/2 -translate-y-1/2 w-4 h-12 bg-vf-surface border border-r-0 border-vf-neutral-200 rounded-l-md flex items-center justify-center hover:bg-vf-neutral-50 transition-all shadow-sm z-20 group"
           >
-            <div class="w-1 h-3 bg-zinc-300 rounded-full group-hover:bg-indigo-400"></div>
+            <div class="w-1 h-3 bg-vf-neutral-300 rounded-full group-hover:bg-vf-primary-400"></div>
           </button>
         }
 
         <aside 
-          class="shrink-0 bg-white border-l border-zinc-200 flex flex-col overflow-hidden transition-all duration-300 ease-in-out relative group"
+          class="shrink-0 bg-vf-surface border-l border-vf-neutral-200 flex flex-col overflow-hidden transition-all duration-300 ease-in-out relative group"
           [style.width.px]="rightSidebarVisible() ? sidebarWidth() : 0"
         >
           <!-- Collapse Toggle Right -->
           <button 
             (click)="rightSidebarVisible.set(!rightSidebarVisible())"
-            class="absolute top-1/2 -left-3 -translate-y-1/2 w-6 h-12 bg-white border border-zinc-200 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 hover:bg-zinc-50 transition-all shadow-sm z-10"
+            class="absolute top-1/2 -left-3 -translate-y-1/2 w-6 h-12 bg-vf-surface border border-vf-neutral-200 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 hover:bg-vf-neutral-50 transition-all shadow-sm z-10"
           >
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" [class.rotate-180]="rightSidebarVisible()">
                <polyline points="15 18 9 12 15 6"></polyline>
             </svg>
           </button>
           <!-- Tab bar -->
-          <div class="flex border-b border-zinc-100 shrink-0">
+          <div class="flex border-b border-vf-neutral-100 shrink-0">
             <button
               (click)="rightTab = 'properties'"
               class="flex-1 py-2.5 text-xs font-medium transition-colors"
-              [class.text-indigo-600]="rightTab === 'properties'"
+              [class.text-vf-primary-600]="rightTab === 'properties'"
               [class.border-b-2]="rightTab === 'properties'"
-              [class.border-indigo-500]="rightTab === 'properties'"
-              [class.text-zinc-400]="rightTab !== 'properties'"
+              [class.border-vf-primary-500]="rightTab === 'properties'"
+              [class.text-vf-neutral-400]="rightTab !== 'properties'"
             >Properties</button>
             @if (showScriptEditor && state.showFormSettings()) {
               <button
                 (click)="rightTab = 'script'"
-                class="flex-1 py-2.5 text-xs font-medium transition-colors border-l border-zinc-100"
-                [class.text-indigo-600]="rightTab === 'script'"
+                class="flex-1 py-2.5 text-xs font-medium transition-colors border-l border-vf-neutral-100"
+                [class.text-vf-primary-600]="rightTab === 'script'"
                 [class.border-b-2]="rightTab === 'script'"
-                [class.border-indigo-500]="rightTab === 'script'"
-                [class.text-zinc-400]="rightTab !== 'script'"
+                [class.border-vf-primary-500]="rightTab === 'script'"
+                [class.text-vf-neutral-400]="rightTab !== 'script'"
               >
                 <span class="flex items-center justify-center gap-1">
                   Script
                   @if (state.activeClientScript().trim()) {
-                    <span class="w-1.5 h-1.5 rounded-full bg-green-400 inline-block"></span>
+                    <span class="w-1.5 h-1.5 rounded-full bg-vf-success-400 inline-block"></span>
                   }
                 </span>
               </button>
@@ -333,17 +333,17 @@ type RightTab = 'properties' | 'script';
       </div>
     } @else {
       <!-- PREVIEW MODE -->
-      <div class="flex-1 overflow-y-auto bg-zinc-50 flex flex-col items-center">
-        <div class="w-full px-4 py-3 bg-amber-50 border-b border-amber-200 flex items-center gap-2">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-amber-600"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-          <span class="text-xs font-medium text-amber-700">Preview Mode — Client scripts are active. Changes made here won't affect the builder.</span>
+      <div class="flex-1 overflow-y-auto bg-vf-neutral-50 flex flex-col items-center">
+        <div class="w-full px-4 py-3 bg-vf-warning-50 border-b border-vf-warning-200 flex items-center gap-2">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-vf-warning-600"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          <span class="text-xs font-medium text-vf-warning-700">Preview Mode — Client scripts are active. Changes made here won't affect the builder.</span>
         </div>
         
         <div class="w-full max-w-6xl px-4 pt-6">
-          <div class="rounded-2xl border border-sky-200 bg-white shadow-sm overflow-hidden">
+          <div class="rounded-2xl border border-vf-info-200 bg-vf-surface shadow-sm overflow-hidden">
             <button
               type="button"
-              class="w-full px-5 py-4 bg-sky-50/80 flex items-start justify-between gap-4 text-left transition-colors hover:bg-sky-50"
+              class="w-full px-5 py-4 bg-vf-info-50/80 flex items-start justify-between gap-4 text-left transition-colors hover:bg-vf-info-50"
               aria-controls="preview-metadata-panel"
               [attr.aria-expanded]="previewMetadataExpanded()"
               (click)="togglePreviewMetadata()"
@@ -353,33 +353,33 @@ type RightTab = 'properties' | 'script';
                   <vf-eyebrow label="Test frm.metadata" tone="sky"></vf-eyebrow>
                   <vf-eyebrow label="Preview Only" tone="sky"></vf-eyebrow>
                 </div>
-                <p class="text-xs text-sky-900/80 mt-2">This JSON feeds <code>frm.metadata</code> in preview so scripts that depend on host metadata can run correctly. It is not saved to the schema or included in export.</p>
+                <p class="text-xs text-vf-info-900/80 mt-2">This JSON feeds <code>frm.metadata</code> in preview so scripts that depend on host metadata can run correctly. It is not saved to the schema or included in export.</p>
               </div>
-              <div class="flex items-center gap-2 text-sky-700 pt-0.5 shrink-0">
+              <div class="flex items-center gap-2 text-vf-info-700 pt-0.5 shrink-0">
                 <span class="text-[11px] font-semibold uppercase tracking-[0.18em]">{{ previewMetadataExpanded() ? 'Collapse' : 'Expand' }}</span>
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="transition-transform" [class.rotate-180]="previewMetadataExpanded()"><path d="m6 9 6 6 6-6"/></svg>
               </div>
             </button>
 
             @if (previewMetadataExpanded()) {
-              <div id="preview-metadata-panel" class="p-5 space-y-3 border-t border-sky-100">
+              <div id="preview-metadata-panel" class="p-5 space-y-3 border-t border-vf-info-100">
                 <textarea
-                  class="w-full min-h-44 rounded-xl border bg-zinc-950 text-emerald-300 font-mono text-[11px] leading-relaxed p-4 outline-none transition-all"
-                  [class.border-red-300]="previewMetadataError"
-                  [class.focus:border-red-400]="previewMetadataError"
-                  [class.border-zinc-800]="!previewMetadataError"
-                  [class.focus:border-sky-400]="!previewMetadataError"
+                  class="w-full min-h-44 rounded-xl border bg-vf-neutral-950 text-vf-success-300 font-mono text-[11px] leading-relaxed p-4 outline-none transition-all"
+                  [class.border-vf-danger-300]="previewMetadataError"
+                  [class.focus:border-vf-danger-400]="previewMetadataError"
+                  [class.border-vf-neutral-800]="!previewMetadataError"
+                  [class.focus:border-vf-info-400]="!previewMetadataError"
                   [ngModel]="previewMetadataInput"
                   (ngModelChange)="onPreviewMetadataInput($event)"
                   placeholder="{&#10;  &quot;currentUser&quot;: { &quot;role&quot;: &quot;Manager&quot; }&#10;}">
                 </textarea>
 
                 @if (previewMetadataError) {
-                  <div class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-xs text-red-700">
+                  <div class="rounded-xl border border-vf-danger-200 bg-vf-danger-50 px-4 py-3 text-xs text-vf-danger-700">
                     {{ previewMetadataError }}
                   </div>
                 } @else {
-                  <div class="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs text-emerald-700">
+                  <div class="rounded-xl border border-vf-success-200 bg-vf-success-50 px-4 py-3 text-xs text-vf-success-700">
                     Preview is using the JSON above as the current runtime metadata object.
                   </div>
                 }
@@ -395,15 +395,15 @@ type RightTab = 'properties' | 'script';
           (formAction)="onFormAction($event)"></vf-renderer>
 
         @if (lastSubmittedData) {
-          <div class="w-full max-w-3xl px-4 py-8 border-t border-zinc-200 mt-auto bg-white shadow-inner animate-in slide-in-from-bottom-4 duration-300">
+          <div class="w-full max-w-3xl px-4 py-8 border-t border-vf-neutral-200 mt-auto bg-vf-surface shadow-inner animate-in slide-in-from-bottom-4 duration-300">
             <div class="flex items-center justify-between mb-4">
               <div class="flex items-center gap-2">
-                <span class="w-2 h-2 rounded-full bg-green-500"></span>
-                <h4 class="text-xs font-bold uppercase tracking-widest text-zinc-400">Submission Payload (Live Simulation)</h4>
+                <span class="w-2 h-2 rounded-full bg-vf-success-500"></span>
+                <h4 class="text-xs font-bold uppercase tracking-widest text-vf-neutral-400">Submission Payload (Live Simulation)</h4>
               </div>
-              <button (click)="lastSubmittedData = null" class="text-[10px] text-zinc-400 hover:text-zinc-600 underline">Clear</button>
+              <button (click)="lastSubmittedData = null" class="text-[10px] text-vf-neutral-400 hover:text-vf-neutral-600 underline">Clear</button>
             </div>
-            <pre class="w-full text-[11px] text-green-600 font-mono bg-zinc-50 p-4 rounded-lg border border-zinc-200 overflow-auto max-h-64">{{ lastSubmittedData | json }}</pre>
+            <pre class="w-full text-[11px] text-vf-success-600 font-mono bg-vf-neutral-50 p-4 rounded-lg border border-vf-neutral-200 overflow-auto max-h-64">{{ lastSubmittedData | json }}</pre>
           </div>
         }
       </div>

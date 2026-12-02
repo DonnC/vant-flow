@@ -130,6 +130,7 @@ The renderer converts external input into runtime form state, then later convert
 Supported inputs:
 
 - `runFormScripts`
+- `showVersion` (default `true`): shows the schema version beside the form title
 - `readonlyFields`
 - `hiddenFields`
 - `disabledActionButtons`

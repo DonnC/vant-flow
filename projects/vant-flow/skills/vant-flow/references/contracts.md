@@ -268,6 +268,11 @@ export interface VfFlowConfig {
     quill?: QuillConfig;
     /** Where a Link field's "open" button goes. Without it, Link fields have no open button. */
     linkHref?: VfLinkHrefResolver;
+    /**
+     * Add Vant Flow's theme stylesheet to the page (default true). Turn it off only when the host compiles
+     * Vant's templates with `vant-flow/theme/tailwind-preset.cjs` and imports `vant-flow/theme/tokens.css` itself.
+     */
+    injectTheme?: boolean;
 }
 
 export function provideVfFlow(config?: VfFlowConfig): EnvironmentProviders;
@@ -507,6 +512,7 @@ execute(script: string, event: string, value?: any): any;
 @Input() linkDataSource?: VfLinkDataSource;
 @Input() linkRequestObserver?: VfLinkRequestObserver;
 @Input() showSectionNavigator = false;
+@Input() showVersion = true;
 @Output() formAction = new EventEmitter<VfRendererButtonEvent>();
 @Output() formChange = new EventEmitter<VfRendererChangeEvent>();
 @Output() formError = new EventEmitter<string[]>();
@@ -660,6 +666,8 @@ export * from './lib/services/form-context';
 export * from './lib/services/app-utility.service';
 
 export * from './lib/config';
+
+export * from './lib/theme/theme';
 
 export * from './lib/link-href';
 

@@ -46,5 +46,15 @@
   "dependencies": {
     "tslib": "^2.3.0"
   },
-  "sideEffects": false
+  "exports": {
+    "./theme/tokens.css": {
+      "default": "./theme/tokens.css"
+    },
+    "./theme/tailwind-preset.cjs": {
+      "default": "./theme/tailwind-preset.cjs"
+    }
+  },
+  "sideEffects": [
+    "*.css"
+  ]
 }

@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- Themeable colours. Every colour Vant draws is a CSS variable (`--vf-neutral-*`, `--vf-primary-*`, `--vf-danger-*`, `--vf-success-*`, `--vf-warning-*`, `--vf-info-*`, `--vf-surface`). `provideVfFlow()` adds the defaults and the colour utilities Vant uses, so hosts need no Tailwind changes; override variables to theme it. `vant-flow/theme/tokens.css` and `vant-flow/theme/tailwind-preset.cjs` serve hosts that compile Vant's templates themselves, with `provideVfFlow({ injectTheme: false })`.
+- `showVersion` renderer input (default `true`). Set it to `false` to hide the schema version beside the form title.
+
+### Changed
+
+- Templates use the `vf-*` colour scales instead of Tailwind palette colours. The defaults reproduce the previous look. Shades that used Tailwind's rose, green, yellow, orange and sky palettes now use the danger, success, warning and info scales (red, emerald, amber and blue by default), a slight shift in a few builder details.
+- The `ui-*` classes in the showcase app use the themed colours.
+
 ## 1.1.2 - 2026-11-05
 
 ### Added

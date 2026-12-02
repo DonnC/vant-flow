@@ -18,10 +18,10 @@ import { VfIconButton } from '../shared/icon-button.component';
       [cdkDropListConnectedTo]="connectedLists"
       (cdkDropListDropped)="onDrop($event)"
       class="min-h-[140px] p-4 flex flex-col gap-3 transition-colors duration-200"
-      [ngClass]="{ 'bg-zinc-50/30': !column.fields.length }"
+      [ngClass]="{ 'bg-vf-neutral-50/30': !column.fields.length }"
     >
       <div class="flex items-center justify-between gap-2">
-        <span class="text-[10px] font-bold uppercase tracking-[0.18em] text-zinc-400">
+        <span class="text-[10px] font-bold uppercase tracking-[0.18em] text-vf-neutral-400">
           Column {{ section.columns.indexOf(column) + 1 }}
         </span>
         @if (canRemoveColumn()) {
@@ -36,11 +36,11 @@ import { VfIconButton } from '../shared/icon-button.component';
       </div>
 
       @if (column.fields.length === 0) {
-        <div class="flex-1 flex flex-col items-center justify-center border-2 border-dashed border-zinc-200 rounded-xl py-8 px-4 text-center group-hover:border-indigo-200 transition-colors">
-          <div class="w-10 h-10 rounded-full bg-zinc-50 flex items-center justify-center mb-2">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-zinc-300"><path d="M12 5v14M5 12h14"/></svg>
+        <div class="flex-1 flex flex-col items-center justify-center border-2 border-dashed border-vf-neutral-200 rounded-xl py-8 px-4 text-center group-hover:border-vf-primary-200 transition-colors">
+          <div class="w-10 h-10 rounded-full bg-vf-neutral-50 flex items-center justify-center mb-2">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-vf-neutral-300"><path d="M12 5v14M5 12h14"/></svg>
           </div>
-          <p class="text-[11px] font-medium text-zinc-400 uppercase tracking-wider">Drop fields here</p>
+          <p class="text-[11px] font-medium text-vf-neutral-400 uppercase tracking-wider">Drop fields here</p>
         </div>
       }
 
@@ -49,24 +49,24 @@ import { VfIconButton } from '../shared/icon-button.component';
           cdkDrag
           [cdkDragData]="field"
           (click)="selectField($event, field)"
-          class="group relative cursor-grab active:cursor-grabbing bg-white border rounded-xl p-3 shadow-sm hover:shadow-md hover:border-indigo-400 transition-all active:ring-2 active:ring-indigo-500/10"
-          [ngClass]="isSelected(field) ? 'border-indigo-500 ring-2 ring-indigo-500/10' : 'border-zinc-200'"
+          class="group relative cursor-grab active:cursor-grabbing bg-vf-surface border rounded-xl p-3 shadow-sm hover:shadow-md hover:border-vf-primary-400 transition-all active:ring-2 active:ring-vf-primary-500/10"
+          [ngClass]="isSelected(field) ? 'border-vf-primary-500 ring-2 ring-vf-primary-500/10' : 'border-vf-neutral-200'"
         >
           <!-- Field Metadata -->
           <div class="flex items-center gap-2 mb-2">
             <span class="text-[9px] font-black uppercase tracking-widest px-1.5 py-0.5 rounded-full"
-              [ngClass]="isSelected(field) ? 'bg-indigo-100 text-indigo-700' : 'bg-zinc-100 text-zinc-500'">
+              [ngClass]="isSelected(field) ? 'bg-vf-primary-100 text-vf-primary-700' : 'bg-vf-neutral-100 text-vf-neutral-500'">
               {{ field.fieldtype }}
             </span>
-            <span class="text-[9px] font-mono text-zinc-300 truncate max-w-[100px]">{{ field.id }}</span>
+            <span class="text-[9px] font-mono text-vf-neutral-300 truncate max-w-[100px]">{{ field.id }}</span>
           </div>
 
           <!-- Field Main View -->
           <div class="space-y-1.5">
             <div class="flex items-start justify-between">
-              <label class="text-xs font-bold text-zinc-700 flex items-center gap-1.5">
+              <label class="text-xs font-bold text-vf-neutral-700 flex items-center gap-1.5">
                 {{ field.label || 'Untitled Field' }}
-                @if (field.mandatory) { <span class="text-red-500">*</span> }
+                @if (field.mandatory) { <span class="text-vf-danger-500">*</span> }
               </label>
             </div>
 
@@ -79,33 +79,33 @@ import { VfIconButton } from '../shared/icon-button.component';
                </div>
              } @else if (field.fieldtype === 'Check') {
                <div class="flex items-center gap-2 py-1">
-                 <div class="w-4 h-4 border-2 border-zinc-200 rounded"></div>
-                 <span class="text-[11px] text-zinc-400">Toggle</span>
+                 <div class="w-4 h-4 border-2 border-vf-neutral-200 rounded"></div>
+                 <span class="text-[11px] text-vf-neutral-400">Toggle</span>
                </div>
              } @else {
-               <div class="h-9 w-full bg-zinc-50 border border-zinc-100 rounded-lg flex items-center px-3">
-                 <span class="text-[11px] text-zinc-400 italic">
+               <div class="h-9 w-full bg-vf-neutral-50 border border-vf-neutral-100 rounded-lg flex items-center px-3">
+                 <span class="text-[11px] text-vf-neutral-400 italic">
                    {{ field.placeholder || 'No placeholder...' }}
                  </span>
                </div>
              }
 
              @if (field.description) {
-               <p class="text-[10px] text-zinc-400 leading-tight italic">{{ field.description }}</p>
+               <p class="text-[10px] text-vf-neutral-400 leading-tight italic">{{ field.description }}</p>
              }
           </div>
 
           <!-- Quick Actions -->
-          <div class="mt-3 pt-2 border-t border-zinc-50 flex items-center justify-between">
+          <div class="mt-3 pt-2 border-t border-vf-neutral-50 flex items-center justify-between">
             <div class="flex gap-1.5">
                @if (field.hidden) {
-                 <div class="w-2 h-2 rounded-full bg-zinc-300" title="Hidden"></div>
+                 <div class="w-2 h-2 rounded-full bg-vf-neutral-300" title="Hidden"></div>
                }
                @if (field.read_only) {
-                 <div class="w-2 h-2 rounded-full bg-amber-400" title="Read Only"></div>
+                 <div class="w-2 h-2 rounded-full bg-vf-warning-400" title="Read Only"></div>
                }
                @if (field.depends_on) {
-                 <div class="w-2 h-2 rounded-full bg-indigo-400" title="Has Logic"></div>
+                 <div class="w-2 h-2 rounded-full bg-vf-primary-400" title="Has Logic"></div>
                }
             </div>
             
@@ -119,7 +119,7 @@ import { VfIconButton } from '../shared/icon-button.component';
           </div>
 
           <!-- Drag Placeholder -->
-          <div *cdkDragPlaceholder class="bg-indigo-50 border-2 border-dashed border-indigo-200 rounded-xl h-24"></div>
+          <div *cdkDragPlaceholder class="bg-vf-primary-50 border-2 border-dashed border-vf-primary-200 rounded-xl h-24"></div>
         </div>
       }
     </div>
@@ -169,10 +169,10 @@ export class VfCanvasColumn {
 
   getButtonClass(style?: string): string {
     const map: Record<string, string> = {
-      primary: 'bg-indigo-600 text-white',
-      secondary: 'bg-zinc-100 text-zinc-700 border border-zinc-300',
-      danger: 'bg-red-500 text-white',
-      ghost: 'bg-transparent text-indigo-600 border border-indigo-300',
+      primary: 'bg-vf-primary-600 text-white',
+      secondary: 'bg-vf-neutral-100 text-vf-neutral-700 border border-vf-neutral-300',
+      danger: 'bg-vf-danger-500 text-white',
+      ghost: 'bg-transparent text-vf-primary-600 border border-vf-primary-300',
     };
     return map[style ?? 'primary'] ?? map['primary'];
   }
