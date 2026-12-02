@@ -5,7 +5,7 @@
 **Schema-driven forms for Angular. Build once, evolve forever.**
 
 [![npm](https://img.shields.io/npm/v/vant-flow?style=flat-square&color=6366f1)](https://www.npmjs.com/package/vant-flow)
-[![Angular](https://img.shields.io/badge/Angular-17%2B-red?style=flat-square&logo=angular)](https://angular.dev)
+[![Angular](https://img.shields.io/badge/Angular-20.3-red?style=flat-square&logo=angular)](https://angular.dev)
 [![License](https://img.shields.io/github/license/DonnC/vant-flow?style=flat-square)](LICENSE)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen?style=flat-square)](CONTRIBUTING.md)
 

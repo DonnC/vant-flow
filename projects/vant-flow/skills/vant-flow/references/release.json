@@ -1,6 +1,6 @@
 {
   "skillVersion": "1.0.0",
-  "libraryVersion": "1.1.2",
+  "libraryVersion": "1.2.0",
   "sources": [
     "projects/vant-flow/src/lib/models/document.model.ts",
     "projects/vant-flow/src/lib/config.ts",

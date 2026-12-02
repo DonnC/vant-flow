@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 1.2.0 - 2026-12-02
+
+A modern default look and a reusable design system: theme tokens, a plain-CSS component layer and Tailwind preset that any host can use.
 
 ### Added
 
@@ -13,8 +15,14 @@
 
 - A modern default look: 36px controls with 8px corners and a clear focus ring, 13px sentence-case labels, help text under fields, one form card with sections divided by rules (`sectionStyle="card"` keeps boxed sections), read-only values shown as text with a dash when empty, and no "End of Form" footer. Form headers show the module and description as one plain subtitle.
 - Library templates use only `vf-*` classes. Host styles for `ui-input`, `ui-btn-*` and similar no longer restyle Vant forms; the `ui-*` directives remain for hosts that use those classes in their own pages.
-- Templates use the `vf-*` colour scales instead of Tailwind palette colours. The defaults reproduce the previous look. Shades that used Tailwind's rose, green, yellow, orange and sky palettes now use the danger, success, warning and info scales (red, emerald, amber and blue by default), a slight shift in a few builder details.
+- Templates use the `vf-*` colour scales instead of Tailwind palette colours, and the default colours are the previous palette. Shades that used Tailwind's rose, green, yellow, orange and sky palettes now use the danger, success, warning and info scales (red, emerald, amber and blue by default), a slight shift in a few builder details.
 - The `ui-*` classes in the showcase app use the themed colours.
+
+### Upgrading from 1.1
+
+- Nothing is required: `provideVfFlow()` injects the theme. Forms look different by design; pass `sectionStyle="card"` to keep a box per section.
+- If your app styled Vant forms through global `ui-input`, `ui-btn-*` or similar rules, move those customisations to `--vf-*` variables; those classes no longer reach Vant's own elements.
+- If your app compiles Vant's templates with Tailwind and you prefer to own the CSS, add `vant-flow/theme/tailwind-preset.cjs`, import `vant-flow/theme/tokens.css` and `components.css`, and pass `provideVfFlow({ injectTheme: false })`.
 
 ## 1.1.2 - 2026-11-05
 
