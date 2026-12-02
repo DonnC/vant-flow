@@ -39,26 +39,26 @@ interface DocumentOption {
 
         <!-- Document Name -->
         <div class="space-y-1.5">
-          <label class="ui-label font-bold text-vf-neutral-600">Document / Form Name</label>
-          <input class="ui-input" [ngModel]="state.document().name" (ngModelChange)="updateFormMetadata({ name: $event })" placeholder="e.g. Lead, Customer">
+          <label class="vf-label font-bold text-vf-neutral-600">Document / Form Name</label>
+          <input class="vf-control" [ngModel]="state.document().name" (ngModelChange)="updateFormMetadata({ name: $event })" placeholder="e.g. Lead, Customer">
         </div>
 
         <!-- Module -->
         <div class="space-y-1.5">
-          <label class="ui-label font-bold text-vf-neutral-600">Module / Package</label>
-          <input class="ui-input" [ngModel]="state.document().module" (ngModelChange)="updateFormMetadata({ module: $event })" placeholder="e.g. Core System">
+          <label class="vf-label font-bold text-vf-neutral-600">Module / Package</label>
+          <input class="vf-control" [ngModel]="state.document().module" (ngModelChange)="updateFormMetadata({ module: $event })" placeholder="e.g. Core System">
         </div>
 
         <!-- Version -->
         <div class="space-y-1.5">
-          <label class="ui-label font-bold text-vf-neutral-600">Version</label>
-          <input class="ui-input" [ngModel]="state.document().version" (ngModelChange)="updateFormMetadata({ version: $event })" placeholder="e.g. 1.0.0">
+          <label class="vf-label font-bold text-vf-neutral-600">Version</label>
+          <input class="vf-control" [ngModel]="state.document().version" (ngModelChange)="updateFormMetadata({ version: $event })" placeholder="e.g. 1.0.0">
         </div>
 
         <!-- Description -->
         <div class="space-y-1.5">
-          <label class="ui-label font-bold text-vf-neutral-600">Description</label>
-          <textarea class="ui-textarea text-xs" rows="2" [ngModel]="state.document().description" (ngModelChange)="updateFormMetadata({ description: $event })" placeholder="Overview of this Document..."></textarea>
+          <label class="vf-label font-bold text-vf-neutral-600">Description</label>
+          <textarea class="vf-control text-xs" rows="2" [ngModel]="state.document().description" (ngModelChange)="updateFormMetadata({ description: $event })" placeholder="Overview of this Document..."></textarea>
         </div>
         <!-- Form Toggles -->
         <div class="space-y-4 pt-2">
@@ -77,7 +77,7 @@ interface DocumentOption {
           </vf-toggle-card>
         </div>
 
-        <div class="ui-sep"></div>
+        <div class="vf-separator"></div>
 
         <!-- Intro Section -->
         <div class="space-y-3">
@@ -87,15 +87,15 @@ interface DocumentOption {
           </div>
 
           <div class="space-y-1.5">
-            <label class="ui-label font-bold text-vf-neutral-600">Intro Message (HTML supported)</label>
-            <textarea class="ui-textarea text-xs leading-relaxed" rows="5" 
+            <label class="vf-label font-bold text-vf-neutral-600">Intro Message (HTML supported)</label>
+            <textarea class="vf-control text-xs leading-relaxed" rows="5" 
               [ngModel]="state.document().intro_text" 
               (ngModelChange)="updateFormMetadata({ intro_text: $event })"
               placeholder="Helpful documentation or instructions for users shown at the top of this form..."></textarea>
           </div>
 
           <div class="space-y-1.5">
-            <label class="ui-label font-bold text-vf-neutral-600">Banner Theme</label>
+            <label class="vf-label font-bold text-vf-neutral-600">Banner Theme</label>
             <div class="grid grid-cols-6 gap-1.5">
               @for (c of introColors; track c) {
                 <button (click)="updateFormMetadata({ intro_color: c })" 
@@ -114,7 +114,7 @@ interface DocumentOption {
           </div>
         </div>
 
-        <div class="ui-sep"></div>
+        <div class="vf-separator"></div>
 
         <!-- Action Buttons Section -->
         <div class="space-y-4">
@@ -141,7 +141,7 @@ interface DocumentOption {
                   <div class="space-y-2 animate-in slide-in-from-top-1 duration-200">
                     <div class="space-y-1">
                       <label class="text-[9px] font-bold text-vf-neutral-400 uppercase">Label</label>
-                      <input class="ui-input !p-1.5 !text-[11px]" 
+                      <input class="vf-control !p-1.5 !text-[11px]" 
                         [ngModel]="btn.label" 
                         (ngModelChange)="state.updateAction(btnId, { label: $event })"
                         placeholder="Button Label">
@@ -164,7 +164,7 @@ interface DocumentOption {
           }
         </div>
 
-        <div class="ui-sep"></div>
+        <div class="vf-separator"></div>
 
         <div class="p-3 rounded-lg bg-vf-neutral-50 border border-vf-neutral-100">
           <p class="text-[11px] text-vf-neutral-500 font-medium leading-relaxed">
@@ -178,29 +178,29 @@ interface DocumentOption {
       <div class="flex-1 overflow-y-auto px-4 py-4 space-y-4">
         <!-- Field Type Badge -->
         <div class="flex items-center gap-2">
-          <span class="ui-badge-indigo">{{ field()!.fieldtype }}</span>
+          <span class="vf-badge">{{ field()!.fieldtype }}</span>
           <span class="text-xs text-vf-neutral-400 font-mono">{{ field()!.id }}</span>
         </div>
 
         <!-- Label -->
         <div>
-          <label class="ui-label">Label</label>
-          <input class="ui-input" 
+          <label class="vf-label">Label</label>
+          <input class="vf-control" 
             [value]="field()!.label" 
             (input)="update('label', $any($event.target).value)">
         </div>
 
         <!-- Fieldname -->
         <div>
-          <label class="ui-label">Fieldname <span class="text-vf-neutral-400 font-normal">(auto-id for scripts)</span></label>
-          <input class="ui-input font-mono" [ngModel]="field()!.fieldname" (ngModelChange)="update('fieldname', $event)">
+          <label class="vf-label">Fieldname <span class="text-vf-neutral-400 font-normal">(auto-id for scripts)</span></label>
+          <input class="vf-control font-mono" [ngModel]="field()!.fieldname" (ngModelChange)="update('fieldname', $event)">
         </div>
 
         <!-- Data Group -->
         @if (field()!.fieldtype !== 'Button') {
           <div>
-            <label class="ui-label">Data Group <span class="text-vf-neutral-400 font-normal">(e.g. user.profile)</span></label>
-            <input class="ui-input font-mono" 
+            <label class="vf-label">Data Group <span class="text-vf-neutral-400 font-normal">(e.g. user.profile)</span></label>
+            <input class="vf-control font-mono" 
               [ngModel]="field()!.data_group" 
               (ngModelChange)="update('data_group', $event)"
               list="dataGroupOptions"
@@ -216,8 +216,8 @@ interface DocumentOption {
 
         <!-- Field Type -->
         <div>
-          <label class="ui-label">Field Type</label>
-          <select class="ui-select" [ngModel]="field()!.fieldtype" (ngModelChange)="update('fieldtype', $event)">
+          <label class="vf-label">Field Type</label>
+          <select class="vf-control" [ngModel]="field()!.fieldtype" (ngModelChange)="update('fieldtype', $event)">
             @for (t of getFieldTypesForSelection(); track t) {
               <option [value]="t">{{ t }}</option>
             }
@@ -227,22 +227,22 @@ interface DocumentOption {
         <!-- Options -->
         @if (field()!.fieldtype === 'Select' || field()!.fieldtype === 'Attach' || field()!.fieldtype === 'ChildTable' || field()!.fieldtype === 'Link') {
           <div>
-            <label class="ui-label">
+            <label class="vf-label">
               @if (field()!.fieldtype === 'Select') { Options (one per line) }
               @else if (field()!.fieldtype === 'ChildTable') { Child Document }
               @else if (field()!.fieldtype === 'Link') { Target Document }
               @else { Attach Config (extensions | maxSize | maxFiles) }
             </label>
             @if (field()!.fieldtype === 'Select') {
-              <textarea class="ui-textarea font-mono" rows="4" 
+              <textarea class="vf-control font-mono" rows="4" 
                 [ngModel]="field()!.options" (ngModelChange)="update('options', $event)"
                 placeholder="Option 1&#10;Option 2&#10;Option 3">
               </textarea>
             } @else if (field()!.fieldtype === 'Attach') {
-              <input class="ui-input" [ngModel]="field()!.options" (ngModelChange)="update('options', $event)" 
+              <input class="vf-control" [ngModel]="field()!.options" (ngModelChange)="update('options', $event)" 
                 placeholder=".pdf,.jpg | 5MB | 1">
             } @else if (hasDocumentOptions(field()!.fieldtype)) {
-              <select class="ui-select" [ngModel]="field()!.options" (ngModelChange)="update('options', $event)">
+              <select class="vf-control" [ngModel]="field()!.options" (ngModelChange)="update('options', $event)">
                 <option value="">Select a Document</option>
                 @for (option of getDocumentOptions(field()!.fieldtype); track option.value) {
                   <option [value]="option.value">
@@ -251,7 +251,7 @@ interface DocumentOption {
                 }
               </select>
             } @else {
-              <input class="ui-input font-mono" [ngModel]="field()!.options" (ngModelChange)="update('options', $event)" 
+              <input class="vf-control font-mono" [ngModel]="field()!.options" (ngModelChange)="update('options', $event)" 
                 placeholder="Selectable Document not available from runtime">
             }
           </div>
@@ -276,43 +276,43 @@ interface DocumentOption {
         @if (field()!.fieldtype === 'Url') {
           <div class="space-y-4 p-3 rounded-xl border border-vf-primary-100 bg-vf-primary-50/30">
             <div class="space-y-1">
-              <label class="ui-label">Lookup Endpoint</label>
-              <input class="ui-input font-mono" [ngModel]="field()!.link_config?.data_source" (ngModelChange)="updateLinkConfig({ data_source: $event })" placeholder="/api/items/search">
+              <label class="vf-label">Lookup Endpoint</label>
+              <input class="vf-control font-mono" [ngModel]="field()!.link_config?.data_source" (ngModelChange)="updateLinkConfig({ data_source: $event })" placeholder="/api/items/search">
             </div>
 
             <div class="grid grid-cols-2 gap-3">
               <div class="space-y-1">
-                <label class="ui-label">ID Field</label>
-                <input class="ui-input font-mono" [ngModel]="field()!.link_config?.mapping?.id" (ngModelChange)="updateLinkConfigMapping({ id: $event })" placeholder="id">
+                <label class="vf-label">ID Field</label>
+                <input class="vf-control font-mono" [ngModel]="field()!.link_config?.mapping?.id" (ngModelChange)="updateLinkConfigMapping({ id: $event })" placeholder="id">
               </div>
               <div class="space-y-1">
-                <label class="ui-label">Title Field</label>
-                <input class="ui-input font-mono" [ngModel]="field()!.link_config?.mapping?.title" (ngModelChange)="updateLinkConfigMapping({ title: $event })" placeholder="name">
+                <label class="vf-label">Title Field</label>
+                <input class="vf-control font-mono" [ngModel]="field()!.link_config?.mapping?.title" (ngModelChange)="updateLinkConfigMapping({ title: $event })" placeholder="name">
               </div>
             </div>
 
             <div class="space-y-1">
-              <label class="ui-label">Description Field <span class="text-vf-neutral-400">(optional)</span></label>
-              <input class="ui-input font-mono" [ngModel]="field()!.link_config?.mapping?.description" (ngModelChange)="updateLinkConfigMapping({ description: $event })" placeholder="description">
+              <label class="vf-label">Description Field <span class="text-vf-neutral-400">(optional)</span></label>
+              <input class="vf-control font-mono" [ngModel]="field()!.link_config?.mapping?.description" (ngModelChange)="updateLinkConfigMapping({ description: $event })" placeholder="description">
             </div>
 
             <div class="grid grid-cols-2 gap-3">
               <div class="space-y-1">
-                <label class="ui-label">HTTP Method</label>
-                <select class="ui-select" [ngModel]="field()!.link_config?.method || 'GET'" (ngModelChange)="updateLinkConfig({ method: $any($event) })">
+                <label class="vf-label">HTTP Method</label>
+                <select class="vf-control" [ngModel]="field()!.link_config?.method || 'GET'" (ngModelChange)="updateLinkConfig({ method: $any($event) })">
                   <option value="GET">GET</option>
                   <option value="POST">POST</option>
                 </select>
               </div>
               <div class="space-y-1">
-                <label class="ui-label">Min Query Length</label>
-                <input class="ui-input" type="number" [ngModel]="field()!.link_config?.min_query_length ?? 0" (ngModelChange)="updateLinkConfig({ min_query_length: toNumber($event) })" placeholder="0">
+                <label class="vf-label">Min Query Length</label>
+                <input class="vf-control" type="number" [ngModel]="field()!.link_config?.min_query_length ?? 0" (ngModelChange)="updateLinkConfig({ min_query_length: toNumber($event) })" placeholder="0">
               </div>
             </div>
 
             <div class="space-y-1">
-              <label class="ui-label">Filters JSON</label>
-              <textarea #linkFiltersInput class="ui-textarea font-mono text-xs" rows="4" [value]="stringifyJson(field()!.link_config?.filters || {})" (change)="updateLinkFilters(linkFiltersInput.value)" placeholder="{&#10;  &quot;category&quot;: &quot;Voucher&quot;&#10;}"></textarea>
+              <label class="vf-label">Filters JSON</label>
+              <textarea #linkFiltersInput class="vf-control font-mono text-xs" rows="4" [value]="stringifyJson(field()!.link_config?.filters || {})" (change)="updateLinkFilters(linkFiltersInput.value)" placeholder="{&#10;  &quot;category&quot;: &quot;Voucher&quot;&#10;}"></textarea>
               <p class="text-[9px] text-vf-neutral-400 italic">Stored as an object and can also be changed at runtime with <code>frm.set_filter()</code>.</p>
             </div>
           </div>
@@ -321,7 +321,7 @@ interface DocumentOption {
         <!-- Button Style (only for Button) -->
         @if (field()!.fieldtype === 'Button') {
           <div>
-            <label class="ui-label">Button Style</label>
+            <label class="vf-label">Button Style</label>
             <vf-choice-group
               [options]="buttonStyleOptions"
               [selected]="field()!.options || 'primary'"
@@ -334,7 +334,7 @@ interface DocumentOption {
         <!-- Html Field Note -->
         @if (field()!.fieldtype === 'Html') {
           <div class="space-y-2 rounded-xl border border-vf-success-100 bg-vf-success-50/50 p-3">
-            <label class="ui-label">Runtime HTML Block</label>
+            <label class="vf-label">Runtime HTML Block</label>
             <p class="text-[10px] leading-relaxed text-vf-neutral-600">
               This field is rendered as safe sanitized HTML and is intended to be filled from scripts,
               for example via <span class="font-mono">frm.set_value('{{ field()!.fieldname }}', '&lt;div&gt;...&lt;/div&gt;')</span>.
@@ -348,8 +348,8 @@ interface DocumentOption {
         <!-- Text Editor Content (only for Text Editor) -->
         @if (field()!.fieldtype === 'Text Editor') {
           <div>
-            <label class="ui-label">Initial Content (HTML)</label>
-            <textarea class="ui-textarea font-mono leading-normal h-40" 
+            <label class="vf-label">Initial Content (HTML)</label>
+            <textarea class="vf-control font-mono leading-normal h-40" 
               [ngModel]="field()!.options" (ngModelChange)="update('options', $event)" 
               placeholder="&lt;p&gt;Hello world&lt;/p&gt;"></textarea>
             <p class="text-[9px] text-vf-neutral-400">This content will be shown when the form loads.</p>
@@ -358,7 +358,7 @@ interface DocumentOption {
 
         <!-- Table Column Configurator (only for Table) -->
         @if (['Table', 'JSONTable'].includes(field()!.fieldtype)) {
-          <div class="ui-sep"></div>
+          <div class="vf-separator"></div>
           <details class="group/table-main border border-vf-neutral-200 rounded-lg overflow-hidden shadow-sm" open>
             <summary class="flex items-center justify-between px-3 py-2 bg-vf-neutral-50 cursor-pointer hover:bg-vf-neutral-100 transition-colors list-none">
               <span class="text-xs font-black text-vf-neutral-500 uppercase tracking-tighter">{{ field()!.fieldtype === 'JSONTable' ? 'JSON Table Columns' : 'Table Columns' }} ({{ field()!.table_fields?.length || 0 }})</span>
@@ -390,21 +390,21 @@ interface DocumentOption {
                     <div class="grid grid-cols-2 gap-2">
                       <div class="space-y-1">
                         <label class="text-[9px] font-bold text-vf-neutral-400 uppercase">Label</label>
-                        <input class="ui-input !p-1.5 !text-[11px]" 
+                        <input class="vf-control !p-1.5 !text-[11px]" 
                           [ngModel]="col.label" 
                           (ngModelChange)="state.updateTableColumn(field()!.id, col.id, { label: $event, fieldname: slugify($event) })"
                           placeholder="Column Name">
                       </div>
                       <div class="space-y-1">
                         <label class="text-[9px] font-bold text-vf-neutral-400 uppercase">Fieldname</label>
-                        <input class="ui-input !p-1.5 !text-[11px] font-mono" [ngModel]="col.fieldname" (ngModelChange)="state.updateTableColumn(field()!.id, col.id, { fieldname: $event })">
+                        <input class="vf-control !p-1.5 !text-[11px] font-mono" [ngModel]="col.fieldname" (ngModelChange)="state.updateTableColumn(field()!.id, col.id, { fieldname: $event })">
                       </div>
                     </div>
 
                     <div class="grid grid-cols-2 gap-2">
                       <div class="space-y-1">
                         <label class="text-[9px] font-bold text-vf-neutral-400 uppercase">Type</label>
-                        <select class="ui-select !p-1.5 !text-[11px]" [ngModel]="col.fieldtype" (ngModelChange)="state.updateTableColumn(field()!.id, col.id, { fieldtype: $any($event) })">
+                        <select class="vf-control !p-1.5 !text-[11px]" [ngModel]="col.fieldtype" (ngModelChange)="state.updateTableColumn(field()!.id, col.id, { fieldtype: $any($event) })">
                           @for (t of tableChildTypes; track t) {
                             <option [value]="t">{{ t }}</option>
                           }
@@ -412,14 +412,14 @@ interface DocumentOption {
                       </div>
                       <div class="space-y-1">
                         <label class="text-[9px] font-bold text-vf-neutral-400 uppercase">Default</label>
-                        <input class="ui-input !p-1.5 !text-[11px]" [ngModel]="col.default" (ngModelChange)="state.updateTableColumn(field()!.id, col.id, { default: $event })">
+                        <input class="vf-control !p-1.5 !text-[11px]" [ngModel]="col.default" (ngModelChange)="state.updateTableColumn(field()!.id, col.id, { default: $event })">
                       </div>
                     </div>
 
                     @if (['Select', 'Link', 'Attach'].includes(col.fieldtype)) {
                       <div class="space-y-1">
                         <label class="text-[9px] font-bold text-vf-neutral-400 uppercase">Options / Config</label>
-                        <input class="ui-input !p-1.5 !text-[11px]" [ngModel]="col.options" (ngModelChange)="state.updateTableColumn(field()!.id, col.id, { options: $event })" placeholder="config...">
+                        <input class="vf-control !p-1.5 !text-[11px]" [ngModel]="col.options" (ngModelChange)="state.updateTableColumn(field()!.id, col.id, { options: $event })" placeholder="config...">
                       </div>
                     }
 
@@ -454,23 +454,23 @@ interface DocumentOption {
 
         <!-- Placeholder -->
         <div>
-          <label class="ui-label">Placeholder</label>
-          <input class="ui-input" [ngModel]="field()!.placeholder" (ngModelChange)="update('placeholder', $event)">
+          <label class="vf-label">Placeholder</label>
+          <input class="vf-control" [ngModel]="field()!.placeholder" (ngModelChange)="update('placeholder', $event)">
         </div>
 
         <!-- Default -->
         <div>
-          <label class="ui-label">Default Value</label>
-          <input class="ui-input" [ngModel]="field()!.default" (ngModelChange)="update('default', $event)">
+          <label class="vf-label">Default Value</label>
+          <input class="vf-control" [ngModel]="field()!.default" (ngModelChange)="update('default', $event)">
         </div>
 
         <!-- Description -->
         <div>
-          <label class="ui-label">Description</label>
-          <input class="ui-input" [ngModel]="field()!.description" (ngModelChange)="update('description', $event)">
+          <label class="vf-label">Description</label>
+          <input class="vf-control" [ngModel]="field()!.description" (ngModelChange)="update('description', $event)">
         </div>
 
-        <div class="ui-sep"></div>
+        <div class="vf-separator"></div>
 
         <!-- Toggles -->
         <div class="space-y-3">
@@ -479,11 +479,11 @@ interface DocumentOption {
               <label class="text-sm font-medium text-vf-neutral-700">{{ toggle.label }}</label>
               <button 
                 role="switch" 
-                class="ui-switch"
+                class="vf-switch"
                 [attr.aria-checked]="field()![toggle.prop] ? 'true' : 'false'"
                 (click)="toggle_val(toggle.prop)"
               >
-                <span class="ui-switch-thumb" 
+                <span class="vf-switch__thumb" 
                   [class.translate-x-4]="field()![toggle.prop]"
                   [class.translate-x-0]="!field()![toggle.prop]">
                 </span>
@@ -503,7 +503,7 @@ interface DocumentOption {
               (ngModelChange)="update('regex', $event)" 
               list="vfRegexPresetOptions"
               placeholder="Email, Url, Phone, or ^\\d+$"
-              class="ui-input font-mono text-xs py-2 bg-vf-primary-50/30 border-vf-primary-100 focus:border-vf-primary-300"
+              class="vf-control font-mono text-xs py-2 bg-vf-primary-50/30 border-vf-primary-100 focus:border-vf-primary-300"
             >
             <datalist id="vfRegexPresetOptions">
               @for (preset of regexPresets; track preset.label) {
@@ -514,12 +514,12 @@ interface DocumentOption {
           </div>
         </div>
 
-        <div class="ui-sep"></div>
+        <div class="vf-separator"></div>
 
         <!-- Depends On -->
         <div>
-          <label class="ui-label">Depends On <span class="text-vf-neutral-400">(JS expression)</span></label>
-          <input class="ui-input font-mono text-xs" 
+          <label class="vf-label">Depends On <span class="text-vf-neutral-400">(JS expression)</span></label>
+          <input class="vf-control font-mono text-xs" 
             [ngModel]="field()!.depends_on" 
             (ngModelChange)="update('depends_on', $event)"
             placeholder="doc.status === 'Active'">
@@ -528,15 +528,15 @@ interface DocumentOption {
 
         <!-- mandatory_depends_on -->
         <div>
-          <label class="ui-label">Mandatory Depends On <span class="text-vf-neutral-400">(JS expression)</span></label>
-          <input class="ui-input font-mono text-xs" 
+          <label class="vf-label">Mandatory Depends On <span class="text-vf-neutral-400">(JS expression)</span></label>
+          <input class="vf-control font-mono text-xs" 
             [ngModel]="field()!.mandatory_depends_on" 
             (ngModelChange)="update('mandatory_depends_on', $event)"
             placeholder="doc.priority === 'High'">
         </div>
 
         <!-- Help Accordion -->
-        <div class="ui-sep"></div>
+        <div class="vf-separator"></div>
         <div class="mt-2">
           <details class="group border border-vf-neutral-200 rounded-lg overflow-hidden">
             <summary class="flex items-center justify-between px-3 py-2 bg-vf-neutral-50 cursor-pointer hover:bg-vf-neutral-100 transition-colors list-none">
@@ -595,7 +595,7 @@ interface DocumentOption {
         </div>
 
         <!-- Delete field -->
-        <button (click)="deleteField()" class="ui-btn-destructive w-full justify-center mt-2">
+        <button (click)="deleteField()" class="vf-btn vf-btn--danger w-full justify-center mt-2">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <polyline points="3 6 5 6 21 6" /> <path d="M19 6l-1 14H6L5 6" />
           </svg>
@@ -611,20 +611,20 @@ interface DocumentOption {
 
         <!-- Label -->
         <div>
-          <label class="ui-label">Section Label (Optional)</label>
-          <input class="ui-input" [ngModel]="section()!.label" (ngModelChange)="state.updateSectionLabel(section()!.id, $event)" placeholder="e.g. Basic Details">
+          <label class="vf-label">Section Label (Optional)</label>
+          <input class="vf-control" [ngModel]="section()!.label" (ngModelChange)="state.updateSectionLabel(section()!.id, $event)" placeholder="e.g. Basic Details">
         </div>
 
         <!-- Description -->
         <div>
-          <label class="ui-label">Section Description (Optional)</label>
-          <textarea class="ui-textarea text-xs" rows="2" [ngModel]="section()!.description" (ngModelChange)="state.updateSectionDescription(section()!.id, $event)" placeholder="Help help for this section..."></textarea>
+          <label class="vf-label">Section Description (Optional)</label>
+          <textarea class="vf-control text-xs" rows="2" [ngModel]="section()!.description" (ngModelChange)="state.updateSectionDescription(section()!.id, $event)" placeholder="Help help for this section..."></textarea>
         </div>
 
         <!-- Depends On -->
         <div>
-          <label class="ui-label">Depends On <span class="text-vf-neutral-400">(JS expression)</span></label>
-          <input class="ui-input font-mono text-xs" 
+          <label class="vf-label">Depends On <span class="text-vf-neutral-400">(JS expression)</span></label>
+          <input class="vf-control font-mono text-xs" 
             [ngModel]="section()!.depends_on" 
             (ngModelChange)="state.updateSectionDependsOn(section()!.id, $event)"
             placeholder="doc.status === 'Active'">
@@ -633,7 +633,7 @@ interface DocumentOption {
 
         <!-- Columns -->
         <div>
-          <label class="ui-label text-vf-neutral-400">Layout Columns</label>
+          <label class="vf-label text-vf-neutral-400">Layout Columns</label>
           <div class="flex bg-vf-neutral-100 p-1 rounded-lg gap-1">
             <button (click)="updateSectionColumns(1)" 
               class="flex-1 py-1.5 text-xs font-medium rounded-md transition-all flex items-center justify-center gap-1.5"
@@ -682,10 +682,10 @@ interface DocumentOption {
           }
         </div>
 
-        <div class="ui-sep"></div>
+        <div class="vf-separator"></div>
 
         <!-- Delete -->
-        <button (click)="deleteSection()" class="ui-btn-destructive w-full justify-center">
+        <button (click)="deleteSection()" class="vf-btn vf-btn--danger w-full justify-center">
           Remove Section
         </button>
       </div>
@@ -698,20 +698,20 @@ interface DocumentOption {
 
         <!-- Title -->
         <div>
-          <label class="ui-label">Step Title</label>
-          <input class="ui-input" [ngModel]="step()!.title" (ngModelChange)="state.updateStep(step()!.id, { title: $event })" placeholder="e.g. Basic Details">
+          <label class="vf-label">Step Title</label>
+          <input class="vf-control" [ngModel]="step()!.title" (ngModelChange)="state.updateStep(step()!.id, { title: $event })" placeholder="e.g. Basic Details">
         </div>
 
         <!-- Description -->
         <div>
-          <label class="ui-label">Step Description (Optional)</label>
-          <textarea class="ui-textarea text-xs" rows="2" [ngModel]="step()!.description" (ngModelChange)="state.updateStep(step()!.id, { description: $event })" placeholder="Help help for this step..."></textarea>
+          <label class="vf-label">Step Description (Optional)</label>
+          <textarea class="vf-control text-xs" rows="2" [ngModel]="step()!.description" (ngModelChange)="state.updateStep(step()!.id, { description: $event })" placeholder="Help help for this step..."></textarea>
         </div>
 
-        <div class="ui-sep"></div>
+        <div class="vf-separator"></div>
 
         <!-- Delete -->
-        <button (click)="state.removeStep(step()!.id)" class="ui-btn-destructive w-full justify-center">
+        <button (click)="state.removeStep(step()!.id)" class="vf-btn vf-btn--danger w-full justify-center">
           Remove Step
         </button>
       </div>

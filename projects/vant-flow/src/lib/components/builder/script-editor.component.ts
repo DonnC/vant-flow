@@ -98,8 +98,8 @@ const FRM_METHOD_COMPLETIONS = [
             }
           </select>
           <div class="flex gap-1">
-            <button (click)="insertOnRefresh()" class="ui-btn-ghost ui-btn-sm text-[10px] bg-vf-neutral-800/50 border-vf-neutral-700/50">on:refresh</button>
-            <button (click)="insertMsgprint()" class="ui-btn-ghost ui-btn-sm text-[10px] bg-vf-neutral-800/50 border-vf-neutral-700/50">msgprint</button>
+            <button (click)="insertOnRefresh()" class="vf-btn vf-btn--ghost vf-btn--sm text-[10px] bg-vf-neutral-800/50 border-vf-neutral-700/50">on:refresh</button>
+            <button (click)="insertMsgprint()" class="vf-btn vf-btn--ghost vf-btn--sm text-[10px] bg-vf-neutral-800/50 border-vf-neutral-700/50">msgprint</button>
           </div>
         </div>
       </div>

@@ -6,9 +6,13 @@
 
 - Themeable colours. Every colour Vant draws is a CSS variable (`--vf-neutral-*`, `--vf-primary-*`, `--vf-danger-*`, `--vf-success-*`, `--vf-warning-*`, `--vf-info-*`, `--vf-surface`). `provideVfFlow()` adds the defaults and the colour utilities Vant uses, so hosts need no Tailwind changes; override variables to theme it. `vant-flow/theme/tokens.css` and `vant-flow/theme/tailwind-preset.cjs` serve hosts that compile Vant's templates themselves, with `provideVfFlow({ injectTheme: false })`.
 - `showVersion` renderer input (default `true`). Set it to `false` to hide the schema version beside the form title.
+- A component layer as plain CSS, `vant-flow/theme/components.css`, on new size, type, focus and shadow tokens (`--vf-control-height`, `--vf-radius`, `--vf-font-size` and more). It works without Angular or Tailwind, so other pages can match Vant forms.
+- Density and dark presets for any container (`.vf-compact`, `.vf-dark`), and renderer inputs `density` and `sectionStyle`.
 
 ### Changed
 
+- A modern default look: 36px controls with 8px corners and a clear focus ring, 13px sentence-case labels, help text under fields, one form card with sections divided by rules (`sectionStyle="card"` keeps boxed sections), read-only values shown as text with a dash when empty, and no "End of Form" footer. Form headers show the module and description as one plain subtitle.
+- Library templates use only `vf-*` classes. Host styles for `ui-input`, `ui-btn-*` and similar no longer restyle Vant forms; the `ui-*` directives remain for hosts that use those classes in their own pages.
 - Templates use the `vf-*` colour scales instead of Tailwind palette colours. The defaults reproduce the previous look. Shades that used Tailwind's rose, green, yellow, orange and sky palettes now use the danger, success, warning and info scales (red, emerald, amber and blue by default), a slight shift in a few builder details.
 - The `ui-*` classes in the showcase app use the themed colours.
 

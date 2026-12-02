@@ -37,10 +37,10 @@ import { VfIconButton } from './shared/icon-button.component';
         </div>
         <div class="flex justify-end gap-2 px-6 py-4 bg-vf-neutral-50 border-t border-vf-neutral-100">
           @if (readOnly) {
-            <button (click)="onCancel()" class="ui-btn-primary w-full sm:w-auto">Close</button>
+            <button (click)="onCancel()" class="vf-btn vf-btn--primary w-full sm:w-auto">Close</button>
           } @else {
-            <button (click)="onCancel()" class="ui-btn-secondary">Cancel</button>
-            <button (click)="submit()" class="ui-btn-primary">Submit</button>
+            <button (click)="onCancel()" class="vf-btn">Cancel</button>
+            <button (click)="submit()" class="vf-btn vf-btn--primary">Submit</button>
           }
         </div>
       </div>

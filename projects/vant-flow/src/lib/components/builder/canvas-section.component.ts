@@ -40,7 +40,7 @@ import { VfIconButton } from '../shared/icon-button.component';
         <div class="flex items-center gap-1 ml-2">
           <button
             (click)="addColumn()"
-            class="ui-btn-ghost ui-btn-sm px-2 text-xs"
+            class="vf-btn vf-btn--ghost vf-btn--sm px-2 text-xs"
             title="Add Column"
           >+ Col</button>
           <vf-icon-button

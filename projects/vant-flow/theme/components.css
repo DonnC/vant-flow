@@ -1,0 +1,236 @@
+/*
+ * Vant Flow components: plain CSS on the --vf-* tokens, usable with or without Angular and Tailwind.
+ * Import tokens.css first. Every value comes from a token, so a host themes these by overriding variables.
+ */
+
+/* Density and dark mode are token overrides on any container. */
+.vf-compact,
+[data-vf-density="compact"] {
+  --vf-control-height: 32px;
+  --vf-font-size: 13px;
+  --vf-field-gap: 12px;
+  --vf-section-gap: 16px;
+}
+
+.vf-dark,
+[data-vf-theme="dark"] {
+  --vf-surface: 24 24 27;
+  --vf-neutral-50: 30 30 34;
+  --vf-neutral-100: 39 39 42;
+  --vf-neutral-200: 52 52 58;
+  --vf-neutral-300: 72 72 80;
+  --vf-neutral-400: 113 113 122;
+  --vf-neutral-500: 161 161 170;
+  --vf-neutral-600: 190 190 198;
+  --vf-neutral-700: 212 212 216;
+  --vf-neutral-800: 228 228 231;
+  --vf-neutral-900: 244 244 245;
+  --vf-neutral-950: 250 250 250;
+  --vf-shadow-xs: none;
+  --vf-shadow: 0 1px 2px rgb(0 0 0 / 0.4);
+  color-scheme: dark;
+}
+
+/* Form controls: input, select, textarea and control-shaped displays. */
+.vf-control {
+  display: block;
+  width: 100%;
+  min-height: var(--vf-control-height);
+  padding: 0 var(--vf-control-padding-x);
+  font-family: var(--vf-font-family);
+  font-size: var(--vf-font-size);
+  line-height: calc(var(--vf-control-height) - 2px);
+  color: rgb(var(--vf-neutral-900));
+  background-color: rgb(var(--vf-surface));
+  border: 1px solid rgb(var(--vf-neutral-200));
+  border-radius: var(--vf-radius);
+  box-shadow: var(--vf-shadow-xs);
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+}
+.vf-control::placeholder { color: rgb(var(--vf-neutral-400)); }
+.vf-control:hover { border-color: rgb(var(--vf-neutral-300)); }
+.vf-control:focus,
+.vf-control:focus-within,
+.vf-control.vf-focus {
+  border-color: rgb(var(--vf-primary-500));
+  box-shadow: var(--vf-focus-ring);
+}
+textarea.vf-control {
+  min-height: calc(var(--vf-control-height) * 2.4);
+  padding-block: 8px;
+  line-height: 1.45;
+  resize: vertical;
+}
+select.vf-control {
+  appearance: none;
+  padding-right: calc(var(--vf-control-padding-x) + 18px);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2371717a' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right var(--vf-control-padding-x) center;
+  cursor: pointer;
+}
+.vf-control:disabled,
+.vf-control.vf-disabled {
+  color: rgb(var(--vf-neutral-400));
+  background-color: rgb(var(--vf-neutral-50));
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+/* Invalid: red border, red ring on focus. */
+.vf-invalid .vf-control,
+.vf-control.vf-invalid,
+.vf-control[aria-invalid="true"] {
+  border-color: rgb(var(--vf-danger-500));
+}
+.vf-invalid .vf-control:focus,
+.vf-control.vf-invalid:focus,
+.vf-control[aria-invalid="true"]:focus {
+  box-shadow: 0 0 0 3px rgb(var(--vf-danger-500) / 0.15);
+}
+
+/* Read-only fields read as values, not as greyed inputs. */
+.vf-readonly .vf-control,
+.vf-control.vf-readonly {
+  color: rgb(var(--vf-neutral-900));
+  background-color: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  padding-left: 0;
+  cursor: default;
+}
+.vf-readonly select.vf-control { background-image: none; }
+.vf-readonly textarea.vf-control { resize: none; }
+
+/* Field text. */
+.vf-label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 6px;
+  font-family: var(--vf-font-family);
+  font-size: var(--vf-font-size-label);
+  font-weight: 500;
+  line-height: 1.3;
+  color: rgb(var(--vf-neutral-700));
+}
+.vf-required { color: rgb(var(--vf-danger-600)); font-weight: 600; }
+.vf-help {
+  margin-top: 5px;
+  font-size: var(--vf-font-size-help);
+  line-height: 1.4;
+  color: rgb(var(--vf-neutral-500));
+}
+.vf-error-text {
+  margin-top: 5px;
+  font-size: var(--vf-font-size-help);
+  line-height: 1.4;
+  color: rgb(var(--vf-danger-600));
+}
+
+/* Buttons. */
+.vf-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: var(--vf-control-height);
+  padding: 0 14px;
+  font-family: var(--vf-font-family);
+  font-size: var(--vf-font-size);
+  font-weight: 600;
+  white-space: nowrap;
+  color: rgb(var(--vf-neutral-900));
+  background-color: rgb(var(--vf-surface));
+  border: 1px solid rgb(var(--vf-neutral-200));
+  border-radius: var(--vf-radius);
+  box-shadow: var(--vf-shadow-xs);
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.vf-btn:hover { background-color: rgb(var(--vf-neutral-50)); }
+.vf-btn:focus-visible { outline: none; box-shadow: var(--vf-focus-ring); }
+.vf-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.vf-btn--primary { color: rgb(var(--vf-on-primary)); background-color: rgb(var(--vf-primary-600)); border-color: rgb(var(--vf-primary-600)); }
+.vf-btn--primary:hover { background-color: rgb(var(--vf-primary-700)); border-color: rgb(var(--vf-primary-700)); }
+.vf-btn--danger { color: rgb(var(--vf-on-primary)); background-color: rgb(var(--vf-danger-600)); border-color: rgb(var(--vf-danger-600)); }
+.vf-btn--danger:hover { background-color: rgb(var(--vf-danger-700)); border-color: rgb(var(--vf-danger-700)); }
+.vf-btn--ghost { background-color: transparent; border-color: transparent; box-shadow: none; color: rgb(var(--vf-neutral-600)); }
+.vf-btn--ghost:hover { background-color: rgb(var(--vf-neutral-100)); color: rgb(var(--vf-neutral-900)); }
+.vf-btn--sm { height: calc(var(--vf-control-height) - 8px); padding: 0 10px; font-size: var(--vf-font-size-help); }
+
+/* Form card and sections. */
+.vf-card {
+  background-color: rgb(var(--vf-surface));
+  border: 1px solid rgb(var(--vf-neutral-200));
+  border-radius: var(--vf-radius-lg);
+  box-shadow: var(--vf-shadow);
+}
+.vf-card__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 24px;
+  border-bottom: 1px solid rgb(var(--vf-neutral-200));
+}
+.vf-card__title { margin: 0; font-size: 17px; font-weight: 600; letter-spacing: -0.01em; color: rgb(var(--vf-neutral-900)); }
+.vf-card__subtitle { margin-top: 2px; font-size: var(--vf-font-size-help); color: rgb(var(--vf-neutral-500)); }
+.vf-card__body { padding: 8px 24px 24px; }
+
+.vf-section { padding-top: var(--vf-section-gap); }
+.vf-section + .vf-section,
+.vf-section-anchor + .vf-section-anchor > .vf-section { margin-top: var(--vf-section-gap); border-top: 1px solid rgb(var(--vf-neutral-200)); }
+.vf-section__title { margin: 0; font-size: 14px; font-weight: 600; color: rgb(var(--vf-neutral-900)); }
+.vf-section__description { margin: 2px 0 0; font-size: var(--vf-font-size-help); color: rgb(var(--vf-neutral-500)); }
+.vf-section__header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.vf-section__header--toggle { cursor: pointer; }
+
+/* Fields inside a column, and the column of sections. */
+.vf-field-stack { display: flex; flex-direction: column; gap: var(--vf-field-gap); }
+.vf-sections { display: block; }
+
+/* Card sections: the earlier boxed look, for hosts that prefer it. */
+.vf-section--card {
+  padding: 0;
+  background-color: rgb(var(--vf-surface));
+  border: 1px solid rgb(var(--vf-neutral-200));
+  border-radius: var(--vf-radius-lg);
+  box-shadow: var(--vf-shadow-xs);
+  overflow: hidden;
+}
+.vf-section-anchor + .vf-section-anchor > .vf-section--card { margin-top: var(--vf-section-gap); border-top: 1px solid rgb(var(--vf-neutral-200)); }
+.vf-section--card .vf-section__header { margin: 0; padding: 14px 20px; border-bottom: 1px solid rgb(var(--vf-neutral-200)); background-color: rgb(var(--vf-neutral-50)); }
+.vf-section--card .vf-section__body { padding: 16px 20px 20px; }
+
+/* Small parts. */
+.vf-badge {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 500;
+  color: rgb(var(--vf-primary-700));
+  background-color: rgb(var(--vf-primary-50));
+}
+.vf-switch {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  width: 36px;
+  height: 20px;
+  padding: 2px;
+  border: 0;
+  border-radius: 999px;
+  background-color: rgb(var(--vf-neutral-300));
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+.vf-switch[aria-checked="true"] { background-color: rgb(var(--vf-primary-600)); }
+.vf-switch:focus-visible { outline: none; box-shadow: var(--vf-focus-ring); }
+.vf-switch__thumb { width: 16px; height: 16px; border-radius: 999px; background-color: rgb(255 255 255); box-shadow: 0 1px 2px rgb(0 0 0 / 0.2); transition: transform 0.15s ease; }
+.vf-switch[aria-checked="true"] .vf-switch__thumb { transform: translateX(16px); }
+.vf-separator { height: 1px; width: 100%; background-color: rgb(var(--vf-neutral-200)); }

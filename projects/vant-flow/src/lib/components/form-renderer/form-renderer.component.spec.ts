@@ -76,6 +76,22 @@ describe('VfRenderer', () => {
         expect(label?.textContent?.trim()).toBe('2.4.0');
     });
 
+    it('marks itself compact so the density tokens apply', () => {
+        component.density = 'compact';
+        fixture.detectChanges();
+        expect(fixture.nativeElement.getAttribute('data-vf-density')).toBe('compact');
+        component.density = 'comfortable';
+        fixture.detectChanges();
+        expect(fixture.nativeElement.hasAttribute('data-vf-density')).toBeFalse();
+    });
+
+    it('builds a plain subtitle from module and description without repeating them', () => {
+        component.document = { ...component.document, module: 'quality_management', description: 'Batch checks' };
+        expect(component.headerSubtitle).toBe('Quality management · Batch checks');
+        component.document = { ...component.document, module: 'task', description: 'Task' };
+        expect(component.headerSubtitle).toBe('Task');
+    });
+
     it('hides the schema version when the host turns it off', () => {
         component.document = { ...component.document, version: '2.4.0' };
         component.showVersion = false;

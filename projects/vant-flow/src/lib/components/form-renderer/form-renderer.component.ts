@@ -1,4 +1,4 @@
-import { Component, effect, EventEmitter, HostListener, inject, Input, OnChanges, OnDestroy, OnInit, Output, QueryList, SimpleChanges, ViewChildren } from '@angular/core';
+import { Component, effect, EventEmitter, HostBinding, HostListener, inject, Input, OnChanges, OnDestroy, OnInit, Output, QueryList, SimpleChanges, ViewChildren } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { QuillModule } from 'ngx-quill';
@@ -60,20 +60,17 @@ import { VfSectionShell } from '../shared/section-shell.component';
         </div>
       }
 
-      <div class="vf-form-card flex-1 max-w-[1100px] min-w-0 card bg-vf-surface shadow-2xl transition-all duration-300">
-        <!-- Combined sticky header -->
-
-        <div
-          class="bg-vf-surface border-b border-vf-neutral-100 shadow-sm px-8 py-5 flex items-center justify-between rounded-t-[1.5rem]">
-          <div class="flex flex-col gap-0.5">
+      <div class="vf-form-card vf-card flex-1 max-w-[1100px] min-w-0">
+        <div class="vf-card__header">
+          <div class="flex min-w-0 flex-col">
             <div class="flex items-center gap-3">
-              <h2 class="text-xl font-bold text-vf-neutral-900 tracking-tight">{{ document.name }}</h2>
+              <h2 class="vf-card__title">{{ document.name }}</h2>
               @if (ctx.isReadOnly()) {
                 <span
-                  class="flex items-center gap-1 px-2 py-0.5 rounded-full bg-vf-warning-50 text-vf-warning-600 text-[10px] font-bold border border-vf-warning-100 uppercase tracking-tighter">
+                  class="flex items-center gap-1 h-[22px] px-2 rounded-full bg-vf-warning-50 text-vf-warning-700 text-xs font-medium">
                   <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><rect
                     x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
-                  Read Only
+                  Read only
                 </span>
               }
               @if (showVersion) {
@@ -83,16 +80,8 @@ import { VfSectionShell } from '../shared/section-shell.component';
                 </span>
               }
             </div>
-            @if (document.description || document.module) {
-              <div class="flex items-center gap-1.5 opacity-60">
-                @if (document.module) {
-                  <span
-                    class="text-[10px] font-bold text-vf-neutral-500 uppercase tracking-widest border-r border-vf-neutral-200 pr-2">{{ document.module }}</span>
-                }
-                @if (document.description) {
-                  <span class="text-[11px] text-vf-neutral-400 leading-tight max-w-2xl">{{ document.description }}</span>
-                }
-              </div>
+            @if (headerSubtitle) {
+              <div class="vf-card__subtitle max-w-2xl">{{ headerSubtitle }}</div>
             }
           </div>
           <div class="flex flex-wrap items-center justify-end gap-2">
@@ -100,7 +89,7 @@ import { VfSectionShell } from '../shared/section-shell.component';
             @for (btn of ctx.customButtons(); track btn.id) {
               <button (click)="onCustomButtonClick(btn)"
                       [disabled]="disabled || (ctx.isReadOnly() && btn.disable_on_readonly !== false)"
-                      [class]="'shrink-0 whitespace-nowrap px-4 py-2 text-sm font-bold rounded-lg transition-all disabled:opacity-40 disabled:cursor-not-allowed ' + getButtonClass(btn.type)">
+                      [class]="'shrink-0 ' + getButtonClass(btn.type)">
                 {{ btn.label }}
               </button>
             }
@@ -110,7 +99,7 @@ import { VfSectionShell } from '../shared/section-shell.component';
               @if (getSubmitActionConfig().visible !== false) {
                 <button (click)="onAction('submit')"
                         [disabled]="disabled || (ctx.isReadOnly() && getSubmitActionConfig().disable_on_readonly !== false)"
-                        [class]="'shrink-0 whitespace-nowrap px-6 py-2 text-sm active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed disabled:active:scale-100 ' + getButtonClass(submitButtonType())">
+                        [class]="'shrink-0 ' + getButtonClass(submitButtonType())">
                   {{ submitLabel || getSubmitActionConfig().label || 'Submit' }}
                 </button>
               }
@@ -120,10 +109,10 @@ import { VfSectionShell } from '../shared/section-shell.component';
         </div>
 
 
-        <div class="p-8">
+        <div class="vf-card__body">
           @if (validationErrors.length > 0) {
             <vf-alert-box
-              class="mb-8 block"
+              class="mt-4 block"
               tone="error"
               title="Please review the highlighted fields."
               message="Some required values are missing or invalid."
@@ -141,7 +130,7 @@ import { VfSectionShell } from '../shared/section-shell.component';
 
           <!-- System Intro (Static) -->
           @if (document.intro_text && !ctx.dynamicIntro()) {
-            <div class="mb-8 p-5 rounded-xl border animate-in fade-in slide-in-from-top-2 duration-500"
+            <div class="mt-4 px-4 py-3 rounded-vf border animate-in fade-in slide-in-from-top-2 duration-500"
                  [ngClass]="getIntroClass(document.intro_color || 'gray')">
               <div class="flex gap-3">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
@@ -157,7 +146,7 @@ import { VfSectionShell } from '../shared/section-shell.component';
 
           <!-- Dynamic Intro (Scripted) -->
           @if (ctx.dynamicIntro()) {
-            <div class="mb-8 p-5 rounded-xl border shadow-sm animate-in zoom-in-95 duration-300"
+            <div class="mt-4 px-4 py-3 rounded-vf border animate-in zoom-in-95 duration-300"
                  [ngClass]="getIntroClass(ctx.dynamicIntro()!.color)">
               <div class="flex gap-3">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
@@ -209,7 +198,7 @@ import { VfSectionShell } from '../shared/section-shell.component';
               </div>
 
               <!-- Current Step Content -->
-              <div class="space-y-6 animate-in fade-in slide-in-from-right-4 duration-500">
+              <div class="vf-sections animate-in fade-in slide-in-from-right-4 duration-500">
                 <div class="mb-6">
                   <h3 class="text-lg font-bold text-vf-neutral-900">{{ document.steps![ctx.currentStepIndex()].title }}</h3>
                   @if (document.steps![ctx.currentStepIndex()].description) {
@@ -234,7 +223,7 @@ import { VfSectionShell } from '../shared/section-shell.component';
                 <div class="flex items-center gap-3">
                   @if (ctx.currentStepIndex() < document.steps!.length - 1) {
                     <button (click)="nextStepWithValidation()"
-                            class="ui-btn-primary px-8 py-2.5 text-sm flex items-center gap-2 shadow-vf-primary-100 shadow-xl active:scale-95 transition-all">
+                            class="vf-btn vf-btn--primary px-8 py-2.5 text-sm flex items-center gap-2 shadow-vf-primary-100 shadow-xl active:scale-95 transition-all">
                       Continue
                       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
                     </button>
@@ -242,7 +231,7 @@ import { VfSectionShell } from '../shared/section-shell.component';
                     @if (showActions && getSubmitActionConfig().visible !== false) {
                       <button (click)="onAction('submit')"
                               [disabled]="disabled || (ctx.isReadOnly() && getSubmitActionConfig().disable_on_readonly !== false)"
-                              [class]="'px-10 py-2.5 text-sm shadow-xl active:scale-95 transition-all ' + getButtonClass(submitButtonType())">
+                              [class]="getButtonClass(submitButtonType())">
                         {{ submitLabel || getSubmitActionConfig().label || 'Submit' }}
                       </button>
                     }
@@ -252,7 +241,7 @@ import { VfSectionShell } from '../shared/section-shell.component';
             </div>
           } @else {
             <!-- Flat Sections (Original) -->
-            <div class="space-y-6">
+            <div class="vf-sections">
               @for (section of document.sections; track section.id) {
                 <ng-container *ngTemplateOutlet="sectionTemplate; context: { $implicit: section }"></ng-container>
               }
@@ -265,17 +254,18 @@ import { VfSectionShell } from '../shared/section-shell.component';
           @if (!ctx.getSectionSignal(section.id, 'hidden')()) {
             <vf-section-shell
               [id]="'section-' + section.id"
-              class="section-anchor"
+              class="section-anchor vf-section-anchor"
+              [variant]="sectionStyle"
               [title]="section.label || ''"
               [description]="section.description || ''"
               [collapsible]="ctx.getSectionSignal(section.id, 'collapsible')()"
               [collapsed]="ctx.getSectionSignal(section.id, 'collapsed')()"
               (toggled)="toggleSection(section.id)">
-              <div class="p-6">
-                        <div class="flex flex-wrap -mx-3">
+              <div>
+                        <div class="flex flex-wrap -mx-2.5">
                           @for (col of section.columns; track col.id) {
-                            <div class="px-3" [ngClass]="getColumnClass(section)">
-                              <div class="space-y-6">
+                            <div class="px-2.5" [ngClass]="getColumnClass(section)">
+                              <div class="vf-field-stack">
                                 @for (field of col.fields; track field.id) {
                                   @if (!ctx.getFieldSignal(field.fieldname, 'hidden')()) {
                                     <div class="field-group transition-all duration-200">
@@ -429,7 +419,7 @@ import { VfSectionShell } from '../shared/section-shell.component';
 
                                         <!-- Read Only Overlay if needed -->
                                         @if (shouldShowReadonlyOverlay(field)) {
-                                          <div class="absolute inset-0 bg-vf-neutral-50/10 cursor-not-allowed"></div>
+                                          <div class="absolute inset-0 bg-transparent cursor-not-allowed"></div>
                                         }
                                       </div>
                                     </div>
@@ -444,10 +434,6 @@ import { VfSectionShell } from '../shared/section-shell.component';
               }
         </ng-template>
 
-        <!-- Submit placeholder (Bottom) -->
-        <div class="px-8 pb-10 flex items-center justify-center">
-          <p class="text-[10px] text-vf-neutral-300 font-medium uppercase tracking-[0.3em]">End of Form</p>
-        </div>
       </div>
     </div>
   `,
@@ -461,12 +447,12 @@ import { VfSectionShell } from '../shared/section-shell.component';
       box-shadow: 0 10px 40px -10px rgba(0, 0, 0, 0.05), 0 0 1px rgba(0, 0, 0, 0.1);
     }
 
-    .ui-input, .ui-textarea, .ui-select {
+    .vf-control, .vf-control, .vf-control {
       @apply bg-vf-neutral-50/50 border-vf-neutral-200 focus:bg-vf-surface focus:ring-4 focus:ring-vf-primary-500/10 transition-all duration-300;
       border-radius: 0.75rem;
     }
 
-    .regex-error .ui-input, .regex-error .ui-textarea, .regex-error .ui-select, .regex-error .ql-container {
+    .regex-error .vf-control, .regex-error .vf-control, .regex-error .vf-control, .regex-error .ql-container {
       @apply border-vf-danger-500 bg-vf-danger-50/30 focus:ring-vf-danger-500/10 !important;
     }
 
@@ -632,6 +618,22 @@ export class VfRenderer implements OnInit, OnChanges, OnDestroy {
   @Input() showSectionNavigator = false;
   /** Show the schema version beside the form title. Hosts whose users never see schema versions can turn it off. */
   @Input() showVersion = true;
+  /** Control size. 'compact' suits dense back-office screens; the same as wrapping the form in .vf-compact. */
+  @Input() density: 'comfortable' | 'compact' = 'comfortable';
+  /** 'flat' separates sections with dividers inside one card; 'card' gives each section its own box. */
+  @Input() sectionStyle: 'flat' | 'card' = 'flat';
+
+  @HostBinding('attr.data-vf-density') get densityAttribute() {
+    return this.density === 'compact' ? 'compact' : null;
+  }
+
+  /** Module and description under the title, in plain words. */
+  get headerSubtitle(): string {
+    const module = (this.document?.module || '').replace(/[-_]+/g, ' ').trim();
+    const parts = [module && module.charAt(0).toUpperCase() + module.slice(1), this.document?.description]
+      .filter((part): part is string => !!part && part.trim().length > 0);
+    return parts.filter((part, index) => parts.findIndex(other => other.toLowerCase() === part.toLowerCase()) === index).join(' · ');
+  }
 
 
   @Output() formAction = new EventEmitter<VfRendererButtonEvent>();
@@ -1148,10 +1150,10 @@ export class VfRenderer implements OnInit, OnChanges, OnDestroy {
 
   getButtonClass(style?: string): string {
     const map: Record<string, string> = {
-      primary: 'ui-btn-primary shadow-vf-primary-100 shadow-md',
-      secondary: 'ui-btn-secondary border border-vf-neutral-200 text-vf-neutral-700 hover:bg-vf-neutral-50',
-      danger: 'ui-btn-destructive shadow-vf-danger-100 shadow-md',
-      ghost: 'ui-btn-ghost hover:bg-vf-neutral-100',
+      primary: 'vf-btn vf-btn--primary',
+      secondary: 'vf-btn',
+      danger: 'vf-btn vf-btn--danger',
+      ghost: 'vf-btn vf-btn--ghost',
     };
     return map[style ?? 'secondary'] || map['secondary'];
   }

@@ -25,8 +25,10 @@ Bind builder `[initialSchema]` and handle `(schemaChange)` to persist authoring 
 
 For detached scripting, use renderer `[clientScript]`; it takes precedence over schema `client_script` when non-null, including an empty string used to suppress the schema script. Builder uses `[detachedClientScript]`, `[useDetachedClientScript]`, and `(clientScriptChange)`. Use `[previewMetadata]` for host context in builder preview and `[showScriptEditor]` when the host owns script editing elsewhere.
 
-Host renderer controls include `readonly`, `readonlyFields`, `hiddenFields`, `disabledActionButtons`, `hiddenActionButtons`, `showActions`, `disabled`, `showSectionNavigator`, and `showVersion` (schema version label beside the title). Preserve the exact input spelling; do not substitute field `read_only` for renderer `readonly`.
+Host renderer controls include `readonly`, `readonlyFields`, `hiddenFields`, `disabledActionButtons`, `hiddenActionButtons`, `showActions`, `disabled`, `showSectionNavigator`, `showVersion` (schema version label beside the title), `density` (`comfortable`/`compact`) and `sectionStyle` (`flat`/`card`). Preserve the exact input spelling; do not substitute field `read_only` for renderer `readonly`.
 
 ## Theming
 
 Colours are CSS variables with RGB-channel values: `--vf-neutral-*`, `--vf-primary-*`, `--vf-danger-*`, `--vf-success-*`, `--vf-warning-*`, `--vf-info-*` (50 to 950) and `--vf-surface`. `provideVfFlow()` injects the defaults and Vant's colour utilities first in `<head>`, so override variables in host CSS (on `:root`, a theme class or a container); do not edit library templates to rebrand. Hosts compiling Vant's templates with their own Tailwind may use `vant-flow/theme/tailwind-preset.cjs` and `vant-flow/theme/tokens.css` with `provideVfFlow({ injectTheme: false })`. Host-defined `ui-*` classes override Vant's primitives, so define them with the same variables.
+
+The component layer is plain CSS in `vant-flow/theme/components.css` (`vf-control`, `vf-label`, `vf-btn`, `vf-card`, `vf-section` and more), driven by size tokens such as `--vf-control-height` and `--vf-radius`. Library templates use only `vf-*` classes, so a host's own `ui-*` styles no longer restyle Vant forms. Use `.vf-compact` or `.vf-dark` on a container for density or dark surfaces.

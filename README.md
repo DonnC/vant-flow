@@ -326,6 +326,10 @@ Vant's colours are CSS variables. `provideVfFlow()` adds the defaults, which rep
 
 Scales: `--vf-neutral-*`, `--vf-primary-*`, `--vf-danger-*`, `--vf-success-*`, `--vf-warning-*` and `--vf-info-*` (steps 50 to 950), plus `--vf-surface`. The defaults are in `vant-flow/theme/tokens.css`.
 
+Vant also ships its component layer as plain CSS, `vant-flow/theme/components.css` (`vf-control`, `vf-label`, `vf-help`, `vf-error-text`, `vf-btn` with `--primary`, `--danger`, `--ghost` and `--sm`, `vf-card`, `vf-section`, `vf-badge`, `vf-switch`). It needs no Angular or Tailwind, so other pages and apps can match Vant forms by importing `tokens.css` and `components.css`.
+
+Size, type and shape are tokens too: `--vf-control-height` (36px), `--vf-radius` (8px), `--vf-radius-lg`, `--vf-font-family`, `--vf-font-size`, `--vf-font-size-label`, `--vf-focus-ring` and `--vf-shadow`. Two presets apply to any container: `.vf-compact` (or `data-vf-density="compact"`) for 32px controls, and `.vf-dark` (or `data-vf-theme="dark"`) for dark surfaces. The renderer also takes `density="compact"` and `sectionStyle="card"` (flat sections with dividers are the default).
+
 Hosts that compile Vant's templates with their own Tailwind can use the same colours in their pages with `presets: [require('vant-flow/theme/tailwind-preset.cjs')]`, import `vant-flow/theme/tokens.css`, and pass `provideVfFlow({ injectTheme: false })`.
 
 ### Baobab preset

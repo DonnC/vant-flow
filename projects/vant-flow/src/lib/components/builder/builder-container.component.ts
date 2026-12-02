@@ -92,11 +92,11 @@ type RightTab = 'properties' | 'script';
 
       <!-- Import / Export -->
       <div class="flex items-center gap-2">
-        <button (click)="showImport = !showImport" class="ui-btn-ghost ui-btn-sm gap-1.5" [class.bg-vf-neutral-100]="showImport">
+        <button (click)="showImport = !showImport" class="vf-btn vf-btn--ghost vf-btn--sm gap-1.5" [class.bg-vf-neutral-100]="showImport">
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 10 12 15 7 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
           Import
         </button>
-        <button (click)="showExport = !showExport" class="ui-btn-secondary ui-btn-sm gap-1.5" [class.bg-vf-neutral-100]="showExport">
+        <button (click)="showExport = !showExport" class="vf-btn vf-btn--sm gap-1.5" [class.bg-vf-neutral-100]="showExport">
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
           Export
         </button>
@@ -112,8 +112,8 @@ type RightTab = 'properties' | 'script';
           <textarea #importArea class="w-full h-64 bg-vf-neutral-50 border border-vf-neutral-200 rounded-lg p-4 font-mono text-xs focus:ring-2 focus:ring-vf-primary-500/20 focus:border-vf-primary-500 outline-none transition-all"
             placeholder='{ "name": "Form Name", "sections": [...] }'></textarea>
           <div class="flex justify-end gap-3">
-            <button (click)="showImport = false" class="ui-btn-secondary">Cancel</button>
-            <button (click)="handleImport(importArea.value)" class="ui-btn-primary px-8">Load Schema</button>
+            <button (click)="showImport = false" class="vf-btn">Cancel</button>
+            <button (click)="handleImport(importArea.value)" class="vf-btn vf-btn--primary px-8">Load Schema</button>
           </div>
       </vf-top-sheet>
     }
@@ -126,8 +126,8 @@ type RightTab = 'properties' | 'script';
         (closed)="showExport = false">
           <pre class="w-full h-64 overflow-auto bg-vf-neutral-900 text-vf-primary-300 rounded-lg p-4 font-mono text-[11px] select-all leading-relaxed">{{ state.document() | json }}</pre>
           <div class="flex justify-end gap-3">
-            <button (click)="showExport = false" class="ui-btn-secondary">Close</button>
-            <button (click)="downloadJson()" class="ui-btn-primary px-8">Download JSON File</button>
+            <button (click)="showExport = false" class="vf-btn">Close</button>
+            <button (click)="downloadJson()" class="vf-btn vf-btn--primary px-8">Download JSON File</button>
           </div>
       </vf-top-sheet>
     }

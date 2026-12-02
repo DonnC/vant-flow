@@ -44,13 +44,13 @@ Quill.register({ 'modules/table-better': QuillTableBetter }, true);
         </span>
       }
     </ng-template>
-    <div class="field-group transition-all duration-200" [class.ui-field-error]="!validate() && (value || submitted)" [class.compact]="compact">
+    <div class="field-group transition-all duration-200" [class.ui-field-error]="!validate() && (value || submitted)" [class.vf-invalid]="!validate() && (value || submitted)" [class.vf-readonly]="disabled && !isProcessingMedia" [class.compact]="compact">
       @if (shouldShowLabel) {
-        <label class="flex items-center justify-between mb-1.5 px-0.5">
-          <span class="text-[12.5px] text-vf-neutral-600 tracking-tight flex items-center gap-1 font-medium">
+        <label class="vf-label">
+          <span class="flex items-center gap-1">
             {{ label }}
             @if (isMandatory) {
-              <span class="text-vf-danger-500 font-bold">*</span>
+              <span class="vf-required">*</span>
             }
             @if (field.fieldtype === 'Signature') {
               <ng-container *ngTemplateOutlet="mediaWarning; context: { $implicit: signatureMediaIssue }"></ng-container>
@@ -65,25 +65,25 @@ Quill.register({ 'modules/table-better': QuillTableBetter }, true);
         @switch (field.fieldtype) {
           <!-- ... switches ... -->
           @case ('Check') {
-            <label class="flex items-center gap-2 py-1.5 cursor-pointer">
+            <label class="flex items-center gap-2.5 min-h-vf-control cursor-pointer">
               <input type="checkbox"
-                class="ui-checkbox"
+                class="ui-checkbox h-4 w-4 rounded accent-vf-primary-600"
                 [ngModel]="value === 1 || value === true"
                 (ngModelChange)="onValueChange($event ? 1 : 0)"
                 [disabled]="disabled">
               @if (!compact) {
-                <span class="text-xs text-vf-neutral-600 font-medium">{{ field.label }}</span>
+                <span class="text-vf text-vf-neutral-700">{{ field.label }}</span>
               }
             </label>
           }
           @case ('Text') {
             @if (compact) {
-              <div class="ui-input cursor-pointer truncate" (click)="onValueChange(value)">
+              <div class="vf-control cursor-pointer truncate" (click)="onValueChange(value)">
                 {{ value || placeholder }}
               </div>
             } @else {
               <textarea
-                class="ui-textarea"
+                class="vf-control"
                 rows="3"
                 [ngModel]="value"
                 (ngModelChange)="onValueChange($event)"
@@ -98,7 +98,7 @@ Quill.register({ 'modules/table-better': QuillTableBetter }, true);
           }
           @case ('Select') {
             <select
-              class="ui-select"
+              class="vf-control"
               (click)="onInputClick($event)"
               [ngModel]="value"
               (ngModelChange)="onValueChange($event)"
@@ -111,7 +111,7 @@ Quill.register({ 'modules/table-better': QuillTableBetter }, true);
           }
           @case ('Url') {
             @if (compact) {
-              <div class="ui-input cursor-pointer truncate" (click)="onInputClick($event)">
+              <div class="vf-control cursor-pointer truncate" (click)="onInputClick($event)">
                 {{ getLinkDisplayValue(value) || placeholder }}
               </div>
             } @else if (hasLinkDataSource) {
@@ -119,7 +119,7 @@ Quill.register({ 'modules/table-better': QuillTableBetter }, true);
                 <input
                   #linkInputEl
                   type="text"
-                  class="ui-input"
+                  class="vf-control"
                   autocomplete="off"
                   [ngModel]="linkInputValue"
                   (ngModelChange)="onLinkSearchChange($event)"
@@ -204,7 +204,7 @@ Quill.register({ 'modules/table-better': QuillTableBetter }, true);
             } @else {
               <input
                 type="text"
-                class="ui-input"
+                class="vf-control"
                 (click)="onInputClick($event)"
                 [ngModel]="value"
                 (ngModelChange)="onValueChange($event)"
@@ -214,7 +214,7 @@ Quill.register({ 'modules/table-better': QuillTableBetter }, true);
           }
           @case ('Link') {
             @if (compact) {
-              <div class="ui-input cursor-pointer truncate" (click)="onInputClick($event)">
+              <div class="vf-control cursor-pointer truncate" (click)="onInputClick($event)">
                 {{ getLinkDisplayValue(value) || placeholder || (field.options ? 'Reference ' + field.options : 'Reference document') }}
               </div>
             } @else if (hasLinkDataSource) {
@@ -222,7 +222,7 @@ Quill.register({ 'modules/table-better': QuillTableBetter }, true);
                 <input
                   #linkInputEl
                   type="text"
-                  class="ui-input"
+                  class="vf-control"
                   autocomplete="off"
                   [ngModel]="linkInputValue"
                   (ngModelChange)="onLinkSearchChange($event)"
@@ -301,7 +301,7 @@ Quill.register({ 'modules/table-better': QuillTableBetter }, true);
             } @else {
               <input
                 type="text"
-                class="ui-input"
+                class="vf-control"
                 (click)="onInputClick($event)"
                 [ngModel]="value"
                 (ngModelChange)="onValueChange($event)"
@@ -323,7 +323,7 @@ Quill.register({ 'modules/table-better': QuillTableBetter }, true);
           }
           @case ('Text Editor') {
             @if (compact) {
-              <div class="ui-input cursor-pointer truncate italic text-vf-neutral-500" (click)="onInputClick($event)">
+              <div class="vf-control cursor-pointer truncate italic text-vf-neutral-500" (click)="onInputClick($event)">
                 {{ stripHtml(value) || placeholder }}
               </div>
             } @else {
@@ -347,12 +347,12 @@ Quill.register({ 'modules/table-better': QuillTableBetter }, true);
           }
           @case ('Date') {
             @if (compact) {
-              <div class="ui-input cursor-pointer truncate font-mono text-[11px]" (click)="onInputClick($event)">
+              <div class="vf-control cursor-pointer truncate font-mono text-[11px]" (click)="onInputClick($event)">
                 {{ value || placeholder }}
               </div>
             } @else {
               <input type="date"
-                class="ui-input"
+                class="vf-control"
                 (click)="onInputClick($event)"
                 [ngModel]="value"
                 (ngModelChange)="onValueChange($event)"
@@ -361,12 +361,12 @@ Quill.register({ 'modules/table-better': QuillTableBetter }, true);
           }
           @case ('Datetime') {
             @if (compact) {
-              <div class="ui-input cursor-pointer truncate font-mono text-[11px]" (click)="onInputClick($event)">
+              <div class="vf-control cursor-pointer truncate font-mono text-[11px]" (click)="onInputClick($event)">
                 {{ value | date:'short' }}
               </div>
             } @else {
               <input type="datetime-local"
-                class="ui-input"
+                class="vf-control"
                 (click)="onInputClick($event)"
                 [ngModel]="value"
                 (ngModelChange)="onValueChange($event)"
@@ -375,12 +375,12 @@ Quill.register({ 'modules/table-better': QuillTableBetter }, true);
           }
           @case ('Time') {
             @if (compact) {
-              <div class="ui-input cursor-pointer truncate font-mono text-[11px]" (click)="onInputClick($event)">
+              <div class="vf-control cursor-pointer truncate font-mono text-[11px]" (click)="onInputClick($event)">
                 {{ value || placeholder }}
               </div>
             } @else {
               <input type="time"
-                class="ui-input"
+                class="vf-control"
                 (click)="onInputClick($event)"
                 [ngModel]="value"
                 (ngModelChange)="onValueChange($event)"
@@ -568,7 +568,7 @@ Quill.register({ 'modules/table-better': QuillTableBetter }, true);
           }
           @case ('Password') {
             <input type="password"
-              class="ui-input"
+              class="vf-control"
               [ngModel]="value"
               (ngModelChange)="onValueChange($event)"
               [placeholder]="placeholder"
@@ -577,13 +577,13 @@ Quill.register({ 'modules/table-better': QuillTableBetter }, true);
           @default {
             <div class="space-y-2">
               @if (disabled && showInlineActionLink) {
-                <div class="ui-input flex items-center min-h-[42px]">
+                <div class="vf-control flex items-center min-h-[42px]">
                   <span class="truncate">{{ value || placeholder }}</span>
                 </div>
               } @else {
                 <input
                   [type]="resolvedTextInputType"
-                  class="ui-input"
+                  class="vf-control"
                   (click)="onInputClick($event)"
                   [ngModel]="value"
                   (ngModelChange)="onValueChange($event)"
@@ -606,9 +606,7 @@ Quill.register({ 'modules/table-better': QuillTableBetter }, true);
         }
 
         @if (field.description) {
-          <div class="mt-1.5 px-0.5">
-            <span class="text-[10.5px] text-vf-neutral-400 font-normal leading-relaxed italic block tracking-tight">{{ field.description }}</span>
-          </div>
+          <div class="vf-help">{{ field.description }}</div>
         }
 
         @if (disabled && !isEditor && field.fieldtype !== 'Attach' && !showInlineActionLink) {
@@ -622,40 +620,25 @@ Quill.register({ 'modules/table-better': QuillTableBetter }, true);
     .vf-media-warning:focus-visible { outline:2px solid rgb(var(--vf-warning-400)); outline-offset:2px; }
     .vf-media-warning-tooltip { display:none; position:absolute; z-index:30; top:calc(100% + 5px); left:0; width:max-content; max-width:220px; padding:5px 8px; border-radius:5px; background:rgb(var(--vf-neutral-800)); color:#fff; font:normal 11px/1.4 sans-serif; white-space:normal; }
     .vf-media-warning:hover .vf-media-warning-tooltip, .vf-media-warning:focus .vf-media-warning-tooltip { display:block; }
-    .ui-input, .ui-textarea, .ui-select {
-      @apply w-full transition-all duration-300;
-      border-radius: 0.75rem;
-      padding: 0.6rem 0.8rem;
-      border-width: 1px;
-      font-size: 13.5px;
-    }
-
-    /* Normal mode */
-    :not(.compact) .ui-input, :not(.compact) .ui-textarea, :not(.compact) .ui-select {
-      @apply bg-vf-neutral-50/50 border-vf-neutral-200 focus:bg-vf-surface focus:ring-4 focus:ring-vf-primary-500/10 focus:border-vf-primary-300;
-    }
-
     /* Compact mode (for tables) */
-    .field-group.compact .ui-input, .field-group.compact .ui-textarea, .field-group.compact .ui-select {
+    .field-group.compact .vf-control {
       @apply bg-transparent border-0 focus:ring-0 focus:bg-vf-surface rounded hover:bg-vf-neutral-100/50 text-xs;
       min-height: 2.1rem;
+      box-shadow: none;
       padding: 0.35rem 0.5rem;
       line-height: 1.1rem;
     }
 
-    .field-group.compact .ui-select {
+    .field-group.compact select.vf-control {
       padding-right: 1.65rem;
       background-position: right 0.45rem center;
     }
 
-    .field-group.compact .ui-textarea {
+    .field-group.compact textarea.vf-control {
       min-height: 2.1rem;
       resize: none;
     }
 
-    .ui-field-error .ui-input, .ui-field-error .ui-textarea, .ui-field-error .ui-select {
-      @apply border-vf-danger-500 bg-vf-danger-50/30 focus:ring-vf-danger-500/10 !important;
-    }
 
     ::ng-deep .ql-vf-style .ql-toolbar {
       @apply bg-vf-neutral-50 border-0 border-b border-vf-neutral-200 py-2 px-3 !important;
@@ -781,6 +764,8 @@ export class VfField implements AfterViewInit, OnInit, DoCheck {
   }
 
   get placeholder() {
+    // An empty read-only value shows a dash, so it reads as "no value" rather than a missing field.
+    if (this.disabled && !this.isProcessingMedia && !this.compact) return '—';
     return this.field.placeholder || (this.compact ? this.field.label : '');
   }
 

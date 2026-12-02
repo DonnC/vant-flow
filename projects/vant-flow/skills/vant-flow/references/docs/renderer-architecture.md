@@ -131,6 +131,8 @@ Supported inputs:
 
 - `runFormScripts`
 - `showVersion` (default `true`): shows the schema version beside the form title
+- `density` (`comfortable` or `compact`): control size through the theme tokens
+- `sectionStyle` (`flat` or `card`): dividers inside one card, or a card per section
 - `readonlyFields`
 - `hiddenFields`
 - `disabledActionButtons`
