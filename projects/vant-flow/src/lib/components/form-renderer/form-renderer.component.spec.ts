@@ -88,8 +88,10 @@ describe('VfRenderer', () => {
     it('builds a plain subtitle from module and description without repeating them', () => {
         component.document = { ...component.document, module: 'quality_management', description: 'Batch checks' };
         expect(component.headerSubtitle).toBe('Quality management · Batch checks');
-        component.document = { ...component.document, module: 'task', description: 'Task' };
-        expect(component.headerSubtitle).toBe('Task');
+        component.document = { ...component.document, name: 'Invoice', module: 'billing', description: 'billing' };
+        expect(component.headerSubtitle).toBe('Billing');
+        component.document = { ...component.document, name: 'Task', module: 'task', description: 'Task' };
+        expect(component.headerSubtitle).toBe('');
     });
 
     it('hides the schema version when the host turns it off', () => {

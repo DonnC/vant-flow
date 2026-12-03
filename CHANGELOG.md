@@ -14,6 +14,7 @@ A modern default look and a reusable design system: theme tokens, a plain-CSS co
 ### Changed
 
 - A modern default look: 36px controls with 8px corners and a clear focus ring, 13px sentence-case labels, help text under fields, one form card with sections divided by rules (`sectionStyle="card"` keeps boxed sections), read-only values shown as text with a dash when empty, and no "End of Form" footer. Form headers show the module and description as one plain subtitle.
+- Table fields (Table, JSONTable, ChildTable) show their label and required mark above the table, and table headings use sentence case. The form subtitle leaves out text that repeats the title.
 - Library templates use only `vf-*` classes. Host styles for `ui-input`, `ui-btn-*` and similar no longer restyle Vant forms; the `ui-*` directives remain for hosts that use those classes in their own pages.
 - Templates use the `vf-*` colour scales instead of Tailwind palette colours, and the default colours are the previous palette. Shades that used Tailwind's rose, green, yellow, orange and sky palettes now use the danger, success, warning and info scales (red, emerald, amber and blue by default), a slight shift in a few builder details.
 - The `ui-*` classes in the showcase app use the themed colours.

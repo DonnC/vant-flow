@@ -272,19 +272,27 @@ import { VfSectionShell } from '../shared/section-shell.component';
                                       <div class="relative group/input"
                                            [class.regex-error]="field.regex && formData[field.fieldname] && !isValidRegex(field.fieldname, field.regex)">
                                         @if (isTableField(field.fieldtype)) {
-                                          <div class="border border-vf-neutral-200 rounded-xl overflow-hidden bg-vf-surface shadow-sm hover:shadow-md transition-shadow">
+                                          @if (ctx.getFieldSignal(field.fieldname, 'label')() || field.label; as tableLabel) {
+                                            <div class="vf-label">
+                                              {{ tableLabel }}
+                                              @if (ctx.getFieldSignal(field.fieldname, 'mandatory')() || field.mandatory || field.reqd) {
+                                                <span class="vf-required">*</span>
+                                              }
+                                            </div>
+                                          }
+                                          <div class="border border-vf-neutral-200 rounded-vf overflow-hidden bg-vf-surface shadow-vf-xs">
                                             <div class="overflow-x-auto">
                                               <!-- Table -->
                                               <table class="min-w-full text-left border-collapse child-grid-table">
                                                 <thead>
                                                 <tr class="bg-vf-neutral-50/80 border-b border-vf-neutral-200">
                                                   <th
-                                                    class="px-2 py-2 text-[10px] font-bold text-vf-neutral-400 uppercase tracking-widest w-10 text-center">
+                                                    class="px-2 py-2 text-xs font-medium text-vf-neutral-400 w-10 text-center">
                                                     #
                                                   </th>
                                                   @for (col of getGridTableColumns(field); track col.id) {
                                                     @if (!col.hidden) {
-                                                      <th class="px-2 py-2 text-[10px] font-bold text-vf-neutral-500 uppercase tracking-wider min-w-28">
+                                                      <th class="px-2 py-2 text-xs font-medium text-vf-neutral-500 min-w-28">
                                                         {{ col.label }}
                                                         @if (col.mandatory) {
                                                           <span class="text-vf-danger-500">*</span>
@@ -630,8 +638,9 @@ export class VfRenderer implements OnInit, OnChanges, OnDestroy {
   /** Module and description under the title, in plain words. */
   get headerSubtitle(): string {
     const module = (this.document?.module || '').replace(/[-_]+/g, ' ').trim();
+    const title = (this.document?.name || '').trim().toLowerCase();
     const parts = [module && module.charAt(0).toUpperCase() + module.slice(1), this.document?.description]
-      .filter((part): part is string => !!part && part.trim().length > 0);
+      .filter((part): part is string => !!part && part.trim().length > 0 && part.trim().toLowerCase() !== title);
     return parts.filter((part, index) => parts.findIndex(other => other.toLowerCase() === part.toLowerCase()) === index).join(' · ');
   }
 
