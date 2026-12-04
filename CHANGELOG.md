@@ -21,6 +21,11 @@ A modern default look and a reusable design system: theme tokens, a plain-CSS co
 - The `ui-*` classes in the showcase app use the themed colours.
 - Changing a field's type in the builder clears a default or options made for the old type, so a Select's default no longer breaks a Date field. Text types keep their default.
 
+### Fixed
+
+- The bundled skill installer works on newer Node versions, which refuse to copy into the directory it had just created.
+- The development workspace uses Angular 20.3.36, which includes Angular's recent security fixes. The library's peer range is unchanged; apps should update their own Angular to 20.3.36 or later.
+
 ### Upgrading from 1.1
 
 - Nothing is required: `provideVfFlow()` injects the theme. Forms look different by design; pass `sectionStyle="card"` to keep a box per section.

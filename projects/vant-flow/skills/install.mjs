@@ -9,7 +9,10 @@ export function installSkill(destination) {
   fs.mkdirSync(path.dirname(target), { recursive: true });
   // Exclusive creation also protects existing customizations and symlink destinations.
   fs.mkdirSync(target);
-  fs.cpSync(source, target, { recursive: true, force: false, errorOnExist: true });
+  // Copy the contents into the directory just created; newer Node versions refuse to copy onto an existing directory.
+  for (const entry of fs.readdirSync(source)) {
+    fs.cpSync(path.join(source, entry), path.join(target, entry), { recursive: true, force: false, errorOnExist: true });
+  }
   return target;
 }
 

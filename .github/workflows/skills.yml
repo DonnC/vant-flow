@@ -1,20 +1,30 @@
 name: Verify
-
+# One Linux job: skills, library tests and build. Dependencies and Angular's build cache are cached between runs.
 on:
   pull_request:
   push:
     branches: [main]
-
+concurrency:
+  group: verify-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
 jobs:
   validate:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
-      - run: npm ci
+      - name: Angular build cache
+        uses: actions/cache@v4
+        with:
+          path: .angular/cache
+          key: angular-${{ hashFiles('package-lock.json') }}-${{ github.sha }}
+          restore-keys: angular-${{ hashFiles('package-lock.json') }}-
+      - run: npm ci --prefer-offline --no-audit --no-fund
       - run: npm run skills:check
       - run: npm run skills:test
       - run: npm run test:lib

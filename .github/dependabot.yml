@@ -1,0 +1,26 @@
+# One grouped pull request per month, plus grouped security fixes as they are published.
+# Major versions are skipped: Angular upgrades are planned by hand.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directories: ["/", "/projects/vant-mcp", "/examples/vant-flow-demo/proxy"]
+    schedule: {interval: monthly}
+    open-pull-requests-limit: 2
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+    groups:
+      npm:
+        applies-to: version-updates
+        patterns: ["*"]
+      npm-security:
+        applies-to: security-updates
+        patterns: ["*"]
+
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule: {interval: monthly}
+    open-pull-requests-limit: 1
+    groups:
+      actions:
+        patterns: ["*"]
