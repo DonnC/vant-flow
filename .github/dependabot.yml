@@ -16,6 +16,9 @@ updates:
         update-types: ["version-update:semver-major"]
       - dependency-name: "@angular-devkit/*"
         update-types: ["version-update:semver-major"]
+      # monaco-editor is pre-1.0, so a minor version can break ngx-monaco-editor-v2.
+      - dependency-name: "monaco-editor"
+        update-types: ["version-update:semver-minor"]
     groups:
       npm:
         applies-to: version-updates
