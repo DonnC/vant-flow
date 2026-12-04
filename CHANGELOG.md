@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.2.0 - 2026-12-02
+## 1.2.0 - 2026-12-04
 
 A modern default look and a reusable design system: theme tokens, a plain-CSS component layer and Tailwind preset that any host can use.
 
