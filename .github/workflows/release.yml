@@ -16,7 +16,7 @@ jobs:
         with:
           node-version: 24
           cache: npm
-          registry-url: https://registry.npmjs.org
+          # No registry-url: it writes an .npmrc with a placeholder token that npm would send instead of using OIDC.
       - name: Trusted publishing needs npm 11.5.1 or later
         run: npm install -g npm@^11.5.1
       - name: Angular build cache
@@ -35,7 +35,10 @@ jobs:
       - run: npm run build
       - name: Publish to npm
         working-directory: dist/vant-flow
+        env:
+          NODE_AUTH_TOKEN: ''
         run: |
+          npm --version
           version=$(node -p "require('./package.json').version")
           tag=latest; case "$version" in *-*) tag=next;; esac
           npm publish --access public --tag "$tag"
