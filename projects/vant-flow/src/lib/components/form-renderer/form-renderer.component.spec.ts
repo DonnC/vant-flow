@@ -69,6 +69,38 @@ describe('VfRenderer', () => {
         expect(component).toBeTruthy();
     });
 
+    it('shows the schema version beside the title by default', () => {
+        component.document = { ...component.document, version: '2.4.0' };
+        fixture.detectChanges();
+        const label = fixture.nativeElement.querySelector('[data-vf-version]') as HTMLElement | null;
+        expect(label?.textContent?.trim()).toBe('2.4.0');
+    });
+
+    it('marks itself compact so the density tokens apply', () => {
+        component.density = 'compact';
+        fixture.detectChanges();
+        expect(fixture.nativeElement.getAttribute('data-vf-density')).toBe('compact');
+        component.density = 'comfortable';
+        fixture.detectChanges();
+        expect(fixture.nativeElement.hasAttribute('data-vf-density')).toBeFalse();
+    });
+
+    it('builds a plain subtitle from module and description without repeating them', () => {
+        component.document = { ...component.document, module: 'quality_management', description: 'Batch checks' };
+        expect(component.headerSubtitle).toBe('Quality management · Batch checks');
+        component.document = { ...component.document, name: 'Invoice', module: 'billing', description: 'billing' };
+        expect(component.headerSubtitle).toBe('Billing');
+        component.document = { ...component.document, name: 'Task', module: 'task', description: 'Task' };
+        expect(component.headerSubtitle).toBe('');
+    });
+
+    it('hides the schema version when the host turns it off', () => {
+        component.document = { ...component.document, version: '2.4.0' };
+        component.showVersion = false;
+        fixture.detectChanges();
+        expect(fixture.nativeElement.querySelector('[data-vf-version]')).toBeNull();
+    });
+
     it('should initialize FormContext on ngOnInit', () => {
         component.metadata = { currentUser: { role: 'Manager' } };
         fixture.detectChanges();
@@ -515,11 +547,11 @@ describe('VfRenderer', () => {
 
     describe('getIntroClass()', () => {
         it('should return blue class for blue', () => {
-            expect(component.getIntroClass('blue')).toContain('blue');
+            expect(component.getIntroClass('blue')).toContain('vf-info');
         });
 
         it('should fall back to gray for unknown color', () => {
-            expect(component.getIntroClass('unknown')).toContain('zinc');
+            expect(component.getIntroClass('unknown')).toContain('vf-neutral');
         });
     });
 });

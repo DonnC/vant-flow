@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: README and guides
+    url: https://github.com/DonnC/vant-flow#readme
+    about: Setup, schemas, scripting and theming.

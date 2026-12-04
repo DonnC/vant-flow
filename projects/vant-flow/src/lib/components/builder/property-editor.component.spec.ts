@@ -66,4 +66,26 @@ describe('VfPropertyEditor', () => {
 
     expect(component.getFieldTypesForSelection()[0]).toBe('Table');
   });
+
+  it('drops a default and options that belonged to the old field type', () => {
+    const field = component.state.addField('section_1', 'column_1', 'Select');
+    component.state.updateField(field.id, { options: 'Pending\nDone', default: 'Pending' });
+    fixture.detectChanges();
+
+    component.update('fieldtype', 'Date');
+
+    expect(component.state.selectedField()?.fieldtype).toBe('Date');
+    expect(component.state.selectedField()?.default).toBeUndefined();
+    expect(component.state.selectedField()?.options).toBeUndefined();
+  });
+
+  it('keeps a text default when changing between text types', () => {
+    const field = component.state.addField('section_1', 'column_1', 'Data');
+    component.state.updateField(field.id, { default: 'Harare' });
+    fixture.detectChanges();
+
+    component.update('fieldtype', 'Text');
+
+    expect(component.state.selectedField()?.default).toBe('Harare');
+  });
 });

@@ -16,23 +16,23 @@ import { VfIconButton } from '../shared/icon-button.component';
   template: `
     <div 
       (click)="selectSection($event)"
-      class="border rounded-xl bg-white shadow-sm overflow-hidden mb-4 transition-all duration-200"
-      [ngClass]="isSelected() ? 'border-indigo-500 ring-2 ring-indigo-500/10' : 'border-zinc-200'"
+      class="border rounded-xl bg-vf-surface shadow-sm overflow-hidden mb-4 transition-all duration-200"
+      [ngClass]="isSelected() ? 'border-vf-primary-500 ring-2 ring-vf-primary-500/10' : 'border-vf-neutral-200'"
     >
       <!-- Section Header -->
-      <div class="flex items-center gap-2 px-4 py-2.5 bg-zinc-50 border-b border-zinc-200">
-        <div class="w-2 h-2 rounded-full bg-indigo-400 shrink-0"></div>
+      <div class="flex items-center gap-2 px-4 py-2.5 bg-vf-neutral-50 border-b border-vf-neutral-200">
+        <div class="w-2 h-2 rounded-full bg-vf-primary-400 shrink-0"></div>
         @if (editing()) {
           <input
             #labelInput
-            class="flex-1 text-sm font-medium bg-transparent border-none outline-none text-zinc-700"
+            class="flex-1 text-sm font-medium bg-transparent border-none outline-none text-vf-neutral-700"
             [(ngModel)]="editValue"
             (blur)="saveLabel()"
             (keydown.enter)="saveLabel()"
           />
         } @else {
           <span
-            class="flex-1 text-sm font-semibold text-zinc-700 cursor-text"
+            class="flex-1 text-sm font-semibold text-vf-neutral-700 cursor-text"
             (dblclick)="startEdit()"
           >{{ section.label || 'Untitled Section' }}</span>
         }
@@ -40,7 +40,7 @@ import { VfIconButton } from '../shared/icon-button.component';
         <div class="flex items-center gap-1 ml-2">
           <button
             (click)="addColumn()"
-            class="ui-btn-ghost ui-btn-sm px-2 text-xs"
+            class="vf-btn vf-btn--ghost vf-btn--sm px-2 text-xs"
             title="Add Column"
           >+ Col</button>
           <vf-icon-button
@@ -56,7 +56,7 @@ import { VfIconButton } from '../shared/icon-button.component';
       </div>
 
       <!-- Columns -->
-      <div class="flex divide-x divide-zinc-100">
+      <div class="flex divide-x divide-vf-neutral-100">
         @for (col of section.columns; track col.id; let last = $last) {
           <vf-canvas-column
             class="flex-1"

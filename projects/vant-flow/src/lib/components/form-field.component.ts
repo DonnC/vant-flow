@@ -37,41 +37,92 @@ Quill.register({ 'modules/table-better': QuillTableBetter }, true);
   },
   imports: [CommonModule, FormsModule, QuillModule, VfUiPrimitivesModule, VfIconButton],
   template: `
-    <div class="field-group transition-all duration-200" [class.ui-field-error]="!validate() && (value || submitted)" [class.compact]="compact">
+    <ng-template #mediaWarning let-message>
+      @if (message) {
+        <span class="vf-media-warning" tabindex="0" role="img" [attr.aria-label]="message" [attr.title]="message" (click)="$event.stopPropagation()">
+          !<span class="vf-media-warning-tooltip" role="tooltip">{{ message }}</span>
+        </span>
+      }
+    </ng-template>
+    <div class="field-group transition-all duration-200" [class.ui-field-error]="!validate() && (value || submitted)" [class.vf-invalid]="!validate() && (value || submitted)" [class.vf-readonly]="disabled && !isProcessingMedia" [class.compact]="compact">
       @if (shouldShowLabel) {
-        <label class="flex items-center justify-between mb-1.5 px-0.5">
-          <span class="text-[12.5px] text-zinc-600 tracking-tight flex items-center gap-1 font-medium">
+        <div class="vf-label">
+          <label class="flex min-w-0 items-center gap-1">
             {{ label }}
             @if (isMandatory) {
-              <span class="text-red-500 font-bold">*</span>
+              <span class="vf-required">*</span>
             }
-          </span>
-        </label>
+            @if (field.fieldtype === 'Signature') {
+              <ng-container *ngTemplateOutlet="mediaWarning; context: { $implicit: signatureMediaIssue }"></ng-container>
+            } @else if (field.fieldtype === 'Attach') {
+              <ng-container *ngTemplateOutlet="mediaWarning; context: { $implicit: mediaUploadError }"></ng-container>
+            }
+          </label>
+          @if (showValueActions) {
+            <span class="vf-value-actions ml-auto flex items-center gap-0.5">
+              <a class="vf-value-action"
+                [href]="actionableHref!"
+                target="_blank"
+                rel="noopener noreferrer"
+                [attr.aria-label]="actionableLabel"
+                [attr.title]="actionableLabel"
+                (click)="$event.stopPropagation()">
+                @if (regexPresetKind === 'email') {
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="3" y="5" width="18" height="14" rx="2"></rect>
+                    <path d="m3 7 9 6 9-6"></path>
+                  </svg>
+                } @else {
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M14 3h7v7"></path>
+                    <path d="M10 14 21 3"></path>
+                    <path d="M21 14v4a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3h4"></path>
+                  </svg>
+                }
+              </a>
+              <button type="button" class="vf-value-action"
+                [attr.aria-label]="copyLabel"
+                [attr.title]="copyLabel"
+                (click)="copyValue($event)">
+                @if (valueCopied) {
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M20 6 9 17l-5-5"></path>
+                  </svg>
+                } @else {
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="9" y="9" width="12" height="12" rx="2"></rect>
+                    <path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"></path>
+                  </svg>
+                }
+              </button>
+            </span>
+          }
+        </div>
       }
 
       <div class="relative group/input">
         @switch (field.fieldtype) {
           <!-- ... switches ... -->
           @case ('Check') {
-            <label class="flex items-center gap-2 py-1.5 cursor-pointer">
+            <label class="flex items-center gap-2.5 min-h-vf-control cursor-pointer">
               <input type="checkbox"
-                class="ui-checkbox"
+                class="ui-checkbox h-4 w-4 rounded accent-vf-primary-600"
                 [ngModel]="value === 1 || value === true"
                 (ngModelChange)="onValueChange($event ? 1 : 0)"
                 [disabled]="disabled">
               @if (!compact) {
-                <span class="text-xs text-zinc-600 font-medium">{{ field.label }}</span>
+                <span class="text-vf text-vf-neutral-700">{{ field.label }}</span>
               }
             </label>
           }
           @case ('Text') {
             @if (compact) {
-              <div class="ui-input cursor-pointer truncate" (click)="onValueChange(value)">
+              <div class="vf-control cursor-pointer truncate" (click)="onValueChange(value)">
                 {{ value || placeholder }}
               </div>
             } @else {
               <textarea
-                class="ui-textarea"
+                class="vf-control"
                 rows="3"
                 [ngModel]="value"
                 (ngModelChange)="onValueChange($event)"
@@ -80,13 +131,13 @@ Quill.register({ 'modules/table-better': QuillTableBetter }, true);
             }
           }
           @case ('Html') {
-            <div class="editor-preview rounded-lg overflow-hidden bg-white transition-all border border-zinc-200">
+            <div class="editor-preview rounded-lg overflow-hidden bg-vf-surface transition-all border border-vf-neutral-200">
               <div class="editor-preview__content" [innerHTML]="getTrustedHtml(value)"></div>
             </div>
           }
           @case ('Select') {
             <select
-              class="ui-select"
+              class="vf-control"
               (click)="onInputClick($event)"
               [ngModel]="value"
               (ngModelChange)="onValueChange($event)"
@@ -99,7 +150,7 @@ Quill.register({ 'modules/table-better': QuillTableBetter }, true);
           }
           @case ('Url') {
             @if (compact) {
-              <div class="ui-input cursor-pointer truncate" (click)="onInputClick($event)">
+              <div class="vf-control cursor-pointer truncate" (click)="onInputClick($event)">
                 {{ getLinkDisplayValue(value) || placeholder }}
               </div>
             } @else if (hasLinkDataSource) {
@@ -107,7 +158,7 @@ Quill.register({ 'modules/table-better': QuillTableBetter }, true);
                 <input
                   #linkInputEl
                   type="text"
-                  class="ui-input"
+                  class="vf-control"
                   autocomplete="off"
                   [ngModel]="linkInputValue"
                   (ngModelChange)="onLinkSearchChange($event)"
@@ -117,7 +168,7 @@ Quill.register({ 'modules/table-better': QuillTableBetter }, true);
                   [disabled]="disabled">
 
                 @if (linkLoading) {
-                  <div class="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-300">
+                  <div class="absolute right-3 top-1/2 -translate-y-1/2 text-vf-neutral-300">
                     <svg class="animate-spin" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                       <path d="M21 12a9 9 0 1 1-6.219-8.56"/>
                     </svg>
@@ -152,10 +203,10 @@ Quill.register({ 'modules/table-better': QuillTableBetter }, true);
                 }
 
                 @if (showLinkDropdown) {
-                  <div class="z-30 overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-2xl"
+                  <div class="z-30 overflow-hidden rounded-2xl border border-vf-neutral-200 bg-vf-surface shadow-2xl"
                     [ngStyle]="linkDropdownStyles">
                     @if (linkError) {
-                      <div class="px-4 py-3 text-sm text-red-600 bg-red-50 border-b border-red-100">
+                      <div class="px-4 py-3 text-sm text-vf-danger-600 bg-vf-danger-50 border-b border-vf-danger-100">
                         {{ linkError }}
                       </div>
                     }
@@ -167,22 +218,22 @@ Quill.register({ 'modules/table-better': QuillTableBetter }, true);
                             type="button"
                             (mousedown)="$event.preventDefault()"
                             (click)="selectLinkOption(item)"
-                            class="w-full text-left px-4 py-3 hover:bg-zinc-50 transition-colors border-b border-zinc-100 last:border-b-0">
-                            <div class="text-[14px] font-medium text-zinc-800 leading-tight">{{ getLinkTitle(item) }}</div>
+                            class="w-full text-left px-4 py-3 hover:bg-vf-neutral-50 transition-colors border-b border-vf-neutral-100 last:border-b-0">
+                            <div class="text-[14px] font-medium text-vf-neutral-800 leading-tight">{{ getLinkTitle(item) }}</div>
                             @if (getLinkDescription(item)) {
-                              <div class="text-[12px] text-zinc-500 mt-1 leading-snug">{{ getLinkDescription(item) }}</div>
+                              <div class="text-[12px] text-vf-neutral-500 mt-1 leading-snug">{{ getLinkDescription(item) }}</div>
                             }
                           </button>
                         }
                       </div>
                     } @else if (!linkLoading && !linkError) {
-                      <div class="px-4 py-3 text-sm text-zinc-400">
+                      <div class="px-4 py-3 text-sm text-vf-neutral-400">
                         No results found.
                       </div>
                     }
 
                     @if (linkFilterSummary.length > 0) {
-                      <div class="px-4 py-3 text-xs text-zinc-500 bg-zinc-50 border-t border-zinc-100 italic">
+                      <div class="px-4 py-3 text-xs text-vf-neutral-500 bg-vf-neutral-50 border-t border-vf-neutral-100 italic">
                         Filtered by: {{ linkFilterSummary }}
                       </div>
                     }
@@ -192,7 +243,7 @@ Quill.register({ 'modules/table-better': QuillTableBetter }, true);
             } @else {
               <input
                 type="text"
-                class="ui-input"
+                class="vf-control"
                 (click)="onInputClick($event)"
                 [ngModel]="value"
                 (ngModelChange)="onValueChange($event)"
@@ -202,7 +253,7 @@ Quill.register({ 'modules/table-better': QuillTableBetter }, true);
           }
           @case ('Link') {
             @if (compact) {
-              <div class="ui-input cursor-pointer truncate" (click)="onInputClick($event)">
+              <div class="vf-control cursor-pointer truncate" (click)="onInputClick($event)">
                 {{ getLinkDisplayValue(value) || placeholder || (field.options ? 'Reference ' + field.options : 'Reference document') }}
               </div>
             } @else if (hasLinkDataSource) {
@@ -210,7 +261,7 @@ Quill.register({ 'modules/table-better': QuillTableBetter }, true);
                 <input
                   #linkInputEl
                   type="text"
-                  class="ui-input"
+                  class="vf-control"
                   autocomplete="off"
                   [ngModel]="linkInputValue"
                   (ngModelChange)="onLinkSearchChange($event)"
@@ -220,7 +271,7 @@ Quill.register({ 'modules/table-better': QuillTableBetter }, true);
                   [disabled]="disabled">
 
                 @if (linkLoading) {
-                  <div class="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-300">
+                  <div class="absolute right-3 top-1/2 -translate-y-1/2 text-vf-neutral-300">
                     <svg class="animate-spin" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                       <path d="M21 12a9 9 0 1 1-6.219-8.56"/>
                     </svg>
@@ -255,10 +306,10 @@ Quill.register({ 'modules/table-better': QuillTableBetter }, true);
                 }
 
                 @if (showLinkDropdown) {
-                  <div class="z-30 overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-2xl"
+                  <div class="z-30 overflow-hidden rounded-2xl border border-vf-neutral-200 bg-vf-surface shadow-2xl"
                     [ngStyle]="linkDropdownStyles">
                     @if (linkError) {
-                      <div class="px-4 py-3 text-sm text-red-600 bg-red-50 border-b border-red-100">
+                      <div class="px-4 py-3 text-sm text-vf-danger-600 bg-vf-danger-50 border-b border-vf-danger-100">
                         {{ linkError }}
                       </div>
                     }
@@ -270,16 +321,16 @@ Quill.register({ 'modules/table-better': QuillTableBetter }, true);
                             type="button"
                             (mousedown)="$event.preventDefault()"
                             (click)="selectLinkOption(item)"
-                            class="w-full text-left px-4 py-3 hover:bg-zinc-50 transition-colors border-b border-zinc-100 last:border-b-0">
-                            <div class="text-[14px] font-medium text-zinc-800 leading-tight">{{ getLinkTitle(item) }}</div>
+                            class="w-full text-left px-4 py-3 hover:bg-vf-neutral-50 transition-colors border-b border-vf-neutral-100 last:border-b-0">
+                            <div class="text-[14px] font-medium text-vf-neutral-800 leading-tight">{{ getLinkTitle(item) }}</div>
                             @if (getLinkDescription(item)) {
-                              <div class="text-[12px] text-zinc-500 mt-1 leading-snug">{{ getLinkDescription(item) }}</div>
+                              <div class="text-[12px] text-vf-neutral-500 mt-1 leading-snug">{{ getLinkDescription(item) }}</div>
                             }
                           </button>
                         }
                       </div>
                     } @else if (!linkLoading && !linkError) {
-                      <div class="px-4 py-3 text-sm text-zinc-400">
+                      <div class="px-4 py-3 text-sm text-vf-neutral-400">
                         No results found.
                       </div>
                     }
@@ -289,7 +340,7 @@ Quill.register({ 'modules/table-better': QuillTableBetter }, true);
             } @else {
               <input
                 type="text"
-                class="ui-input"
+                class="vf-control"
                 (click)="onInputClick($event)"
                 [ngModel]="value"
                 (ngModelChange)="onValueChange($event)"
@@ -311,16 +362,16 @@ Quill.register({ 'modules/table-better': QuillTableBetter }, true);
           }
           @case ('Text Editor') {
             @if (compact) {
-              <div class="ui-input cursor-pointer truncate italic text-zinc-500" (click)="onInputClick($event)">
+              <div class="vf-control cursor-pointer truncate italic text-vf-neutral-500" (click)="onInputClick($event)">
                 {{ stripHtml(value) || placeholder }}
               </div>
             } @else {
               @if (disabled) {
-                <div class="editor-preview rounded-lg overflow-hidden bg-white transition-all border border-zinc-200">
+                <div class="editor-preview rounded-lg overflow-hidden bg-vf-surface transition-all border border-vf-neutral-200">
                   <div class="editor-preview__content" [innerHTML]="getReadonlyEditorHtml(value)"></div>
                 </div>
               } @else {
-                <div class="rounded-lg overflow-hidden bg-white focus-within:ring-2 focus-within:ring-indigo-50/50 transition-all border border-zinc-200">
+                <div class="rounded-lg overflow-hidden bg-vf-surface focus-within:ring-2 focus-within:ring-vf-primary-50/50 transition-all border border-vf-neutral-200">
                   <quill-editor
                     class="ql-vf-style"
                     [ngModel]="value"
@@ -335,12 +386,12 @@ Quill.register({ 'modules/table-better': QuillTableBetter }, true);
           }
           @case ('Date') {
             @if (compact) {
-              <div class="ui-input cursor-pointer truncate font-mono text-[11px]" (click)="onInputClick($event)">
+              <div class="vf-control cursor-pointer truncate font-mono text-[11px]" (click)="onInputClick($event)">
                 {{ value || placeholder }}
               </div>
             } @else {
               <input type="date"
-                class="ui-input"
+                class="vf-control"
                 (click)="onInputClick($event)"
                 [ngModel]="value"
                 (ngModelChange)="onValueChange($event)"
@@ -349,12 +400,12 @@ Quill.register({ 'modules/table-better': QuillTableBetter }, true);
           }
           @case ('Datetime') {
             @if (compact) {
-              <div class="ui-input cursor-pointer truncate font-mono text-[11px]" (click)="onInputClick($event)">
+              <div class="vf-control cursor-pointer truncate font-mono text-[11px]" (click)="onInputClick($event)">
                 {{ value | date:'short' }}
               </div>
             } @else {
               <input type="datetime-local"
-                class="ui-input"
+                class="vf-control"
                 (click)="onInputClick($event)"
                 [ngModel]="value"
                 (ngModelChange)="onValueChange($event)"
@@ -363,12 +414,12 @@ Quill.register({ 'modules/table-better': QuillTableBetter }, true);
           }
           @case ('Time') {
             @if (compact) {
-              <div class="ui-input cursor-pointer truncate font-mono text-[11px]" (click)="onInputClick($event)">
+              <div class="vf-control cursor-pointer truncate font-mono text-[11px]" (click)="onInputClick($event)">
                 {{ value || placeholder }}
               </div>
             } @else {
               <input type="time"
-                class="ui-input"
+                class="vf-control"
                 (click)="onInputClick($event)"
                 [ngModel]="value"
                 (ngModelChange)="onValueChange($event)"
@@ -377,19 +428,21 @@ Quill.register({ 'modules/table-better': QuillTableBetter }, true);
           }
           @case ('Signature') {
             @if (compact) {
-              <div class="flex items-center gap-1.5 py-1 px-2 rounded bg-zinc-50 border border-zinc-200 w-fit cursor-pointer"
+              <div class="flex items-center gap-1.5 py-1 px-2 rounded bg-vf-neutral-50 border border-vf-neutral-200 w-fit cursor-pointer"
                    (click)="onInputClick($event)">
-                @if (value) {
-                  <div class="w-1.5 h-1.5 rounded-full bg-emerald-500"></div>
-                  <span class="text-[10px] font-bold text-zinc-600 uppercase tracking-tighter">Signed</span>
+                @if (signatureMediaIssue) {
+                  <ng-container *ngTemplateOutlet="mediaWarning; context: { $implicit: signatureMediaIssue }"></ng-container>
+                } @else if (value) {
+                  <div class="w-1.5 h-1.5 rounded-full bg-vf-success-500"></div>
+                  <span class="text-[10px] font-bold text-vf-neutral-600 uppercase tracking-tighter">Signed</span>
                 } @else {
-                  <div class="w-1.5 h-1.5 rounded-full bg-zinc-300"></div>
-                  <span class="text-[10px] font-bold text-zinc-400 uppercase tracking-tighter">No Signature</span>
+                  <div class="w-1.5 h-1.5 rounded-full bg-vf-neutral-300"></div>
+                  <span class="text-[10px] font-bold text-vf-neutral-400 uppercase tracking-tighter">No Signature</span>
                 }
               </div>
             } @else {
               <div class="space-y-2">
-                <div class="relative bg-zinc-50 border border-zinc-200 rounded-xl overflow-hidden group/sig">
+                <div class="relative bg-vf-neutral-50 border border-vf-neutral-200 rounded-xl overflow-hidden group/sig">
                   <canvas #signatureCanvas
                     class="w-full h-40 cursor-crosshair touch-none"
                     (mousedown)="startDrawing($event)"
@@ -402,24 +455,27 @@ Quill.register({ 'modules/table-better': QuillTableBetter }, true);
                   
                   @if (!value && !isDrawing) {
                     <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
-                      <span class="text-xs text-zinc-400 font-medium">Draw your signature here</span>
+                      <span class="text-xs text-vf-neutral-400 font-medium">Draw your signature here</span>
                     </div>
                   }
   
-                  @if (value && !isDrawing) {
+                  @if (!shouldShowLabel && signatureMediaIssue) {
+                    <div class="absolute top-2 left-2"><ng-container *ngTemplateOutlet="mediaWarning; context: { $implicit: signatureMediaIssue }"></ng-container></div>
+                  }
+                  @if (value && !isDrawing && !disabled) {
                     <div class="absolute top-2 right-2 flex gap-1.5 opacity-0 group-sig:opacity-100 group-hover/sig:opacity-100 transition-opacity">
                       <vf-icon-button (pressed)="clearSignature()" 
-                        class="bg-white shadow-sm border border-zinc-200"
+                        class="bg-vf-surface shadow-sm border border-vf-neutral-200"
                         size="md" tone="danger">
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 6L6 18M6 6l12 12"/></svg>
                       </vf-icon-button>
                     </div>
                   }
                 </div>
-                @if (value) {
+                @if (value && signatureMediaReady && !signatureMediaIssue) {
                   <div class="flex items-center gap-2 px-1">
-                    <div class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></div>
-                    <span class="text-[10px] text-emerald-600 font-bold tracking-tight uppercase">Signature Captured</span>
+                    <div class="w-2 h-2 rounded-full bg-vf-success-500 animate-pulse"></div>
+                    <span class="text-[10px] text-vf-success-600 font-bold tracking-tight uppercase">Signature Captured</span>
                   </div>
                 }
               </div>
@@ -427,14 +483,15 @@ Quill.register({ 'modules/table-better': QuillTableBetter }, true);
           }
           @case ('Attach') {
             @if (compact) {
-              <div class="flex items-center gap-1.5 py-1 px-2 rounded bg-zinc-50 border border-zinc-200 w-fit cursor-pointer"
+              <div class="flex items-center gap-1.5 py-1 px-2 rounded bg-vf-neutral-50 border border-vf-neutral-200 w-fit cursor-pointer"
                    (click)="onInputClick($event)">
+                <ng-container *ngTemplateOutlet="mediaWarning; context: { $implicit: attachmentMediaIssue }"></ng-container>
                 @if (attachments.length > 0) {
-                  <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" class="text-indigo-600"><path d="M21.44 11.05l-9.19 9.19a6 6 0 01-8.49-8.49l9.19-9.19a4 4 0 015.66 5.66l-9.2 9.19a2 2 0 01-2.83-2.83l8.49-8.48"/></svg>
-                  <span class="text-[10px] font-bold text-zinc-600">{{ attachments.length }} {{ attachments.length === 1 ? 'file' : 'files' }}</span>
+                  <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" class="text-vf-primary-600"><path d="M21.44 11.05l-9.19 9.19a6 6 0 01-8.49-8.49l9.19-9.19a4 4 0 015.66 5.66l-9.2 9.19a2 2 0 01-2.83-2.83l8.49-8.48"/></svg>
+                  <span class="text-[10px] font-bold text-vf-neutral-600">{{ attachments.length }} {{ attachments.length === 1 ? 'file' : 'files' }}</span>
                 } @else {
-                  <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" class="text-zinc-300"><path d="M21.44 11.05l-9.19 9.19a6 6 0 01-8.49-8.49l9.19-9.19a4 4 0 015.66 5.66l-9.2 9.19a2 2 0 01-2.83-2.83l8.49-8.48"/></svg>
-                  <span class="text-[10px] font-bold text-zinc-400 uppercase tracking-tighter">Empty</span>
+                  <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" class="text-vf-neutral-300"><path d="M21.44 11.05l-9.19 9.19a6 6 0 01-8.49-8.49l9.19-9.19a4 4 0 015.66 5.66l-9.2 9.19a2 2 0 01-2.83-2.83l8.49-8.48"/></svg>
+                  <span class="text-[10px] font-bold text-vf-neutral-400 uppercase tracking-tighter">Empty</span>
                 }
               </div>
             } @else {
@@ -442,9 +499,9 @@ Quill.register({ 'modules/table-better': QuillTableBetter }, true);
                 <!-- Dropzone -->
                 @if (!disabled) {
                   <div 
-                    class="relative border-2 border-dashed border-zinc-200 rounded-xl p-6 transition-all group/drop cursor-pointer hover:border-indigo-400 hover:bg-indigo-50/30"
-                    [class.border-indigo-500]="isDraggingFile"
-                    [class.bg-indigo-50]="isDraggingFile"
+                    class="relative border-2 border-dashed border-vf-neutral-200 rounded-xl p-6 transition-all group/drop cursor-pointer hover:border-vf-primary-400 hover:bg-vf-primary-50/30"
+                    [class.border-vf-primary-500]="isDraggingFile"
+                    [class.bg-vf-primary-50]="isDraggingFile"
                     (dragover)="onDragOver($event)"
                     (dragleave)="onDragLeave($event)"
                     (drop)="onDrop($event)"
@@ -465,7 +522,7 @@ Quill.register({ 'modules/table-better': QuillTableBetter }, true);
                     @if (canShowCameraButton) {
                       <button
                         type="button"
-                        class="absolute top-3 right-3 inline-flex h-10 w-10 items-center justify-center rounded-full border border-zinc-200 bg-white/95 text-zinc-500 shadow-sm transition-all hover:border-indigo-200 hover:text-indigo-600 hover:shadow-md disabled:cursor-not-allowed disabled:opacity-60"
+                        class="absolute top-3 right-3 inline-flex h-10 w-10 items-center justify-center rounded-full border border-vf-neutral-200 bg-vf-surface/95 text-vf-neutral-500 shadow-sm transition-all hover:border-vf-primary-200 hover:text-vf-primary-600 hover:shadow-md disabled:cursor-not-allowed disabled:opacity-60"
                         (click)="triggerCameraInput($event)"
                         [disabled]="cameraButtonDisabled"
                         title="Capture image">
@@ -483,15 +540,15 @@ Quill.register({ 'modules/table-better': QuillTableBetter }, true);
                     }
 
                     <div class="flex flex-col items-center gap-2 text-center">
-                      <div class="w-10 h-10 rounded-full bg-zinc-100 flex items-center justify-center text-zinc-400 group-hover/drop:bg-indigo-100 group-hover/drop:text-indigo-600 transition-colors">
+                      <div class="w-10 h-10 rounded-full bg-vf-neutral-100 flex items-center justify-center text-vf-neutral-400 group-hover/drop:bg-vf-primary-100 group-hover/drop:text-vf-primary-600 transition-colors">
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
                       </div>
                       <div>
-                        <p class="text-[13px] text-zinc-600 font-bold">Click or drag to upload</p>
+                        <p class="text-[13px] text-vf-neutral-600 font-bold">Click or drag to upload</p>
                         @if (cameraCaptureEnabled) {
-                          <p class="mt-1 text-[10px] font-medium uppercase tracking-[0.18em] text-indigo-500">or tap the camera to capture</p>
+                          <p class="mt-1 text-[10px] font-medium uppercase tracking-[0.18em] text-vf-primary-500">or tap the camera to capture</p>
                         }
-                        <p class="text-[11px] text-zinc-400">{{ attachConfig.accept || 'All files' }} • Max {{ attachConfig.maxSizeText }}</p>
+                        <p class="text-[11px] text-vf-neutral-400">{{ attachConfig.accept || 'All files' }} • Max {{ attachConfig.maxSizeText }}</p>
                       </div>
                     </div>
                   </div>
@@ -501,28 +558,33 @@ Quill.register({ 'modules/table-better': QuillTableBetter }, true);
                     </div>
                   }
                 } @else if (attachments.length === 0) {
-                  <div class="p-4 bg-zinc-50 border border-zinc-100 rounded-xl text-center">
-                    <p class="text-[11px] text-zinc-400 font-bold uppercase tracking-widest italic">No files attached</p>
+                  <div class="p-4 bg-vf-neutral-50 border border-vf-neutral-100 rounded-xl text-center">
+                    <p class="text-[11px] text-vf-neutral-400 font-bold uppercase tracking-widest italic">No files attached</p>
                   </div>
                 }
   
                 <!-- File List -->
                 @if (attachments.length > 0) {
                   <div class="space-y-2">
-                    @for (file of attachments; track file.name; let i = $index) {
-                      <div class="flex items-center justify-between p-2.5 bg-white border border-zinc-100 rounded-lg group/file hover:border-zinc-200 transition-all shadow-sm">
+                    @for (file of attachments; track file; let i = $index) {
+                      <div class="flex items-center justify-between p-2.5 bg-vf-surface border border-vf-neutral-100 rounded-lg group/file hover:border-vf-neutral-200 transition-all shadow-sm">
                         <div class="flex items-center gap-3 min-w-0">
                           <!-- Preview Icon -->
-                          <div class="w-9 h-9 rounded-md bg-zinc-50 flex items-center justify-center shrink-0 overflow-hidden">
-                            @if (isImage(file.type)) {
-                              <img [src]="getMediaUrl(file)" class="w-full h-full object-cover">
+                          <div class="w-9 h-9 rounded-md bg-vf-neutral-50 flex items-center justify-center shrink-0 overflow-hidden">
+                            @if (isImage(file.type) && !mediaIssue(file)) {
+                              @if (getMediaUrl(file); as mediaUrl) {
+                                <img [src]="mediaUrl" [alt]="file.name || 'Attachment'" class="w-full h-full object-cover" (error)="markMediaUnavailable(file, 'Image preview unavailable')">
+                              }
                             } @else {
-                              <svg class="text-zinc-400" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                              <svg class="text-vf-neutral-400" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
                             }
                           </div>
                           <div class="min-w-0">
-                            <p class="text-[12px] font-bold text-zinc-700 truncate leading-none mb-1">{{ file.name }}</p>
-                            <p class="text-[10px] text-zinc-400 font-medium tracking-tight uppercase">{{ getFileSize(file.size) }}</p>
+                            <div class="flex items-center gap-1.5 mb-1">
+                              <p class="text-[12px] font-bold text-vf-neutral-700 truncate leading-none">{{ file.name }}</p>
+                              <ng-container *ngTemplateOutlet="mediaWarning; context: { $implicit: mediaIssue(file) }"></ng-container>
+                            </div>
+                            <p class="text-[10px] text-vf-neutral-400 font-medium tracking-tight uppercase">{{ getFileSize(file.size) }}</p>
                           </div>
                         </div>
                         <div class="flex items-center gap-1 transition-opacity" 
@@ -545,22 +607,22 @@ Quill.register({ 'modules/table-better': QuillTableBetter }, true);
           }
           @case ('Password') {
             <input type="password"
-              class="ui-input"
+              class="vf-control"
               [ngModel]="value"
               (ngModelChange)="onValueChange($event)"
               [placeholder]="placeholder"
               [disabled]="disabled">
           }
           @default {
-            <div class="space-y-2">
+            <div>
               @if (disabled && showInlineActionLink) {
-                <div class="ui-input flex items-center min-h-[42px]">
+                <div class="vf-control flex items-center min-h-[42px]">
                   <span class="truncate">{{ value || placeholder }}</span>
                 </div>
               } @else {
                 <input
                   [type]="resolvedTextInputType"
-                  class="ui-input"
+                  class="vf-control"
                   (click)="onInputClick($event)"
                   [ngModel]="value"
                   (ngModelChange)="onValueChange($event)"
@@ -568,24 +630,12 @@ Quill.register({ 'modules/table-better': QuillTableBetter }, true);
                   [disabled]="disabled">
               }
 
-              @if (showInlineActionLink) {
-                <a
-                  class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-indigo-600 hover:text-indigo-700"
-                  [href]="actionableHref!"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  (click)="$event.stopPropagation()">
-                  {{ actionableLabel }}
-                </a>
-              }
             </div>
           }
         }
 
         @if (field.description) {
-          <div class="mt-1.5 px-0.5">
-            <span class="text-[10.5px] text-zinc-400 font-normal leading-relaxed italic block tracking-tight">{{ field.description }}</span>
-          </div>
+          <div class="vf-help">{{ field.description }}</div>
         }
 
         @if (disabled && !isEditor && field.fieldtype !== 'Attach' && !showInlineActionLink) {
@@ -595,49 +645,42 @@ Quill.register({ 'modules/table-better': QuillTableBetter }, true);
     </div>
   `,
   styles: [`
-    .ui-input, .ui-textarea, .ui-select {
-      @apply w-full transition-all duration-300;
-      border-radius: 0.75rem;
-      padding: 0.6rem 0.8rem;
-      border-width: 1px;
-      font-size: 13.5px;
-    }
-
-    /* Normal mode */
-    :not(.compact) .ui-input, :not(.compact) .ui-textarea, :not(.compact) .ui-select {
-      @apply bg-zinc-50/50 border-zinc-200 focus:bg-white focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-300;
-    }
-
+    .vf-value-action { display:inline-flex; align-items:center; justify-content:center; width:22px; height:22px; border-radius:5px; color:rgb(var(--vf-neutral-400)); transition:color .15s, background-color .15s; }
+    .vf-value-action:hover { color:rgb(var(--vf-primary-600)); background:rgb(var(--vf-primary-50)); }
+    .vf-value-action:focus-visible { outline:2px solid rgb(var(--vf-primary-400)); outline-offset:1px; }
+    .vf-value-actions { margin-top:-4px; margin-bottom:-4px; }
+    .vf-media-warning { position:relative; display:inline-flex; flex-shrink:0; align-items:center; justify-content:center; width:14px; height:14px; border-radius:50%; background:rgb(var(--vf-warning-50)); color:rgb(var(--vf-warning-700)); border:1px solid rgb(var(--vf-warning-300)); font:bold 10px/1 sans-serif; cursor:help; }
+    .vf-media-warning:focus-visible { outline:2px solid rgb(var(--vf-warning-400)); outline-offset:2px; }
+    .vf-media-warning-tooltip { display:none; position:absolute; z-index:30; top:calc(100% + 5px); left:0; width:max-content; max-width:220px; padding:5px 8px; border-radius:5px; background:rgb(var(--vf-neutral-800)); color:#fff; font:normal 11px/1.4 sans-serif; white-space:normal; }
+    .vf-media-warning:hover .vf-media-warning-tooltip, .vf-media-warning:focus .vf-media-warning-tooltip { display:block; }
     /* Compact mode (for tables) */
-    .field-group.compact .ui-input, .field-group.compact .ui-textarea, .field-group.compact .ui-select {
-      @apply bg-transparent border-0 focus:ring-0 focus:bg-white rounded hover:bg-zinc-100/50 text-xs;
+    .field-group.compact .vf-control {
+      @apply bg-transparent border-0 focus:ring-0 focus:bg-vf-surface rounded hover:bg-vf-neutral-100/50 text-xs;
       min-height: 2.1rem;
+      box-shadow: none;
       padding: 0.35rem 0.5rem;
       line-height: 1.1rem;
     }
 
-    .field-group.compact .ui-select {
+    .field-group.compact select.vf-control {
       padding-right: 1.65rem;
       background-position: right 0.45rem center;
     }
 
-    .field-group.compact .ui-textarea {
+    .field-group.compact textarea.vf-control {
       min-height: 2.1rem;
       resize: none;
     }
 
-    .ui-field-error .ui-input, .ui-field-error .ui-textarea, .ui-field-error .ui-select {
-      @apply border-red-500 bg-red-50/30 focus:ring-red-500/10 !important;
-    }
 
     ::ng-deep .ql-vf-style .ql-toolbar {
-      @apply bg-zinc-50 border-0 border-b border-zinc-200 py-2 px-3 !important;
+      @apply bg-vf-neutral-50 border-0 border-b border-vf-neutral-200 py-2 px-3 !important;
     }
     ::ng-deep .ql-vf-style.ql-snow {
       @apply border-0 !important;
     }
     ::ng-deep .ql-vf-style .ql-container {
-      @apply border-0 text-zinc-700 font-sans !important;
+      @apply border-0 text-vf-neutral-700 font-sans !important;
       font-size: 13.5px;
       min-height: 150px !important;
     }
@@ -652,20 +695,20 @@ Quill.register({ 'modules/table-better': QuillTableBetter }, true);
       margin-bottom: 1rem;
     }
     ::ng-deep .ql-editor table td {
-      border: 1px solid #e2e8f0 !important;
+      border: 1px solid rgb(var(--vf-neutral-200)) !important;
       padding: 8px !important;
       min-width: 50px;
     }
 
     /* Read-only Text Editor Preview */
     .editor-preview__content {
-      @apply px-4 py-3 text-zinc-700 leading-relaxed;
+      @apply px-4 py-3 text-vf-neutral-700 leading-relaxed;
       min-height: 110px;
       font-size: 13.5px;
     }
     .editor-preview__content:empty::before {
       content: 'No content';
-      @apply text-zinc-400 italic;
+      @apply text-vf-neutral-400 italic;
     }
     .editor-preview__content ::ng-deep p {
       margin: 0 0 0.75rem;
@@ -681,13 +724,13 @@ Quill.register({ 'modules/table-better': QuillTableBetter }, true);
     }
     .editor-preview__content ::ng-deep th,
     .editor-preview__content ::ng-deep td {
-      border: 1px solid #d4d4d8;
+      border: 1px solid rgb(var(--vf-neutral-300));
       padding: 0.55rem 0.7rem;
       vertical-align: top;
       text-align: left;
     }
     .editor-preview__content ::ng-deep th {
-      @apply bg-zinc-50 font-semibold text-zinc-800;
+      @apply bg-vf-neutral-50 font-semibold text-vf-neutral-800;
     }
     .editor-preview__content ::ng-deep ul,
     .editor-preview__content ::ng-deep ol {
@@ -695,13 +738,13 @@ Quill.register({ 'modules/table-better': QuillTableBetter }, true);
       padding-left: 1rem;
     }
     .editor-preview__content ::ng-deep blockquote {
-      border-left: 3px solid #cbd5e1;
+      border-left: 3px solid rgb(var(--vf-neutral-300));
       margin: 0.75rem 0;
       padding-left: 0.9rem;
-      color: #52525b;
+      color: rgb(var(--vf-neutral-600));
     }
     .editor-preview__content ::ng-deep pre {
-      @apply bg-zinc-950 text-emerald-300 rounded-xl;
+      @apply bg-vf-neutral-950 text-vf-success-300 rounded-xl;
       padding: 0.85rem 1rem;
       overflow-x: auto;
       margin: 0.75rem 0;
@@ -754,6 +797,8 @@ export class VfField implements AfterViewInit, OnInit, DoCheck {
   }
 
   get placeholder() {
+    // An empty read-only value shows a dash, so it reads as "no value" rather than a missing field.
+    if (this.disabled && !this.isProcessingMedia && !this.compact) return '—';
     return this.field.placeholder || (this.compact ? this.field.label : '');
   }
 
@@ -823,13 +868,43 @@ export class VfField implements AfterViewInit, OnInit, DoCheck {
 
   get actionableLabel() {
     if (this.regexPresetKind === 'email') {
-      return `Email ${this.value}`;
+      return `Send email to ${this.value}`;
     }
     return `Open ${this.value}`;
   }
 
   get showInlineActionLink() {
     return !this.compact && !!this.actionableHref;
+  }
+
+  get showValueActions() {
+    return this.showInlineActionLink && !this.isEditor;
+  }
+
+  get copyLabel() {
+    if (this.valueCopied) return 'Copied';
+    return this.regexPresetKind === 'email' ? 'Copy email address' : 'Copy link';
+  }
+
+  valueCopied = false;
+  private copiedTimer?: ReturnType<typeof setTimeout>;
+
+  async copyValue(event: Event) {
+    event.stopPropagation();
+    const text = String(this.value ?? '').trim();
+    if (!text) return;
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      return;
+    }
+    this.valueCopied = true;
+    clearTimeout(this.copiedTimer);
+    this.copiedTimer = setTimeout(() => {
+      this.valueCopied = false;
+      this.cdr.markForCheck();
+    }, 1500);
+    this.cdr.markForCheck();
   }
 
   get resolvedLinkConfig(): VfLinkFieldConfig | undefined {
@@ -909,11 +984,11 @@ export class VfField implements AfterViewInit, OnInit, DoCheck {
       case 'unsupported':
       case 'unavailable':
       case 'error':
-        return 'border-amber-200 bg-amber-50 text-amber-700';
+        return 'border-vf-warning-200 bg-vf-warning-50 text-vf-warning-700';
       case 'ready':
-        return 'border-emerald-200 bg-emerald-50 text-emerald-700';
+        return 'border-vf-success-200 bg-vf-success-50 text-vf-success-700';
       default:
-        return 'border-zinc-200 bg-zinc-50 text-zinc-500';
+        return 'border-vf-neutral-200 bg-vf-neutral-50 text-vf-neutral-500';
     }
   }
 
@@ -958,8 +1033,8 @@ export class VfField implements AfterViewInit, OnInit, DoCheck {
   getButtonClass(options?: string) {
     const isPrimary = options === 'Primary';
     return isPrimary
-      ? 'bg-indigo-600 text-white hover:bg-indigo-700 shadow-indigo-100'
-      : 'bg-white border border-zinc-200 text-zinc-600 hover:bg-zinc-50 hover:border-zinc-300';
+      ? 'bg-vf-primary-600 text-white hover:bg-vf-primary-700 shadow-vf-primary-100'
+      : 'bg-vf-surface border border-vf-neutral-200 text-vf-neutral-600 hover:bg-vf-neutral-50 hover:border-vf-neutral-300';
   }
 
   // ── Link Field Logic ─────────────────────────────────────────
@@ -990,6 +1065,7 @@ export class VfField implements AfterViewInit, OnInit, DoCheck {
   }
 
   ngDoCheck() {
+    this.syncMediaState();
     if (['Url', 'Link'].includes(this.field.fieldtype) && !this.showLinkDropdown) {
       this.syncLinkInputWithValue();
     }
@@ -1318,8 +1394,59 @@ export class VfField implements AfterViewInit, OnInit, DoCheck {
     return key.replace(/[_\.]+/g, ' ').replace(/\b\w/g, ch => ch.toUpperCase());
   }
 
-  private mediaUrlCache = new Map<string, string>();
-  private mediaUrlInflight = new Map<string, Promise<string>>();
+  private mediaUrlCache = new Map<any, string>();
+  private mediaUrlInflight = new Map<any, Promise<string>>();
+  private mediaIssues = new Map<any, string>();
+  private lastMediaValue: any;
+  private lastMediaResolver?: VfMediaResolver;
+  private mediaGeneration = 0;
+  private mediaViewReady = false;
+  mediaUploadError = '';
+  signatureMediaReady = false;
+
+  mediaIssue(value: any): string {
+    return this.mediaIssues.get(value) || '';
+  }
+
+  get signatureMediaIssue(): string {
+    return this.mediaUploadError || this.mediaIssue(this.value);
+  }
+
+  get attachmentMediaIssue(): string {
+    return this.mediaUploadError || this.attachments.map(file => this.mediaIssue(file)).find(Boolean) || '';
+  }
+
+  markMediaUnavailable(value: any, message: string) {
+    if (this.mediaIssues.get(value) === message) return;
+    this.mediaIssues.set(value, message);
+    this.mediaUrlCache.delete(value);
+    if (this.field.fieldtype === 'Signature') this.signatureMediaReady = false;
+    this.cdr.markForCheck();
+  }
+
+  private syncMediaState() {
+    if (!['Attach', 'Signature'].includes(this.field.fieldtype)) return;
+    if (this.lastMediaValue !== this.value || this.lastMediaResolver !== this.mediaResolver) {
+      this.lastMediaValue = this.value;
+      this.lastMediaResolver = this.mediaResolver;
+      this.mediaGeneration++;
+      this.mediaIssues.clear();
+      this.mediaUrlCache.clear();
+      this.mediaUrlInflight.clear();
+      this.signatureMediaReady = false;
+      if (this.mediaViewReady && this.field.fieldtype === 'Signature') void this.renderSignatureValue(this.value);
+    }
+    if (this.field.fieldtype === 'Attach') {
+      for (const file of this.attachments) {
+        // Let the host resolve opaque metadata instead of interpreting its storage contract here.
+        if (!this.getDirectMediaUrl(file) && (this.isImage(file?.type) || !file?.fileId)) {
+          void this.resolveMediaUrl(file, 'preview');
+        } else if (!this.getDirectMediaUrl(file) && !this.mediaResolver) {
+          this.markMediaUnavailable(file, 'File resolver unavailable');
+        }
+      }
+    }
+  }
 
   // ── Signature Logic ──────────────────────────────────────────
   isDrawing = false;
@@ -1327,8 +1454,11 @@ export class VfField implements AfterViewInit, OnInit, DoCheck {
   private ctx2d?: CanvasRenderingContext2D;
 
   ngAfterViewInit() {
+    this.mediaViewReady = true;
     if (this.canvasRef) {
       this.initCanvas();
+    } else if (this.field.fieldtype === 'Signature' && this.value) {
+      void this.renderSignatureValue(this.value);
     }
   }
 
@@ -1378,6 +1508,10 @@ export class VfField implements AfterViewInit, OnInit, DoCheck {
   }
 
   clearSignature() {
+    if (this.disabled) return;
+    this.mediaGeneration++;
+    this.mediaUploadError = '';
+    this.signatureMediaReady = false;
     const canvas = this.canvasRef?.nativeElement;
     if (canvas && this.ctx2d) {
       this.ctx2d.clearRect(0, 0, canvas.width, canvas.height);
@@ -1395,6 +1529,7 @@ export class VfField implements AfterViewInit, OnInit, DoCheck {
       }
 
       this.isProcessingMedia = true;
+      this.mediaUploadError = '';
       try {
         const blob = await this.canvasToBlob(canvas);
       const result = await this.mediaHandler({
@@ -1410,11 +1545,15 @@ export class VfField implements AfterViewInit, OnInit, DoCheck {
         frm: this.ctx!
       });
 
-        this.onValueChange(result ?? '');
+        if (!result) throw new Error('Signature upload did not return a stored file');
+        this.signatureMediaReady = true;
+        this.onValueChange(result);
       } catch (error) {
+        this.mediaUploadError = 'Signature upload failed';
         this.handleMediaError(error, 'Failed to process signature');
       } finally {
         this.isProcessingMedia = false;
+        this.cdr.markForCheck();
       }
     }
   }
@@ -1629,7 +1768,7 @@ export class VfField implements AfterViewInit, OnInit, DoCheck {
   async downloadFile(file: any) {
     const targetUrl = await this.resolveMediaUrl(file, 'download');
     if (!targetUrl) {
-      this.ctx?.msgprint('No downloadable URL is available for this file.', 'warning');
+      this.markMediaUnavailable(file, 'File unavailable');
       return;
     }
     const opened = window.open(targetUrl, '_blank', 'noopener,noreferrer');
@@ -1662,6 +1801,7 @@ export class VfField implements AfterViewInit, OnInit, DoCheck {
 
   getMediaUrl(value: any): string {
     if (!value) return '';
+    if (this.mediaIssue(value)) return '';
     const directUrl = this.getDirectMediaUrl(value);
     if (directUrl) return directUrl;
 
@@ -1680,16 +1820,25 @@ export class VfField implements AfterViewInit, OnInit, DoCheck {
     return value.url || value.downloadUrl || '';
   }
 
-  private getMediaCacheKey(value: any): string | null {
-    if (!value) return null;
-    if (typeof value === 'string') return value;
-    return value.fileId || value.downloadUrl || value.url || value.name || null;
+  private getMediaCacheKey(value: any): any {
+    return value || null;
   }
 
   private async resolveMediaUrl(value: any, action: 'preview' | 'download'): Promise<string> {
+    if (!value) return '';
+    const generation = this.mediaGeneration;
+    const failed = !!this.mediaIssue(value);
+    if (failed && action === 'preview') return '';
+    if (failed) {
+      this.mediaIssues.delete(value);
+      this.mediaUrlCache.delete(value);
+    }
     const directUrl = this.getDirectMediaUrl(value);
-    if (directUrl) return directUrl;
-    if (!value || !this.mediaResolver) return '';
+    if (directUrl && !(failed && this.mediaResolver)) return directUrl;
+    if (!this.mediaResolver) {
+      if (!directUrl) this.markMediaUnavailable(value, 'File reference unavailable');
+      return directUrl;
+    }
 
     const cacheKey = this.getMediaCacheKey(value);
     if (cacheKey && this.mediaUrlCache.has(cacheKey)) {
@@ -1701,6 +1850,8 @@ export class VfField implements AfterViewInit, OnInit, DoCheck {
 
     const pending = (async () => {
       try {
+        await Promise.resolve();
+        if (generation !== this.mediaGeneration) return '';
         const result = await this.mediaResolver!(value, {
           field: this.field,
           fieldname: this.field.fieldname,
@@ -1712,15 +1863,19 @@ export class VfField implements AfterViewInit, OnInit, DoCheck {
         });
 
         const resolvedUrl = typeof result === 'string' ? result : this.getDirectMediaUrl(result);
+        if (generation !== this.mediaGeneration) return '';
         if (cacheKey && resolvedUrl) {
           this.mediaUrlCache.set(cacheKey, resolvedUrl);
+        } else {
+          this.markMediaUnavailable(value, 'File reference unavailable');
         }
         return resolvedUrl || '';
       } catch (error) {
-        this.handleMediaError(error, 'Failed to resolve media URL');
+        if (generation === this.mediaGeneration) this.markMediaUnavailable(value, 'File could not be loaded');
         return '';
       } finally {
-        if (cacheKey) this.mediaUrlInflight.delete(cacheKey);
+        if (cacheKey && generation === this.mediaGeneration) this.mediaUrlInflight.delete(cacheKey);
+        this.cdr.markForCheck();
       }
     })();
 
@@ -1730,15 +1885,29 @@ export class VfField implements AfterViewInit, OnInit, DoCheck {
 
   private async renderSignatureValue(value: any) {
     const canvas = this.canvasRef?.nativeElement;
-    if (!canvas || !this.ctx2d || !value) return;
+    const generation = this.mediaGeneration;
+    this.signatureMediaReady = false;
+    if (canvas && this.ctx2d) this.ctx2d.clearRect(0, 0, canvas.width, canvas.height);
+    if (!value) return;
+    await Promise.resolve();
+    if (generation !== this.mediaGeneration) return;
 
     const src = await this.resolveMediaUrl(value, 'preview');
-    if (!src) return;
+    if (!src || generation !== this.mediaGeneration) return;
 
     const img = new Image();
     img.onload = () => {
-      this.ctx2d?.clearRect(0, 0, canvas.width, canvas.height);
-      this.ctx2d?.drawImage(img, 0, 0);
+      if (generation !== this.mediaGeneration) return;
+      if (canvas && this.ctx2d) {
+        this.ctx2d.clearRect(0, 0, canvas.width, canvas.height);
+        this.ctx2d.drawImage(img, 0, 0, canvas.width, canvas.height);
+      }
+      this.signatureMediaReady = true;
+      this.mediaIssues.delete(value);
+      this.cdr.markForCheck();
+    };
+    img.onerror = () => {
+      if (generation === this.mediaGeneration) this.markMediaUnavailable(value, 'Signature image unavailable');
     };
     img.src = src;
   }
@@ -1765,6 +1934,7 @@ export class VfField implements AfterViewInit, OnInit, DoCheck {
     }
 
     this.isProcessingMedia = true;
+    this.mediaUploadError = '';
     try {
       const result = await this.mediaHandler({
         fieldtype: 'Attach',
@@ -1778,7 +1948,7 @@ export class VfField implements AfterViewInit, OnInit, DoCheck {
         frm: this.ctx!
       });
 
-      if (!result) return null;
+      if (!result) throw new Error('File upload did not return a stored file');
       if (typeof result === 'string') {
         return {
           name: file.name,
@@ -1798,10 +1968,12 @@ export class VfField implements AfterViewInit, OnInit, DoCheck {
         downloadUrl: result.downloadUrl
       };
     } catch (error) {
+      this.mediaUploadError = 'File upload failed';
       this.handleMediaError(error, `Failed to process file ${file.name}`);
       return null;
     } finally {
       this.isProcessingMedia = false;
+      this.cdr.markForCheck();
     }
   }
 

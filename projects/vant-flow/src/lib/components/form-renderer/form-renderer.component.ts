@@ -1,4 +1,4 @@
-import { Component, effect, EventEmitter, HostListener, inject, Input, OnChanges, OnDestroy, OnInit, Output, QueryList, SimpleChanges, ViewChildren } from '@angular/core';
+import { Component, effect, EventEmitter, HostBinding, HostListener, inject, Input, OnChanges, OnDestroy, OnInit, Output, QueryList, SimpleChanges, ViewChildren } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { QuillModule } from 'ngx-quill';
@@ -26,10 +26,10 @@ import { VfSectionShell } from '../shared/section-shell.component';
       <!-- Side Handle (shown when hidden) -->
       @if ((showSectionNavigator || document.show_section_navigator) && !navigatorVisible && allSections.length > 1) {
         <button (click)="navigatorVisible = true" 
-          class="fixed left-4 top-1/2 -translate-y-1/2 z-50 w-10 h-10 bg-white shadow-xl rounded-full border border-zinc-200 flex items-center justify-center text-indigo-600 hover:bg-indigo-50 transition-all hover:scale-110 group print:hidden"
+          class="fixed left-4 top-1/2 -translate-y-1/2 z-50 w-10 h-10 bg-vf-surface shadow-xl rounded-full border border-vf-neutral-200 flex items-center justify-center text-vf-primary-600 hover:bg-vf-primary-50 transition-all hover:scale-110 group print:hidden"
           title="Show Navigator">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
-          <div class="absolute left-12 px-2 py-1 bg-zinc-900 text-white text-[10px] rounded opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity whitespace-nowrap font-bold uppercase tracking-widest">Show Navigator</div>
+          <div class="absolute left-12 px-2 py-1 bg-vf-neutral-900 text-white text-[10px] rounded opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity whitespace-nowrap font-bold uppercase tracking-widest">Show Navigator</div>
         </button>
       }
 
@@ -37,12 +37,12 @@ import { VfSectionShell } from '../shared/section-shell.component';
       @if ((showSectionNavigator || document.show_section_navigator) && navigatorVisible && allSections.length > 1) {
         <div class="vf-section-navigator hidden lg:block w-64 shrink-0 transition-opacity duration-300 print:hidden">
           <div class="sticky top-8 space-y-1">
-             <div class="px-4 py-3 mb-2 rounded-xl bg-indigo-600 shadow-lg shadow-indigo-100 flex items-center justify-between group">
+             <div class="px-4 py-3 mb-2 rounded-xl bg-vf-primary-600 shadow-lg shadow-vf-primary-100 flex items-center justify-between group">
                <h4 class="text-[10px] font-bold text-white uppercase tracking-widest flex items-center gap-2">
                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
                  Sections
                </h4>
-               <button (click)="navigatorVisible = false" class="text-white/60 hover:text-white transition-colors p-1 rounded-md hover:bg-white/10" title="Collapse Navigator">
+               <button (click)="navigatorVisible = false" class="text-white/60 hover:text-white transition-colors p-1 rounded-md hover:bg-vf-surface/10" title="Collapse Navigator">
                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="15 18 9 12 15 6" /></svg>
                </button>
             </div>
@@ -50,7 +50,7 @@ import { VfSectionShell } from '../shared/section-shell.component';
               @for (section of allSections; track section.id) {
                 @if (ctx.getSectionSignal(section.id, 'hidden')() !== true) {
                   <button (click)="scrollToSection(section.id)" 
-                          [class]="'w-full text-left px-4 py-2.5 rounded-xl text-[13px] font-semibold transition-all duration-300 ' + (activeSectionId === section.id ? 'bg-white text-indigo-600 shadow-md ring-1 ring-zinc-200 translate-x-1' : 'text-zinc-500 hover:text-zinc-900 hover:bg-white hover:shadow-sm')">
+                          [class]="'w-full text-left px-4 py-2.5 rounded-xl text-[13px] font-semibold transition-all duration-300 ' + (activeSectionId === section.id ? 'bg-vf-surface text-vf-primary-600 shadow-md ring-1 ring-vf-neutral-200 translate-x-1' : 'text-vf-neutral-500 hover:text-vf-neutral-900 hover:bg-vf-surface hover:shadow-sm')">
                     {{ section.label }}
                   </button>
                 }
@@ -60,37 +60,28 @@ import { VfSectionShell } from '../shared/section-shell.component';
         </div>
       }
 
-      <div class="vf-form-card flex-1 max-w-[1100px] min-w-0 card bg-white shadow-2xl transition-all duration-300">
-        <!-- Combined sticky header -->
-
-        <div
-          class="bg-white border-b border-zinc-100 shadow-sm px-8 py-5 flex items-center justify-between rounded-t-[1.5rem]">
-          <div class="flex flex-col gap-0.5">
+      <div class="vf-form-card vf-card flex-1 max-w-[1100px] min-w-0">
+        <div class="vf-card__header">
+          <div class="flex min-w-0 flex-col">
             <div class="flex items-center gap-3">
-              <h2 class="text-xl font-bold text-zinc-900 tracking-tight">{{ document.name }}</h2>
+              <h2 class="vf-card__title">{{ document.name }}</h2>
               @if (ctx.isReadOnly()) {
                 <span
-                  class="flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-50 text-amber-600 text-[10px] font-bold border border-amber-100 uppercase tracking-tighter">
+                  class="flex items-center gap-1 h-[22px] px-2 rounded-full bg-vf-warning-50 text-vf-warning-700 text-xs font-medium">
                   <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><rect
                     x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
-                  Read Only
+                  Read only
                 </span>
               }
-              <span
-                class="px-2 py-0.5 rounded border border-zinc-200 bg-zinc-50 text-zinc-500 font-mono text-[10px] tracking-widest uppercase">
-                {{ document.version || 'v1.0.0' }}
-              </span>
+              @if (showVersion) {
+                <span data-vf-version
+                  class="px-2 py-0.5 rounded border border-vf-neutral-200 bg-vf-neutral-50 text-vf-neutral-500 font-mono text-[10px] tracking-widest uppercase">
+                  {{ document.version || 'v1.0.0' }}
+                </span>
+              }
             </div>
-            @if (document.description || document.module) {
-              <div class="flex items-center gap-1.5 opacity-60">
-                @if (document.module) {
-                  <span
-                    class="text-[10px] font-bold text-zinc-500 uppercase tracking-widest border-r border-zinc-200 pr-2">{{ document.module }}</span>
-                }
-                @if (document.description) {
-                  <span class="text-[11px] text-zinc-400 leading-tight max-w-2xl">{{ document.description }}</span>
-                }
-              </div>
+            @if (headerSubtitle) {
+              <div class="vf-card__subtitle max-w-2xl">{{ headerSubtitle }}</div>
             }
           </div>
           <div class="flex flex-wrap items-center justify-end gap-2">
@@ -98,7 +89,7 @@ import { VfSectionShell } from '../shared/section-shell.component';
             @for (btn of ctx.customButtons(); track btn.id) {
               <button (click)="onCustomButtonClick(btn)"
                       [disabled]="disabled || (ctx.isReadOnly() && btn.disable_on_readonly !== false)"
-                      [class]="'shrink-0 whitespace-nowrap px-4 py-2 text-sm font-bold rounded-lg transition-all disabled:opacity-40 disabled:cursor-not-allowed ' + getButtonClass(btn.type)">
+                      [class]="'shrink-0 ' + getButtonClass(btn.type)">
                 {{ btn.label }}
               </button>
             }
@@ -108,7 +99,7 @@ import { VfSectionShell } from '../shared/section-shell.component';
               @if (getSubmitActionConfig().visible !== false) {
                 <button (click)="onAction('submit')"
                         [disabled]="disabled || (ctx.isReadOnly() && getSubmitActionConfig().disable_on_readonly !== false)"
-                        [class]="'shrink-0 whitespace-nowrap px-6 py-2 text-sm active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed disabled:active:scale-100 ' + getButtonClass(submitButtonType())">
+                        [class]="'shrink-0 ' + getButtonClass(submitButtonType())">
                   {{ submitLabel || getSubmitActionConfig().label || 'Submit' }}
                 </button>
               }
@@ -118,10 +109,10 @@ import { VfSectionShell } from '../shared/section-shell.component';
         </div>
 
 
-        <div class="p-8">
+        <div class="vf-card__body">
           @if (validationErrors.length > 0) {
             <vf-alert-box
-              class="mb-8 block"
+              class="mt-4 block"
               tone="error"
               title="Please review the highlighted fields."
               message="Some required values are missing or invalid."
@@ -129,7 +120,7 @@ import { VfSectionShell } from '../shared/section-shell.component';
               (dismiss)="clearValidationErrors()">
               <div class="mt-3 flex flex-wrap gap-2">
                 @for (field of validationErrors; track field) {
-                  <span class="rounded-full border border-red-200 bg-white px-3 py-1.5 text-[11px] font-semibold text-red-900">
+                  <span class="rounded-full border border-vf-danger-200 bg-vf-surface px-3 py-1.5 text-[11px] font-semibold text-vf-danger-900">
                     {{ describeFieldError(field) }}
                   </span>
                 }
@@ -139,7 +130,7 @@ import { VfSectionShell } from '../shared/section-shell.component';
 
           <!-- System Intro (Static) -->
           @if (document.intro_text && !ctx.dynamicIntro()) {
-            <div class="mb-8 p-5 rounded-xl border animate-in fade-in slide-in-from-top-2 duration-500"
+            <div class="mt-4 px-4 py-3 rounded-vf border animate-in fade-in slide-in-from-top-2 duration-500"
                  [ngClass]="getIntroClass(document.intro_color || 'gray')">
               <div class="flex gap-3">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
@@ -155,7 +146,7 @@ import { VfSectionShell } from '../shared/section-shell.component';
 
           <!-- Dynamic Intro (Scripted) -->
           @if (ctx.dynamicIntro()) {
-            <div class="mb-8 p-5 rounded-xl border shadow-sm animate-in zoom-in-95 duration-300"
+            <div class="mt-4 px-4 py-3 rounded-vf border animate-in zoom-in-95 duration-300"
                  [ngClass]="getIntroClass(ctx.dynamicIntro()!.color)">
               <div class="flex gap-3">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
@@ -177,20 +168,20 @@ import { VfSectionShell } from '../shared/section-shell.component';
                     <!-- Line -->
                     @if (i > 0) {
                       <div class="absolute right-[50%] top-4 w-full h-[2px] -z-10 transition-colors duration-500"
-                           [class.bg-indigo-600]="i <= ctx.currentStepIndex()"
-                           [class.bg-zinc-100]="i > ctx.currentStepIndex()"></div>
+                           [class.bg-vf-primary-600]="i <= ctx.currentStepIndex()"
+                           [class.bg-vf-neutral-100]="i > ctx.currentStepIndex()"></div>
                     }
 
                     <button (click)="i < ctx.currentStepIndex() ? ctx.go_to_step(i) : null"
                             class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold transition-all duration-300 border-2"
-                            [class.bg-indigo-600]="i <= ctx.currentStepIndex()"
-                            [class.border-indigo-600]="i <= ctx.currentStepIndex()"
+                            [class.bg-vf-primary-600]="i <= ctx.currentStepIndex()"
+                            [class.border-vf-primary-600]="i <= ctx.currentStepIndex()"
                             [class.text-white]="i <= ctx.currentStepIndex()"
-                            [class.bg-white]="i > ctx.currentStepIndex()"
-                            [class.border-zinc-200]="i > ctx.currentStepIndex()"
-                            [class.text-zinc-400]="i > ctx.currentStepIndex()"
+                            [class.bg-vf-surface]="i > ctx.currentStepIndex()"
+                            [class.border-vf-neutral-200]="i > ctx.currentStepIndex()"
+                            [class.text-vf-neutral-400]="i > ctx.currentStepIndex()"
                             [class.shadow-lg]="i === ctx.currentStepIndex()"
-                            [class.shadow-indigo-100]="i === ctx.currentStepIndex()">
+                            [class.shadow-vf-primary-100]="i === ctx.currentStepIndex()">
                        @if (i < ctx.currentStepIndex()) {
                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
                        } @else {
@@ -198,8 +189,8 @@ import { VfSectionShell } from '../shared/section-shell.component';
                        }
                     </button>
                     <span class="text-[10px] font-bold uppercase tracking-widest transition-colors duration-300"
-                          [class.text-indigo-600]="i === ctx.currentStepIndex()"
-                          [class.text-zinc-400]="i !== ctx.currentStepIndex()">
+                          [class.text-vf-primary-600]="i === ctx.currentStepIndex()"
+                          [class.text-vf-neutral-400]="i !== ctx.currentStepIndex()">
                       {{ step.title }}
                     </span>
                   </div>
@@ -207,11 +198,11 @@ import { VfSectionShell } from '../shared/section-shell.component';
               </div>
 
               <!-- Current Step Content -->
-              <div class="space-y-6 animate-in fade-in slide-in-from-right-4 duration-500">
+              <div class="vf-sections animate-in fade-in slide-in-from-right-4 duration-500">
                 <div class="mb-6">
-                  <h3 class="text-lg font-bold text-zinc-900">{{ document.steps![ctx.currentStepIndex()].title }}</h3>
+                  <h3 class="text-lg font-bold text-vf-neutral-900">{{ document.steps![ctx.currentStepIndex()].title }}</h3>
                   @if (document.steps![ctx.currentStepIndex()].description) {
-                    <p class="text-xs text-zinc-500 mt-1">{{ document.steps![ctx.currentStepIndex()].description }}</p>
+                    <p class="text-xs text-vf-neutral-500 mt-1">{{ document.steps![ctx.currentStepIndex()].description }}</p>
                   }
                 </div>
 
@@ -221,10 +212,10 @@ import { VfSectionShell } from '../shared/section-shell.component';
               </div>
 
               <!-- Stepper Navigation Footer -->
-              <div class="mt-12 pt-8 border-t border-zinc-100 flex items-center justify-between">
+              <div class="mt-12 pt-8 border-t border-vf-neutral-100 flex items-center justify-between">
                 <button (click)="ctx.prev_step()"
                         [disabled]="ctx.currentStepIndex() === 0"
-                        class="flex items-center gap-2 px-5 py-2.5 text-sm font-bold text-zinc-600 hover:bg-zinc-100 rounded-xl transition-all disabled:opacity-0">
+                        class="flex items-center gap-2 px-5 py-2.5 text-sm font-bold text-vf-neutral-600 hover:bg-vf-neutral-100 rounded-xl transition-all disabled:opacity-0">
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
                   Back
                 </button>
@@ -232,7 +223,7 @@ import { VfSectionShell } from '../shared/section-shell.component';
                 <div class="flex items-center gap-3">
                   @if (ctx.currentStepIndex() < document.steps!.length - 1) {
                     <button (click)="nextStepWithValidation()"
-                            class="ui-btn-primary px-8 py-2.5 text-sm flex items-center gap-2 shadow-indigo-100 shadow-xl active:scale-95 transition-all">
+                            class="vf-btn vf-btn--primary px-8 py-2.5 text-sm flex items-center gap-2 shadow-vf-primary-100 shadow-xl active:scale-95 transition-all">
                       Continue
                       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
                     </button>
@@ -240,7 +231,7 @@ import { VfSectionShell } from '../shared/section-shell.component';
                     @if (showActions && getSubmitActionConfig().visible !== false) {
                       <button (click)="onAction('submit')"
                               [disabled]="disabled || (ctx.isReadOnly() && getSubmitActionConfig().disable_on_readonly !== false)"
-                              [class]="'px-10 py-2.5 text-sm shadow-xl active:scale-95 transition-all ' + getButtonClass(submitButtonType())">
+                              [class]="getButtonClass(submitButtonType())">
                         {{ submitLabel || getSubmitActionConfig().label || 'Submit' }}
                       </button>
                     }
@@ -250,7 +241,7 @@ import { VfSectionShell } from '../shared/section-shell.component';
             </div>
           } @else {
             <!-- Flat Sections (Original) -->
-            <div class="space-y-6">
+            <div class="vf-sections">
               @for (section of document.sections; track section.id) {
                 <ng-container *ngTemplateOutlet="sectionTemplate; context: { $implicit: section }"></ng-container>
               }
@@ -263,57 +254,66 @@ import { VfSectionShell } from '../shared/section-shell.component';
           @if (!ctx.getSectionSignal(section.id, 'hidden')()) {
             <vf-section-shell
               [id]="'section-' + section.id"
-              class="section-anchor"
+              class="section-anchor vf-section-anchor"
+              [variant]="sectionStyle"
               [title]="section.label || ''"
               [description]="section.description || ''"
               [collapsible]="ctx.getSectionSignal(section.id, 'collapsible')()"
               [collapsed]="ctx.getSectionSignal(section.id, 'collapsed')()"
               (toggled)="toggleSection(section.id)">
-              <div class="p-6">
-                        <div class="flex flex-wrap -mx-3">
+              <div>
+                        <div class="flex flex-wrap -mx-2.5">
                           @for (col of section.columns; track col.id) {
-                            <div class="px-3" [ngClass]="getColumnClass(section)">
-                              <div class="space-y-6">
+                            <div class="px-2.5" [ngClass]="getColumnClass(section)">
+                              <div class="vf-field-stack">
                                 @for (field of col.fields; track field.id) {
                                   @if (!ctx.getFieldSignal(field.fieldname, 'hidden')()) {
                                     <div class="field-group transition-all duration-200">
                                       <div class="relative group/input"
                                            [class.regex-error]="field.regex && formData[field.fieldname] && !isValidRegex(field.fieldname, field.regex)">
                                         @if (isTableField(field.fieldtype)) {
-                                          <div class="border border-zinc-200 rounded-xl overflow-hidden bg-white shadow-sm hover:shadow-md transition-shadow">
+                                          @if (ctx.getFieldSignal(field.fieldname, 'label')() || field.label; as tableLabel) {
+                                            <div class="vf-label">
+                                              {{ tableLabel }}
+                                              @if (ctx.getFieldSignal(field.fieldname, 'mandatory')() || field.mandatory || field.reqd) {
+                                                <span class="vf-required">*</span>
+                                              }
+                                            </div>
+                                          }
+                                          <div class="border border-vf-neutral-200 rounded-vf overflow-hidden bg-vf-surface shadow-vf-xs">
                                             <div class="overflow-x-auto">
                                               <!-- Table -->
                                               <table class="min-w-full text-left border-collapse child-grid-table">
                                                 <thead>
-                                                <tr class="bg-zinc-50/80 border-b border-zinc-200">
+                                                <tr class="bg-vf-neutral-50/80 border-b border-vf-neutral-200">
                                                   <th
-                                                    class="px-2 py-2 text-[10px] font-bold text-zinc-400 uppercase tracking-widest w-10 text-center">
+                                                    class="px-2 py-2 text-xs font-medium text-vf-neutral-400 w-10 text-center">
                                                     #
                                                   </th>
                                                   @for (col of getGridTableColumns(field); track col.id) {
                                                     @if (!col.hidden) {
-                                                      <th class="px-2 py-2 text-[10px] font-bold text-zinc-500 uppercase tracking-wider min-w-28">
+                                                      <th class="px-2 py-2 text-xs font-medium text-vf-neutral-500 min-w-28">
                                                         {{ col.label }}
                                                         @if (col.mandatory) {
-                                                          <span class="text-red-500">*</span>
+                                                          <span class="text-vf-danger-500">*</span>
                                                         }
                                                       </th>
                                                     }
                                                   }
                                                   @if (getHiddenGridColumnCount(field) > 0) {
                                                     <th
-                                                      class="px-2 py-2 text-[10px] font-bold text-zinc-400 uppercase tracking-widest italic">
+                                                      class="px-2 py-2 text-[10px] font-bold text-vf-neutral-400 uppercase tracking-widest italic">
                                                       +{{ getHiddenGridColumnCount(field) }} more
                                                     </th>
                                                   }
                                                   <th class="px-2 py-2 w-16"></th>
                                                 </tr>
                                                 </thead>
-                                                <tbody class="divide-y divide-zinc-100">
+                                                <tbody class="divide-y divide-vf-neutral-100">
                                                   @for (row of formData[field.fieldname]; track $index) {
-                                                    <tr class="hover:bg-zinc-50/50 transition-colors group/row">
+                                                    <tr class="hover:bg-vf-neutral-50/50 transition-colors group/row">
                                                       <td
-                                                        class="px-2 py-1.5 text-center text-[11px] font-mono text-zinc-400">{{ $index + 1 }}
+                                                        class="px-2 py-1.5 text-center text-[11px] font-mono text-vf-neutral-400">{{ $index + 1 }}
                                                       </td>
                                                       @for (col of getGridTableColumns(field); track col.id) {
                                                         @if (!col.hidden) {
@@ -335,7 +335,7 @@ import { VfSectionShell } from '../shared/section-shell.component';
                                                             </vf-field>
                                                             @if (!['Data', 'Int', 'Float', 'Check', 'Select', 'Url', 'Link', 'Date', 'Time'].includes(col.fieldtype)) {
                                                               <vf-icon-button (pressed)="$event.stopPropagation(); editTableRow(field, $index)"
-                                                                      class="absolute right-1 top-1/2 -translate-y-1/2 opacity-0 group-hover/cell:opacity-100 transition-all bg-white/80 backdrop-blur-sm shadow-sm border border-zinc-100 rounded-md"
+                                                                      class="absolute right-1 top-1/2 -translate-y-1/2 opacity-0 group-hover/cell:opacity-100 transition-all bg-vf-surface/80 backdrop-blur-sm shadow-sm border border-vf-neutral-100 rounded-md"
                                                                       tone="brand" [soft]="true">
                                                                 <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
                                                               </vf-icon-button>
@@ -344,7 +344,7 @@ import { VfSectionShell } from '../shared/section-shell.component';
                                                         }
                                                       }
                                                       @if (getHiddenGridColumnCount(field) > 0) {
-                                                        <td class="px-2 py-1.5 text-zinc-300 text-[10px] italic">...</td>
+                                                        <td class="px-2 py-1.5 text-vf-neutral-300 text-[10px] italic">...</td>
                                                       }
                                                       <td class="px-1.5 py-1.5 text-right">
                                                         <div class="flex items-center justify-end gap-1">
@@ -383,13 +383,13 @@ import { VfSectionShell } from '../shared/section-shell.component';
                                                         class="px-4 py-6 text-center">
                                                         <div class="flex flex-col items-center gap-1.5">
                                                           <div
-                                                            class="w-8 h-8 rounded-full bg-zinc-50 flex items-center justify-center text-zinc-300">
+                                                            class="w-8 h-8 rounded-full bg-vf-neutral-50 flex items-center justify-center text-vf-neutral-300">
                                                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
                                                                  stroke="currentColor" stroke-width="2">
                                                               <path d="M12 5v14M5 12h14"/>
                                                             </svg>
                                                           </div>
-                                                          <p class="text-[12px] text-zinc-400 font-medium">No rows added
+                                                          <p class="text-[12px] text-vf-neutral-400 font-medium">No rows added
                                                             yet</p>
                                                         </div>
                                                       </td>
@@ -399,9 +399,9 @@ import { VfSectionShell } from '../shared/section-shell.component';
                                               </table>
                                             </div>
                                             @if (!ctx.isReadOnly()) {
-                                              <div class="px-2 py-2 bg-zinc-50/50 border-t border-zinc-200">
+                                              <div class="px-2 py-2 bg-vf-neutral-50/50 border-t border-vf-neutral-200">
                                                 <button type="button"
-                                                  class="inline-flex h-8 w-8 items-center justify-center rounded-full border border-dashed border-zinc-300 bg-white text-zinc-500 transition-colors hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-600"
+                                                  class="inline-flex h-8 w-8 items-center justify-center rounded-full border border-dashed border-vf-neutral-300 bg-vf-surface text-vf-neutral-500 transition-colors hover:border-vf-success-300 hover:bg-vf-success-50 hover:text-vf-success-600"
                                                   title="Add row"
                                                   (click)="addTableRow(field.fieldname)">
                                                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none"
@@ -427,7 +427,7 @@ import { VfSectionShell } from '../shared/section-shell.component';
 
                                         <!-- Read Only Overlay if needed -->
                                         @if (shouldShowReadonlyOverlay(field)) {
-                                          <div class="absolute inset-0 bg-zinc-50/10 cursor-not-allowed"></div>
+                                          <div class="absolute inset-0 bg-transparent cursor-not-allowed"></div>
                                         }
                                       </div>
                                     </div>
@@ -442,10 +442,6 @@ import { VfSectionShell } from '../shared/section-shell.component';
               }
         </ng-template>
 
-        <!-- Submit placeholder (Bottom) -->
-        <div class="px-8 pb-10 flex items-center justify-center">
-          <p class="text-[10px] text-zinc-300 font-medium uppercase tracking-[0.3em]">End of Form</p>
-        </div>
       </div>
     </div>
   `,
@@ -459,17 +455,17 @@ import { VfSectionShell } from '../shared/section-shell.component';
       box-shadow: 0 10px 40px -10px rgba(0, 0, 0, 0.05), 0 0 1px rgba(0, 0, 0, 0.1);
     }
 
-    .ui-input, .ui-textarea, .ui-select {
-      @apply bg-zinc-50/50 border-zinc-200 focus:bg-white focus:ring-4 focus:ring-indigo-500/10 transition-all duration-300;
+    .vf-control, .vf-control, .vf-control {
+      @apply bg-vf-neutral-50/50 border-vf-neutral-200 focus:bg-vf-surface focus:ring-4 focus:ring-vf-primary-500/10 transition-all duration-300;
       border-radius: 0.75rem;
     }
 
-    .regex-error .ui-input, .regex-error .ui-textarea, .regex-error .ui-select, .regex-error .ql-container {
-      @apply border-red-500 bg-red-50/30 focus:ring-red-500/10 !important;
+    .regex-error .vf-control, .regex-error .vf-control, .regex-error .vf-control, .regex-error .ql-container {
+      @apply border-vf-danger-500 bg-vf-danger-50/30 focus:ring-vf-danger-500/10 !important;
     }
 
     .ql-vf-style .ql-toolbar {
-      @apply bg-zinc-50 border-0 border-b border-zinc-200 py-3 px-4 !important;
+      @apply bg-vf-neutral-50 border-0 border-b border-vf-neutral-200 py-3 px-4 !important;
       border-top-left-radius: 0.5rem;
       border-top-right-radius: 0.5rem;
     }
@@ -479,7 +475,7 @@ import { VfSectionShell } from '../shared/section-shell.component';
     }
 
     .ql-vf-style .ql-container {
-      @apply border-0 text-zinc-700 font-sans !important;
+      @apply border-0 text-vf-neutral-700 font-sans !important;
       font-size: 14px;
       height: auto !important;
       min-height: 200px !important;
@@ -537,14 +533,14 @@ import { VfSectionShell } from '../shared/section-shell.component';
         background: white !important;
         border-radius: 0 !important;
       }
-      .bg-white { background-color: white !important; }
+      .bg-vf-surface { background-color: white !important; }
       .shadow-2xl, .shadow-sm, .shadow-xl { box-shadow: none !important; }
       .border-b { border-bottom: 1px solid #f4f4f5 !important; }
       
       /* Hide navigation components */
       .hidden.lg\:block.w-64.shrink-0 { display: none !important; }
       .flex.flex-wrap.items-center.justify-end.gap-2,
-      .mt-12.pt-8.border-t.border-zinc-100 {
+      .mt-12.pt-8.border-t.border-vf-neutral-100 {
         display: none !important;
       }
 
@@ -572,19 +568,19 @@ import { VfSectionShell } from '../shared/section-shell.component';
     }
 
     .ql-vf-style .ql-editor.ql-blank::before {
-      @apply left-6 text-zinc-300 italic;
+      @apply left-6 text-vf-neutral-300 italic;
     }
 
     .ql-vf-style .ql-picker-label {
-      @apply text-zinc-600 !important;
+      @apply text-vf-neutral-600 !important;
     }
 
     .ql-vf-style .ql-stroke {
-      @apply stroke-zinc-500 !important;
+      @apply stroke-vf-neutral-500 !important;
     }
 
     .ql-vf-style .ql-fill {
-      @apply fill-zinc-500 !important;
+      @apply fill-vf-neutral-500 !important;
     }
 
     .form-readonly .canvas-field {
@@ -596,7 +592,7 @@ import { VfSectionShell } from '../shared/section-shell.component';
     }
 
     .form-readonly .ql-container {
-      @apply border-zinc-100 bg-zinc-50/50 !important;
+      @apply border-vf-neutral-100 bg-vf-neutral-50/50 !important;
       resize: none;
     }
 
@@ -628,6 +624,25 @@ export class VfRenderer implements OnInit, OnChanges, OnDestroy {
   @Input() linkDataSource?: VfLinkDataSource;
   @Input() linkRequestObserver?: VfLinkRequestObserver;
   @Input() showSectionNavigator = false;
+  /** Show the schema version beside the form title. Hosts whose users never see schema versions can turn it off. */
+  @Input() showVersion = true;
+  /** Control size. 'compact' suits dense back-office screens; the same as wrapping the form in .vf-compact. */
+  @Input() density: 'comfortable' | 'compact' = 'comfortable';
+  /** 'flat' separates sections with dividers inside one card; 'card' gives each section its own box. */
+  @Input() sectionStyle: 'flat' | 'card' = 'flat';
+
+  @HostBinding('attr.data-vf-density') get densityAttribute() {
+    return this.density === 'compact' ? 'compact' : null;
+  }
+
+  /** Module and description under the title, in plain words. */
+  get headerSubtitle(): string {
+    const module = (this.document?.module || '').replace(/[-_]+/g, ' ').trim();
+    const title = (this.document?.name || '').trim().toLowerCase();
+    const parts = [module && module.charAt(0).toUpperCase() + module.slice(1), this.document?.description]
+      .filter((part): part is string => !!part && part.trim().length > 0 && part.trim().toLowerCase() !== title);
+    return parts.filter((part, index) => parts.findIndex(other => other.toLowerCase() === part.toLowerCase()) === index).join(' · ');
+  }
 
 
   @Output() formAction = new EventEmitter<VfRendererButtonEvent>();
@@ -1132,22 +1147,22 @@ export class VfRenderer implements OnInit, OnChanges, OnDestroy {
 
   getIntroClass(color: string) {
     const map: any = {
-      blue: 'bg-blue-50/50 border-blue-100 text-blue-700',
-      orange: 'bg-orange-50/50 border-orange-100 text-orange-700',
-      red: 'bg-red-50/50 border-red-100 text-red-700',
-      green: 'bg-emerald-50/50 border-emerald-100 text-emerald-700',
-      yellow: 'bg-yellow-50/50 border-yellow-100 text-yellow-700',
-      gray: 'bg-zinc-50 border-zinc-200 text-zinc-600'
+      blue: 'bg-vf-info-50/50 border-vf-info-100 text-vf-info-700',
+      orange: 'bg-vf-warning-50/50 border-vf-warning-100 text-vf-warning-700',
+      red: 'bg-vf-danger-50/50 border-vf-danger-100 text-vf-danger-700',
+      green: 'bg-vf-success-50/50 border-vf-success-100 text-vf-success-700',
+      yellow: 'bg-vf-warning-50/50 border-vf-warning-100 text-vf-warning-700',
+      gray: 'bg-vf-neutral-50 border-vf-neutral-200 text-vf-neutral-600'
     };
     return map[color] || map.gray;
   }
 
   getButtonClass(style?: string): string {
     const map: Record<string, string> = {
-      primary: 'ui-btn-primary shadow-indigo-100 shadow-md',
-      secondary: 'ui-btn-secondary border border-zinc-200 text-zinc-700 hover:bg-zinc-50',
-      danger: 'ui-btn-destructive shadow-red-100 shadow-md',
-      ghost: 'ui-btn-ghost hover:bg-zinc-100',
+      primary: 'vf-btn vf-btn--primary',
+      secondary: 'vf-btn',
+      danger: 'vf-btn vf-btn--danger',
+      ghost: 'vf-btn vf-btn--ghost',
     };
     return map[style ?? 'secondary'] || map['secondary'];
   }

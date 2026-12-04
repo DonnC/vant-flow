@@ -47,19 +47,19 @@ const FRM_METHOD_COMPLETIONS = [
   standalone: true,
   imports: [CommonModule, FormsModule, MonacoEditorModule, VfUiPrimitivesModule, VfEyebrow],
   template: `
-    <div class="flex flex-col h-full bg-zinc-950">
+    <div class="flex flex-col h-full bg-vf-neutral-950">
       <!-- Header -->
-      <div class="px-4 py-3 border-b border-white/10 bg-zinc-900 flex items-center justify-between shrink-0">
+      <div class="px-4 py-3 border-b border-vf-surface/10 bg-vf-neutral-900 flex items-center justify-between shrink-0">
         <div>
            <div class="flex items-center gap-2">
-              <div class="w-2 h-2 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.5)]"></div>
+              <div class="w-2 h-2 rounded-full bg-vf-success-500 shadow-[0_0_8px_rgba(16,185,129,0.5)]"></div>
               <vf-eyebrow label="Client Script"></vf-eyebrow>
            </div>
-           <p class="text-[10px] text-zinc-500 mt-0.5">Modern Formflow Runtime Environment</p>
+           <p class="text-[10px] text-vf-neutral-500 mt-0.5">Modern Formflow Runtime Environment</p>
         </div>
         <div class="flex items-center gap-3">
-          <span class="text-[10px] text-zinc-600 font-mono">JS / Monaco</span>
-          <span class="px-1.5 py-0.5 rounded border border-zinc-700 bg-zinc-800 text-zinc-500 font-mono text-[9px]">v1.2.0</span>
+          <span class="text-[10px] text-vf-neutral-600 font-mono">JS / Monaco</span>
+          <span class="px-1.5 py-0.5 rounded border border-vf-neutral-700 bg-vf-neutral-800 text-vf-neutral-500 font-mono text-[9px]">v1.2.0</span>
         </div>
       </div>
 
@@ -74,20 +74,20 @@ const FRM_METHOD_COMPLETIONS = [
       </div>
 
       <!-- Footer / API Snippets -->
-      <div class="px-4 py-4 border-t border-white/5 bg-zinc-900 shrink-0">
-        <div class="flex items-center justify-between mb-3 text-zinc-500 uppercase tracking-widest font-black text-[9px]">
+      <div class="px-4 py-4 border-t border-vf-surface/5 bg-vf-neutral-900 shrink-0">
+        <div class="flex items-center justify-between mb-3 text-vf-neutral-500 uppercase tracking-widest font-black text-[9px]">
            <div class="flex items-center gap-2">
              <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
              <span>API Snippet Library</span>
            </div>
-           <span class="text-emerald-400 opacity-60">Select to insert at cursor</span>
+           <span class="text-vf-success-400 opacity-60">Select to insert at cursor</span>
         </div>
         
         <div class="flex items-center gap-3">
           <select 
             #snippetSelect
             (change)="insertSnippet(snippetSelect.value); snippetSelect.value = ''"
-            class="flex-1 bg-zinc-800 border border-zinc-700 text-zinc-300 text-xs rounded-lg px-3 py-2 outline-none focus:border-emerald-500/50 transition-all cursor-pointer">
+            class="flex-1 bg-vf-neutral-800 border border-vf-neutral-700 text-vf-neutral-300 text-xs rounded-lg px-3 py-2 outline-none focus:border-vf-success-500/50 transition-all cursor-pointer">
             <option value="" disabled selected>Search for a method...</option>
             @for (group of snippetGroups; track group.name) {
               <optgroup [label]="group.name">
@@ -98,8 +98,8 @@ const FRM_METHOD_COMPLETIONS = [
             }
           </select>
           <div class="flex gap-1">
-            <button (click)="insertOnRefresh()" class="ui-btn-ghost ui-btn-sm text-[10px] bg-zinc-800/50 border-zinc-700/50">on:refresh</button>
-            <button (click)="insertMsgprint()" class="ui-btn-ghost ui-btn-sm text-[10px] bg-zinc-800/50 border-zinc-700/50">msgprint</button>
+            <button (click)="insertOnRefresh()" class="vf-btn vf-btn--ghost vf-btn--sm text-[10px] bg-vf-neutral-800/50 border-vf-neutral-700/50">on:refresh</button>
+            <button (click)="insertMsgprint()" class="vf-btn vf-btn--ghost vf-btn--sm text-[10px] bg-vf-neutral-800/50 border-vf-neutral-700/50">msgprint</button>
           </div>
         </div>
       </div>
@@ -108,8 +108,8 @@ const FRM_METHOD_COMPLETIONS = [
   styles: [`
     :host { display: block; height: 100%; }
     ngx-monaco-editor { height: 100%; }
-    select optgroup { @apply bg-zinc-900 text-zinc-500 font-bold uppercase tracking-wider text-[10px]; }
-    select option { @apply bg-zinc-800 text-zinc-300 py-2; }
+    select optgroup { @apply bg-vf-neutral-900 text-vf-neutral-500 font-bold uppercase tracking-wider text-[10px]; }
+    select option { @apply bg-vf-neutral-800 text-vf-neutral-300 py-2; }
   `]
 })
 export class VfScriptEditor {

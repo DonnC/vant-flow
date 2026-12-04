@@ -1,5 +1,53 @@
 # Changelog
 
+## 1.2.0 - 2026-12-04
+
+A modern default look and a reusable design system: theme tokens, a plain-CSS component layer and Tailwind preset that any host can use.
+
+### Added
+
+- Themeable colours. Every colour Vant draws is a CSS variable (`--vf-neutral-*`, `--vf-primary-*`, `--vf-danger-*`, `--vf-success-*`, `--vf-warning-*`, `--vf-info-*`, `--vf-surface`). `provideVfFlow()` adds the defaults and the colour utilities Vant uses, so hosts need no Tailwind changes; override variables to theme it. `vant-flow/theme/tokens.css` and `vant-flow/theme/tailwind-preset.cjs` serve hosts that compile Vant's templates themselves, with `provideVfFlow({ injectTheme: false })`.
+- `showVersion` renderer input (default `true`). Set it to `false` to hide the schema version beside the form title.
+- A component layer as plain CSS, `vant-flow/theme/components.css`, on new size, type, focus and shadow tokens (`--vf-control-height`, `--vf-radius`, `--vf-font-size` and more). It works without Angular or Tailwind, so other pages can match Vant forms.
+- Density and dark presets for any container (`.vf-compact`, `.vf-dark`), and renderer inputs `density` and `sectionStyle`.
+- Email and link fields show small open and copy buttons beside their label instead of a text link under the input.
+
+### Changed
+
+- A modern default look: 36px controls with 8px corners and a clear focus ring, 13px sentence-case labels, help text under fields, one form card with sections divided by rules (`sectionStyle="card"` keeps boxed sections), read-only values shown as text with a dash when empty, and no "End of Form" footer. Form headers show the module and description as one plain subtitle.
+- Table fields (Table, JSONTable, ChildTable) show their label and required mark above the table, and table headings use sentence case. The form subtitle leaves out text that repeats the title.
+- Library templates use only `vf-*` classes. Host styles for `ui-input`, `ui-btn-*` and similar no longer restyle Vant forms; the `ui-*` directives remain for hosts that use those classes in their own pages.
+- Templates use the `vf-*` colour scales instead of Tailwind palette colours, and the default colours are the previous palette. Shades that used Tailwind's rose, green, yellow, orange and sky palettes now use the danger, success, warning and info scales (red, emerald, amber and blue by default), a slight shift in a few builder details.
+- The `ui-*` classes in the showcase app use the themed colours.
+- Changing a field's type in the builder clears a default or options made for the old type, so a Select's default no longer breaks a Date field. Text types keep their default.
+
+### Upgrading from 1.1
+
+- Nothing is required: `provideVfFlow()` injects the theme. Forms look different by design; pass `sectionStyle="card"` to keep a box per section.
+- If your app styled Vant forms through global `ui-input`, `ui-btn-*` or similar rules, move those customisations to `--vf-*` variables; those classes no longer reach Vant's own elements.
+- If your app compiles Vant's templates with Tailwind and you prefer to own the CSS, add `vant-flow/theme/tailwind-preset.cjs`, import `vant-flow/theme/tokens.css` and `components.css`, and pass `provideVfFlow({ injectTheme: false })`.
+
+## 1.1.2 - 2026-11-05
+
+### Added
+
+- Portable `vant-flow` agent skill bundled with the npm package, with integration/runtime guidance, generated API contracts, schema examples, and an Angular example. Install it for Codex, Claude, or an explicit skills directory.
+- Skill snapshot generation, freshness checks, and installer regression checks through `skills:generate`, `skills:check`, and `skills:test`.
+- Attachment and signature fields show a compact amber warning when a stored reference cannot be resolved or an image preview fails. The explanation is available on hover and keyboard focus, including in compact table cells.
+- Regression coverage for missing media references, failed previews and uploads, download retries, files sharing a name, stale resolver results, and media uploads inside table-row prompts.
+
+### Fixed
+
+- Background media resolution failures no longer repeatedly invoke the resolver or produce error dialogs. Explicitly choosing download retries a failed resolution.
+- Media caches distinguish separate file values with the same filename. Replacing a field value or its resolver resets preview state, and outdated asynchronous results are ignored.
+- Signature previews clear the previous canvas image and show capture success only after the image loads. Read-only signatures cannot be cleared.
+- Upload handlers returning no stored file are treated as failures; failed signature uploads do not emit a new stored value.
+- Media upload and resolution callbacks inside prompts receive the owning form context, including prompts used to edit table rows.
+
+### Documentation
+
+- Documented media warning behavior and the host application's responsibility for storage validation and submission handling while uploads are pending or failed.
+
 ## 1.1.1
 
 ### Changed

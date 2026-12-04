@@ -34,8 +34,8 @@ export class VfDashedAction {
     const width = this.fullWidth ? 'w-full' : '';
     const spacing = this.compact ? 'px-3 py-2 text-[10px] font-bold uppercase tracking-widest' : 'px-4 py-2.5 text-sm';
     const colors = this.subtle
-      ? 'text-zinc-400 border-zinc-200 hover:text-indigo-600 hover:bg-indigo-50 hover:border-indigo-300'
-      : 'text-zinc-400 border-zinc-300 hover:text-indigo-600 hover:bg-white hover:border-indigo-300';
+      ? 'text-vf-neutral-400 border-vf-neutral-200 hover:text-vf-primary-600 hover:bg-vf-primary-50 hover:border-vf-primary-300'
+      : 'text-vf-neutral-400 border-vf-neutral-300 hover:text-vf-primary-600 hover:bg-vf-surface hover:border-vf-primary-300';
 
     return [width, spacing, colors].join(' ').trim();
   }

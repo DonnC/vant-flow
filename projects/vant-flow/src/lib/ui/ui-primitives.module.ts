@@ -1,21 +1,22 @@
 import { Directive, HostBinding, Input, NgModule } from '@angular/core';
 
-const BTN_BASE = 'inline-flex items-center justify-center rounded-xl font-bold transition-all duration-200 disabled:opacity-40 disabled:cursor-not-allowed disabled:active:scale-100';
-const BTN_PRIMARY = 'px-5 py-2.5 bg-indigo-600 text-white text-sm hover:bg-indigo-700 shadow-lg shadow-indigo-100 active:scale-95';
-const BTN_SECONDARY = 'px-5 py-2.5 bg-white border border-zinc-200 text-zinc-600 text-sm hover:bg-zinc-50 active:scale-95';
-const BTN_GHOST = 'px-4 py-2.5 bg-transparent border border-zinc-200 text-zinc-500 text-sm hover:bg-zinc-50 hover:text-zinc-700 active:scale-95';
-const BTN_DESTRUCTIVE = 'px-5 py-2.5 bg-red-600 text-white text-sm hover:bg-red-700 shadow-lg shadow-red-100 active:scale-95';
-const BTN_SM = 'px-3 py-1.5 rounded-lg text-[11px] font-semibold';
+// The primitives add Vant's component classes (theme/components.css), so they follow the --vf-* tokens.
+const BTN_BASE = 'vf-btn';
+const BTN_PRIMARY = 'vf-btn--primary';
+const BTN_SECONDARY = '';
+const BTN_GHOST = 'vf-btn--ghost';
+const BTN_DESTRUCTIVE = 'vf-btn--danger';
+const BTN_SM = 'vf-btn--sm';
 
-const INPUT_BASE = 'w-full rounded-xl border border-zinc-200 bg-zinc-50/50 px-3 py-2.5 text-[13px] text-zinc-700 outline-none transition-all duration-200 placeholder:text-zinc-400 focus:border-indigo-300 focus:bg-white focus:ring-4 focus:ring-indigo-500/10 disabled:cursor-not-allowed disabled:opacity-60';
-const TEXTAREA_BASE = `${INPUT_BASE} min-h-[84px] resize-y`;
-const SELECT_BASE = `${INPUT_BASE} appearance-none`;
+const INPUT_BASE = 'vf-control';
+const TEXTAREA_BASE = 'vf-control';
+const SELECT_BASE = 'vf-control';
 
-const LABEL_BASE = 'block text-[11px] font-semibold uppercase tracking-wide text-zinc-500 mb-1.5';
-const SEP_BASE = 'h-px w-full bg-zinc-100';
-const BADGE_INDIGO = 'inline-flex items-center rounded-full bg-indigo-50 px-2 py-1 text-[10px] font-bold uppercase tracking-[0.18em] text-indigo-600';
-const SWITCH_BASE = 'relative inline-flex h-5 w-9 items-center rounded-full bg-zinc-200 transition-colors duration-200 focus:outline-none focus:ring-4 focus:ring-indigo-500/10 aria-[checked=true]:bg-indigo-600';
-const SWITCH_THUMB_BASE = 'inline-block h-4 w-4 rounded-full bg-white shadow-sm transform transition-transform duration-200';
+const LABEL_BASE = 'vf-label';
+const SEP_BASE = 'vf-separator';
+const BADGE_INDIGO = 'vf-badge';
+const SWITCH_BASE = 'vf-switch';
+const SWITCH_THUMB_BASE = 'vf-switch__thumb';
 
 @Directive({
   selector: 'button.ui-btn-primary, a.ui-btn-primary',
@@ -54,7 +55,7 @@ export class VfUiBtnDestructiveDirective {
   standalone: true,
 })
 export class VfUiBtnSmallDirective {
-  @HostBinding('class') readonly className = BTN_SM;
+  @HostBinding('class') readonly className = `${BTN_BASE} ${BTN_SM}`;
 }
 
 @Directive({

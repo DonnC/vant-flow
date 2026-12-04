@@ -5,7 +5,7 @@
 **Schema-driven forms for Angular. Build once, evolve forever.**
 
 [![npm](https://img.shields.io/npm/v/vant-flow?style=flat-square&color=6366f1)](https://www.npmjs.com/package/vant-flow)
-[![Angular](https://img.shields.io/badge/Angular-17%2B-red?style=flat-square&logo=angular)](https://angular.dev)
+[![Angular](https://img.shields.io/badge/Angular-20.3-red?style=flat-square&logo=angular)](https://angular.dev)
 [![License](https://img.shields.io/github/license/DonnC/vant-flow?style=flat-square)](LICENSE)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen?style=flat-square)](CONTRIBUTING.md)
 
@@ -77,6 +77,22 @@ Three layers in this repo:
 ---
 
 ## Quick start
+
+### AI agent skill
+
+The npm package includes a provider-neutral [Vant Flow skill](projects/vant-flow/skills/vant-flow/SKILL.md), versioned independently from the runtime. It covers schema authoring, Angular integration, frm scripts, host callbacks, media, tables, builder behavior, editor support, and troubleshooting. Generated references describe the package's supported API version.
+
+From your application's directory, install it using Node:
+
+```sh
+node node_modules/vant-flow/skills/install.mjs --provider codex
+node node_modules/vant-flow/skills/install.mjs --provider claude
+node node_modules/vant-flow/skills/install.mjs --dest .agents/skills
+```
+
+Choose one destination appropriate for your agent; automatic discovery depends on its skill support. Other agents can read `node_modules/vant-flow/skills/vant-flow/SKILL.md` directly. The installer refuses to overwrite existing skills. For updates, review the new package content and replace or merge your existing copy deliberately.
+
+Repository maintainers use `npm run skills:generate`, `npm run skills:check`, and `npm run skills:test` to maintain the bundled references and installer. Build checks reject stale references. Skills require neither an AI provider API key nor a running MCP server.
 
 > **Prerequisites:** Angular 17+, Node 18+
 
@@ -295,6 +311,26 @@ registerVfScriptEditorSupport(monaco, {
   }]
 });
 ```
+
+### Theming
+
+Vant's colours are CSS variables. `provideVfFlow()` adds the defaults, which reproduce Vant's own look, plus the colour utilities its templates use, so nothing else is needed. To theme Vant, override any variable on `:root`, a theme class or a container. Values are RGB channels, so opacity variants keep working:
+
+```css
+:root {
+  --vf-primary-600: 22 137 90;  /* buttons, active states */
+  --vf-primary-50: 232 246 239; /* tinted backgrounds */
+  --vf-surface: 255 255 255;    /* cards and inputs */
+}
+```
+
+Scales: `--vf-neutral-*`, `--vf-primary-*`, `--vf-danger-*`, `--vf-success-*`, `--vf-warning-*` and `--vf-info-*` (steps 50 to 950), plus `--vf-surface`. The defaults are in `vant-flow/theme/tokens.css`.
+
+Vant also ships its component layer as plain CSS, `vant-flow/theme/components.css` (`vf-control`, `vf-label`, `vf-help`, `vf-error-text`, `vf-btn` with `--primary`, `--danger`, `--ghost` and `--sm`, `vf-card`, `vf-section`, `vf-badge`, `vf-switch`). It needs no Angular or Tailwind, so other pages and apps can match Vant forms by importing `tokens.css` and `components.css`.
+
+Size, type and shape are tokens too: `--vf-control-height` (36px), `--vf-radius` (8px), `--vf-radius-lg`, `--vf-font-family`, `--vf-font-size`, `--vf-font-size-label`, `--vf-focus-ring` and `--vf-shadow`. Two presets apply to any container: `.vf-compact` (or `data-vf-density="compact"`) for 32px controls, and `.vf-dark` (or `data-vf-theme="dark"`) for dark surfaces. The renderer also takes `density="compact"` and `sectionStyle="card"` (flat sections with dividers are the default).
+
+Hosts that compile Vant's templates with their own Tailwind can use the same colours in their pages with `presets: [require('vant-flow/theme/tailwind-preset.cjs')]`, import `vant-flow/theme/tokens.css`, and pass `provideVfFlow({ injectTheme: false })`.
 
 ### Baobab preset
 

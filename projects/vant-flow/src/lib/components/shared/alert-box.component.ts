@@ -40,7 +40,7 @@ import { Component, EventEmitter, Input, Output } from '@angular/core';
               <button
                 type="button"
                 (click)="dismiss.emit()"
-                class="rounded-lg border bg-white px-3 py-1.5 text-[10px] font-bold uppercase tracking-widest transition-colors"
+                class="rounded-lg border bg-vf-surface px-3 py-1.5 text-[10px] font-bold uppercase tracking-widest transition-colors"
                 [ngClass]="toneClasses.dismiss">
                 {{ dismissLabel }}
               </button>
@@ -63,25 +63,25 @@ export class VfAlertBox {
   get toneClasses() {
     const map = {
       error: {
-        wrapper: 'border-red-200 bg-red-50 text-red-900',
-        iconWrap: 'bg-red-100',
-        icon: 'text-red-600',
-        message: 'text-red-700',
-        dismiss: 'border-red-200 text-red-700 hover:bg-red-100',
+        wrapper: 'border-vf-danger-200 bg-vf-danger-50 text-vf-danger-900',
+        iconWrap: 'bg-vf-danger-100',
+        icon: 'text-vf-danger-600',
+        message: 'text-vf-danger-700',
+        dismiss: 'border-vf-danger-200 text-vf-danger-700 hover:bg-vf-danger-100',
       },
       warning: {
-        wrapper: 'border-amber-200 bg-amber-50 text-amber-900',
-        iconWrap: 'bg-amber-100',
-        icon: 'text-amber-600',
-        message: 'text-amber-700',
-        dismiss: 'border-amber-200 text-amber-700 hover:bg-amber-100',
+        wrapper: 'border-vf-warning-200 bg-vf-warning-50 text-vf-warning-900',
+        iconWrap: 'bg-vf-warning-100',
+        icon: 'text-vf-warning-600',
+        message: 'text-vf-warning-700',
+        dismiss: 'border-vf-warning-200 text-vf-warning-700 hover:bg-vf-warning-100',
       },
       success: {
-        wrapper: 'border-emerald-200 bg-emerald-50 text-emerald-900',
-        iconWrap: 'bg-emerald-100',
-        icon: 'text-emerald-600',
-        message: 'text-emerald-700',
-        dismiss: 'border-emerald-200 text-emerald-700 hover:bg-emerald-100',
+        wrapper: 'border-vf-success-200 bg-vf-success-50 text-vf-success-900',
+        iconWrap: 'bg-vf-success-100',
+        icon: 'text-vf-success-600',
+        message: 'text-vf-success-700',
+        dismiss: 'border-vf-success-200 text-vf-success-700 hover:bg-vf-success-100',
       },
     } as const;
 

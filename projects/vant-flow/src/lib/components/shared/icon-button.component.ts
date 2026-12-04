@@ -29,14 +29,14 @@ export class VfIconButton {
     const sizeClass = this.size === 'md' ? 'w-8 h-8 rounded-lg' : 'w-6 h-6 rounded';
     const toneClass = {
       neutral: this.soft
-        ? 'text-zinc-400 hover:text-zinc-600 hover:bg-zinc-100'
-        : 'text-zinc-400 hover:text-zinc-600',
+        ? 'text-vf-neutral-400 hover:text-vf-neutral-600 hover:bg-vf-neutral-100'
+        : 'text-vf-neutral-400 hover:text-vf-neutral-600',
       danger: this.soft
-        ? 'text-zinc-300 hover:text-red-500 hover:bg-red-50'
-        : 'text-zinc-400 hover:text-red-500 hover:bg-red-50',
+        ? 'text-vf-neutral-300 hover:text-vf-danger-500 hover:bg-vf-danger-50'
+        : 'text-vf-neutral-400 hover:text-vf-danger-500 hover:bg-vf-danger-50',
       brand: this.soft
-        ? 'text-zinc-300 hover:text-indigo-600 hover:bg-indigo-50'
-        : 'text-zinc-400 hover:text-indigo-600 hover:bg-indigo-50',
+        ? 'text-vf-neutral-300 hover:text-vf-primary-600 hover:bg-vf-primary-50'
+        : 'text-vf-neutral-400 hover:text-vf-primary-600 hover:bg-vf-primary-50',
     }[this.tone];
 
     return [sizeClass, toneClass, 'disabled:opacity-50 disabled:cursor-not-allowed'].join(' ');

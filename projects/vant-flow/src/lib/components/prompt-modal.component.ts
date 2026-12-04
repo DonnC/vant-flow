@@ -13,9 +13,9 @@ import { VfIconButton } from './shared/icon-button.component';
   imports: [CommonModule, FormsModule, VfField, VfUiPrimitivesModule, VfIconButton],
   template: `
     <div class="fixed inset-0 bg-black/50 flex items-center justify-center z-[9999] fade-in" (click)="onCancel()">
-      <div class="bg-white rounded-xl shadow-2xl w-full max-w-md mx-4 overflow-hidden zoom-in duration-200" (click)="$event.stopPropagation()">
-        <div class="flex items-center justify-between px-6 py-4 border-b border-zinc-100">
-          <h3 class="text-base font-semibold text-zinc-900">{{ title }}</h3>
+      <div class="bg-vf-surface rounded-xl shadow-2xl w-full max-w-md mx-4 overflow-hidden zoom-in duration-200" (click)="$event.stopPropagation()">
+        <div class="flex items-center justify-between px-6 py-4 border-b border-vf-neutral-100">
+          <h3 class="text-base font-semibold text-vf-neutral-900">{{ title }}</h3>
           <vf-icon-button title="Close" size="md" tone="neutral" (pressed)="onCancel()">
             <span class="text-xl leading-none">&times;</span>
           </vf-icon-button>
@@ -26,8 +26,8 @@ import { VfIconButton } from './shared/icon-button.component';
               [field]="field" 
               [value]="values[field.fieldname]" 
               [readOnly]="field.read_only || readOnly"
-              [mediaHandler]="mediaHandler"
-              [mediaResolver]="mediaResolver"
+              [mediaHandler]="mediaHandler ? contextualMediaHandler : undefined"
+              [mediaResolver]="mediaResolver ? contextualMediaResolver : undefined"
               [linkDataSource]="linkDataSource"
               [linkRequestObserver]="linkRequestObserver"
               [formMetadata]="formMetadata"
@@ -35,12 +35,12 @@ import { VfIconButton } from './shared/icon-button.component';
             </vf-field>
           }
         </div>
-        <div class="flex justify-end gap-2 px-6 py-4 bg-zinc-50 border-t border-zinc-100">
+        <div class="flex justify-end gap-2 px-6 py-4 bg-vf-neutral-50 border-t border-vf-neutral-100">
           @if (readOnly) {
-            <button (click)="onCancel()" class="ui-btn-primary w-full sm:w-auto">Close</button>
+            <button (click)="onCancel()" class="vf-btn vf-btn--primary w-full sm:w-auto">Close</button>
           } @else {
-            <button (click)="onCancel()" class="ui-btn-secondary">Cancel</button>
-            <button (click)="submit()" class="ui-btn-primary">Submit</button>
+            <button (click)="onCancel()" class="vf-btn">Cancel</button>
+            <button (click)="submit()" class="vf-btn vf-btn--primary">Submit</button>
           }
         </div>
       </div>
@@ -65,6 +65,8 @@ export class VfPromptModal {
   @Input() linkRequestObserver?: VfLinkRequestObserver;
   @Input() formMetadata?: any;
   @Input() frm!: VfFormContext;
+  readonly contextualMediaHandler: VfMediaHandler = (payload, context) => this.mediaHandler!(payload, { ...context, frm: this.frm });
+  readonly contextualMediaResolver: VfMediaResolver = (media, context) => this.mediaResolver!(media, { ...context, frm: this.frm });
   @Output() result = new EventEmitter<Record<string, any> | null>();
 
   @ViewChildren(VfField) fieldComponents!: QueryList<VfField>;

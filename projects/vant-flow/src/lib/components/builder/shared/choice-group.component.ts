@@ -25,7 +25,7 @@ export interface VfChoiceOption<T = string> {
             {{ option.label }}
           </span>
           @if (option.description && size !== 'sm') {
-            <span class="mt-1 block text-[10px] leading-snug text-zinc-400">
+            <span class="mt-1 block text-[10px] leading-snug text-vf-neutral-400">
               {{ option.description }}
             </span>
           }
@@ -52,8 +52,8 @@ export class VfChoiceGroup<T = string> {
     return [
       basePadding,
       selected
-        ? 'border-indigo-500 bg-indigo-50 text-indigo-600 shadow-sm'
-        : 'border-zinc-200 bg-white text-zinc-500 hover:border-zinc-300 hover:bg-zinc-50'
+        ? 'border-vf-primary-500 bg-vf-primary-50 text-vf-primary-600 shadow-sm'
+        : 'border-vf-neutral-200 bg-vf-surface text-vf-neutral-500 hover:border-vf-neutral-300 hover:bg-vf-neutral-50'
     ].join(' ');
   }
 }
