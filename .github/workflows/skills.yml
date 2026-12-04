@@ -1,4 +1,4 @@
-name: Agent skills
+name: Verify
 
 on:
   pull_request:
@@ -17,5 +17,6 @@ jobs:
       - run: npm ci
       - run: npm run skills:check
       - run: npm run skills:test
+      - run: npm run test:lib
       - run: npm run build
       - run: npm run skills:examples

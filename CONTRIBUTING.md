@@ -116,3 +116,7 @@ If you are new to the project, these are welcoming areas:
 ## Questions
 
 Open a [GitHub Discussion](https://github.com/DonnC/vant-flow/discussions) for design questions or ideas. Use [Issues](https://github.com/DonnC/vant-flow/issues) for confirmed bugs.
+
+## Releases
+
+Maintainers release from `main`. Set the version in `projects/vant-flow/package.json`, date its section in `CHANGELOG.md`, merge, then push a tag `vX.Y.Z` on `main`. The Release workflow tests, builds and publishes the package to npm through trusted publishing (no npm token is stored) with provenance, and creates the GitHub release from the changelog. Versions with a suffix such as `1.3.0-rc.1` publish under the `next` tag.

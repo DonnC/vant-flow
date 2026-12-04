@@ -1,0 +1,43 @@
+name: Release
+# Publishes vant-flow to npm when a vX.Y.Z tag is pushed. npm trusted publishing (OIDC) authenticates
+# this workflow, so no npm token is stored anywhere; npm adds provenance automatically.
+on:
+  push:
+    tags: ['v*.*.*']
+permissions:
+  contents: write   # create the GitHub release
+  id-token: write   # trusted publishing
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          registry-url: https://registry.npmjs.org
+      - name: Trusted publishing needs npm 11.5.1 or later
+        run: npm install -g npm@^11.5.1
+      - run: npm ci
+      - name: The tag matches the library version
+        run: |
+          version=$(node -p "require('./projects/vant-flow/package.json').version")
+          test "v$version" = "$GITHUB_REF_NAME" || { echo "Tag $GITHUB_REF_NAME does not match version $version"; exit 1; }
+      - name: Library tests
+        run: npm run test:lib
+      - run: npm run build
+      - name: Publish to npm
+        working-directory: dist/vant-flow
+        run: |
+          version=$(node -p "require('./package.json').version")
+          tag=latest; case "$version" in *-*) tag=next;; esac
+          npm publish --access public --tag "$tag"
+      - name: GitHub release from the changelog
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=${GITHUB_REF_NAME#v}
+          awk -v v="$version" '$0 ~ "^## "v" " {f=1; next} /^## / && f {exit} f' CHANGELOG.md > notes.md
+          prerelease=""; case "$version" in *-*) prerelease="--prerelease";; esac
+          gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --notes-file notes.md $prerelease
