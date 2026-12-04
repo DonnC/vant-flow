@@ -19,7 +19,13 @@ jobs:
           registry-url: https://registry.npmjs.org
       - name: Trusted publishing needs npm 11.5.1 or later
         run: npm install -g npm@^11.5.1
-      - run: npm ci
+      - name: Angular build cache
+        uses: actions/cache/restore@v4
+        with:
+          path: .angular/cache
+          key: angular-${{ hashFiles('package-lock.json') }}-${{ github.sha }}
+          restore-keys: angular-${{ hashFiles('package-lock.json') }}-
+      - run: npm ci --prefer-offline --no-audit --no-fund
       - name: The tag matches the library version
         run: |
           version=$(node -p "require('./projects/vant-flow/package.json').version")
