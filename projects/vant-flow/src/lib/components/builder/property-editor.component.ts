@@ -11,6 +11,8 @@ import { VfToggleCard } from './shared/toggle-card.component';
 import { VfEyebrow } from '../shared/eyebrow.component';
 
 const FIELD_TYPES: FieldType[] = ['Data', 'Select', 'Url', 'Link', 'Check', 'Int', 'Text', 'Html', 'Text Editor', 'JSONTable', 'ChildTable', 'Date', 'Datetime', 'Time', 'Float', 'Password', 'Button', 'Signature', 'Attach'];
+/** Types whose default is plain text, so changing between them keeps the default. */
+const PLAIN_TEXT_TYPES = new Set<FieldType>(['Data', 'Text', 'Text Editor', 'Url', 'Password']);
 
 interface DocumentOption {
   value: string;
@@ -780,6 +782,16 @@ export class VfPropertyEditor {
     const patches: Partial<DocumentField> = { [prop]: value };
 
     if (prop === 'fieldtype') {
+      if (value !== f.fieldtype) {
+        // A default or options made for the old type rarely suit the new one (a Select's "Pending" on a Date
+        // breaks every save), so start clean. Text stays text.
+        if (!(PLAIN_TEXT_TYPES.has(f.fieldtype) && PLAIN_TEXT_TYPES.has(value))) {
+          patches.default = undefined;
+        }
+        if (f.options !== undefined) {
+          patches.options = undefined;
+        }
+      }
       if (value === 'JSONTable') {
         patches.virtual = true;
       }

@@ -10,6 +10,7 @@ A modern default look and a reusable design system: theme tokens, a plain-CSS co
 - `showVersion` renderer input (default `true`). Set it to `false` to hide the schema version beside the form title.
 - A component layer as plain CSS, `vant-flow/theme/components.css`, on new size, type, focus and shadow tokens (`--vf-control-height`, `--vf-radius`, `--vf-font-size` and more). It works without Angular or Tailwind, so other pages can match Vant forms.
 - Density and dark presets for any container (`.vf-compact`, `.vf-dark`), and renderer inputs `density` and `sectionStyle`.
+- Email and link fields show small open and copy buttons beside their label instead of a text link under the input.
 
 ### Changed
 
@@ -18,6 +19,7 @@ A modern default look and a reusable design system: theme tokens, a plain-CSS co
 - Library templates use only `vf-*` classes. Host styles for `ui-input`, `ui-btn-*` and similar no longer restyle Vant forms; the `ui-*` directives remain for hosts that use those classes in their own pages.
 - Templates use the `vf-*` colour scales instead of Tailwind palette colours, and the default colours are the previous palette. Shades that used Tailwind's rose, green, yellow, orange and sky palettes now use the danger, success, warning and info scales (red, emerald, amber and blue by default), a slight shift in a few builder details.
 - The `ui-*` classes in the showcase app use the themed colours.
+- Changing a field's type in the builder clears a default or options made for the old type, so a Select's default no longer breaks a Date field. Text types keep their default.
 
 ### Upgrading from 1.1
 

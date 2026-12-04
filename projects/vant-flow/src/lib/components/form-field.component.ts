@@ -46,8 +46,8 @@ Quill.register({ 'modules/table-better': QuillTableBetter }, true);
     </ng-template>
     <div class="field-group transition-all duration-200" [class.ui-field-error]="!validate() && (value || submitted)" [class.vf-invalid]="!validate() && (value || submitted)" [class.vf-readonly]="disabled && !isProcessingMedia" [class.compact]="compact">
       @if (shouldShowLabel) {
-        <label class="vf-label">
-          <span class="flex items-center gap-1">
+        <div class="vf-label">
+          <label class="flex min-w-0 items-center gap-1">
             {{ label }}
             @if (isMandatory) {
               <span class="vf-required">*</span>
@@ -57,8 +57,47 @@ Quill.register({ 'modules/table-better': QuillTableBetter }, true);
             } @else if (field.fieldtype === 'Attach') {
               <ng-container *ngTemplateOutlet="mediaWarning; context: { $implicit: mediaUploadError }"></ng-container>
             }
-          </span>
-        </label>
+          </label>
+          @if (showValueActions) {
+            <span class="vf-value-actions ml-auto flex items-center gap-0.5">
+              <a class="vf-value-action"
+                [href]="actionableHref!"
+                target="_blank"
+                rel="noopener noreferrer"
+                [attr.aria-label]="actionableLabel"
+                [attr.title]="actionableLabel"
+                (click)="$event.stopPropagation()">
+                @if (regexPresetKind === 'email') {
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="3" y="5" width="18" height="14" rx="2"></rect>
+                    <path d="m3 7 9 6 9-6"></path>
+                  </svg>
+                } @else {
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M14 3h7v7"></path>
+                    <path d="M10 14 21 3"></path>
+                    <path d="M21 14v4a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3h4"></path>
+                  </svg>
+                }
+              </a>
+              <button type="button" class="vf-value-action"
+                [attr.aria-label]="copyLabel"
+                [attr.title]="copyLabel"
+                (click)="copyValue($event)">
+                @if (valueCopied) {
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M20 6 9 17l-5-5"></path>
+                  </svg>
+                } @else {
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="9" y="9" width="12" height="12" rx="2"></rect>
+                    <path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"></path>
+                  </svg>
+                }
+              </button>
+            </span>
+          }
+        </div>
       }
 
       <div class="relative group/input">
@@ -575,7 +614,7 @@ Quill.register({ 'modules/table-better': QuillTableBetter }, true);
               [disabled]="disabled">
           }
           @default {
-            <div class="space-y-2">
+            <div>
               @if (disabled && showInlineActionLink) {
                 <div class="vf-control flex items-center min-h-[42px]">
                   <span class="truncate">{{ value || placeholder }}</span>
@@ -591,16 +630,6 @@ Quill.register({ 'modules/table-better': QuillTableBetter }, true);
                   [disabled]="disabled">
               }
 
-              @if (showInlineActionLink) {
-                <a
-                  class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-vf-primary-600 hover:text-vf-primary-700"
-                  [href]="actionableHref!"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  (click)="$event.stopPropagation()">
-                  {{ actionableLabel }}
-                </a>
-              }
             </div>
           }
         }
@@ -616,6 +645,10 @@ Quill.register({ 'modules/table-better': QuillTableBetter }, true);
     </div>
   `,
   styles: [`
+    .vf-value-action { display:inline-flex; align-items:center; justify-content:center; width:22px; height:22px; border-radius:5px; color:rgb(var(--vf-neutral-400)); transition:color .15s, background-color .15s; }
+    .vf-value-action:hover { color:rgb(var(--vf-primary-600)); background:rgb(var(--vf-primary-50)); }
+    .vf-value-action:focus-visible { outline:2px solid rgb(var(--vf-primary-400)); outline-offset:1px; }
+    .vf-value-actions { margin-top:-4px; margin-bottom:-4px; }
     .vf-media-warning { position:relative; display:inline-flex; flex-shrink:0; align-items:center; justify-content:center; width:14px; height:14px; border-radius:50%; background:rgb(var(--vf-warning-50)); color:rgb(var(--vf-warning-700)); border:1px solid rgb(var(--vf-warning-300)); font:bold 10px/1 sans-serif; cursor:help; }
     .vf-media-warning:focus-visible { outline:2px solid rgb(var(--vf-warning-400)); outline-offset:2px; }
     .vf-media-warning-tooltip { display:none; position:absolute; z-index:30; top:calc(100% + 5px); left:0; width:max-content; max-width:220px; padding:5px 8px; border-radius:5px; background:rgb(var(--vf-neutral-800)); color:#fff; font:normal 11px/1.4 sans-serif; white-space:normal; }
@@ -835,13 +868,43 @@ export class VfField implements AfterViewInit, OnInit, DoCheck {
 
   get actionableLabel() {
     if (this.regexPresetKind === 'email') {
-      return `Email ${this.value}`;
+      return `Send email to ${this.value}`;
     }
     return `Open ${this.value}`;
   }
 
   get showInlineActionLink() {
     return !this.compact && !!this.actionableHref;
+  }
+
+  get showValueActions() {
+    return this.showInlineActionLink && !this.isEditor;
+  }
+
+  get copyLabel() {
+    if (this.valueCopied) return 'Copied';
+    return this.regexPresetKind === 'email' ? 'Copy email address' : 'Copy link';
+  }
+
+  valueCopied = false;
+  private copiedTimer?: ReturnType<typeof setTimeout>;
+
+  async copyValue(event: Event) {
+    event.stopPropagation();
+    const text = String(this.value ?? '').trim();
+    if (!text) return;
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      return;
+    }
+    this.valueCopied = true;
+    clearTimeout(this.copiedTimer);
+    this.copiedTimer = setTimeout(() => {
+      this.valueCopied = false;
+      this.cdr.markForCheck();
+    }, 1500);
+    this.cdr.markForCheck();
   }
 
   get resolvedLinkConfig(): VfLinkFieldConfig | undefined {
