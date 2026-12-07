@@ -525,3 +525,7 @@ The renderer is reusable because it separates stable infrastructure from changin
 - Different industries can share one rendering engine
 - Scripts and metadata let teams tailor behavior per role, tenant, or workflow state
 - Complex field types avoid custom one-off widgets for each project
+
+Read-only controls retain their border, padding and surface so switching to inspection mode preserves the form layout. Editing remains blocked by the runtime; read-only is separate from hiding a field.
+
+A populated read-only Link keeps its navigation action available while its input remains locked; the renderer does not place a blocking field overlay over that action. Empty read-only references remain locked.

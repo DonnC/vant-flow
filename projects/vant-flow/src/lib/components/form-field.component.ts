@@ -638,7 +638,7 @@ Quill.register({ 'modules/table-better': QuillTableBetter }, true);
           <div class="vf-help">{{ field.description }}</div>
         }
 
-        @if (disabled && !isEditor && field.fieldtype !== 'Attach' && !showInlineActionLink) {
+        @if (disabled && !isEditor && field.fieldtype !== 'Attach' && field.fieldtype !== 'Link' && !showInlineActionLink) {
           <div class="absolute inset-0 bg-transparent cursor-not-allowed"></div>
         }
       </div>

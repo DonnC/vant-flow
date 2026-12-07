@@ -35,6 +35,22 @@ describe('Vant Flow theme', () => {
         host.remove();
     });
 
+    it('preserves read-only control borders, padding and surface while editing stays disabled', () => {
+        TestBed.configureTestingModule({ providers: [provideVfFlow()] });
+        TestBed.inject(DOCUMENT);
+        const host = document.createElement('div');
+        const input = document.createElement('input');
+        input.className = 'vf-control'; input.value = 'Read-only value';
+        host.appendChild(input); document.body.appendChild(host);
+        const before = getComputedStyle(input);
+        const appearance = [before.borderColor,before.paddingLeft,before.backgroundColor,before.minHeight];
+        input.disabled = true; host.className = 'vf-readonly';
+        const after = getComputedStyle(input);
+        expect([after.borderColor,after.paddingLeft,after.backgroundColor,after.minHeight]).toEqual(appearance);
+        expect(input.disabled).toBeTrue();
+        expect(input.value).toBe('Read-only value'); host.remove();
+    });
+
     it('leaves the page alone when the host opts out', () => {
         TestBed.configureTestingModule({ providers: [provideVfFlow({ injectTheme: false })] });
         TestBed.inject(DOCUMENT);

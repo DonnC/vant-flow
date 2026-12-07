@@ -90,17 +90,15 @@ select.vf-control {
   box-shadow: 0 0 0 3px rgb(var(--vf-danger-500) / 0.15);
 }
 
-/* Read-only fields read as values, not as greyed inputs. */
+/* Read-only preserves the control appearance and geometry; only editing is blocked. */
 .vf-readonly .vf-control,
 .vf-control.vf-readonly {
   color: rgb(var(--vf-neutral-900));
-  background-color: transparent;
-  border-color: transparent;
-  box-shadow: none;
-  padding-left: 0;
+  background-color: rgb(var(--vf-surface));
+  border-color: rgb(var(--vf-neutral-200));
+  box-shadow: var(--vf-shadow-xs);
   cursor: default;
 }
-.vf-readonly select.vf-control { background-image: none; }
 .vf-readonly textarea.vf-control { resize: none; }
 
 /* Field text. */

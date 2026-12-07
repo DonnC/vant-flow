@@ -520,6 +520,15 @@ describe('VfRenderer', () => {
     });
 
     describe('readonly preset links', () => {
+        it('keeps populated readonly document links navigable and empty links locked', () => {
+            mockFormContext.getFieldSignal.and.returnValue(signal(true));
+            const field: any = {id:'ref',fieldtype:'Link',fieldname:'reference',label:'Record',options:'Project',read_only:true};
+            component.formData = {reference:'project-id'};
+            expect(component.shouldShowReadonlyOverlay(field)).toBeFalse();
+            component.formData = {reference:''};
+            expect(component.shouldShowReadonlyOverlay(field)).toBeTrue();
+        });
+
         it('does not add a blocking readonly overlay for readonly url preset fields', () => {
             const readonlySignal = signal(true);
             mockFormContext.getFieldSignal.and.callFake((fieldname: string, prop: string) => {
