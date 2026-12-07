@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Keep the navigation action accessible on populated read-only Link fields.
+
+- Preserve control borders, padding and background in read-only forms.
+
 ## 1.2.0 - 2026-12-04
 
 A modern default look and a reusable design system: theme tokens, a plain-CSS component layer and Tailwind preset that any host can use.

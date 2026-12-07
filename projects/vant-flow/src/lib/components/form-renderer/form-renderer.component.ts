@@ -1238,6 +1238,9 @@ export class VfRenderer implements OnInit, OnChanges, OnDestroy {
       return true;
     }
 
+    // Native Link inputs enforce read-only themselves; their navigation action must remain reachable.
+    if (field.fieldtype === 'Link') return false;
+
     const runtimeRegex = this.ctx.getFieldSignal(field.fieldname, 'regex')();
     const pattern = typeof runtimeRegex === 'string' && runtimeRegex ? runtimeRegex : field.regex;
     const presetKind = getRegexPresetOption(pattern)?.kind;

@@ -29,6 +29,15 @@ describe('VfField', () => {
     };
   });
 
+  it('locks a native Link input without covering its navigation actions', async () => {
+    component.field = {id:'ref',fieldname:'reference',fieldtype:'Link',label:'Record',options:'Project',link_config:{data_source:'/projects',mapping:{id:'id',title:'name'}}};
+    component.value='project-id';component.readOnly=true;
+    fixture.detectChanges();
+    await fixture.whenStable();fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('input[autocomplete=off]').disabled).toBeTrue();
+    expect(fixture.nativeElement.querySelector('.absolute.inset-0.cursor-not-allowed')).toBeNull();
+  });
+
   it('keeps camera capture disabled by default', () => {
     fixture.detectChanges();
 
