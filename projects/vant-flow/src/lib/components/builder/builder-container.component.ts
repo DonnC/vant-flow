@@ -34,14 +34,12 @@ type RightTab = 'properties' | 'script';
     <!-- ── Top Toolbar ─────────────────────────────────────── -->
     <header class="z-30 h-12 bg-vf-surface border-b border-vf-neutral-200 flex items-center px-4 gap-3 shrink-0 shadow-sm">
       <!-- Logo / Title -->
-      <div class="flex items-center gap-2 mr-4">
+      <div class="flex items-center" role="img" aria-label="Vant Flow" title="Vant Flow">
         <div class="w-7 h-7 rounded-md bg-vf-primary-600 flex items-center justify-center shrink-0">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5">
-            <rect x="3" y="3" width="18" height="18" rx="2"/>
-            <path d="M9 9h6M9 12h6M9 15h4"/>
+            <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
           </svg>
         </div>
-        <span class="text-sm font-semibold text-vf-neutral-800">VantFlow</span>
       </div>
 
       <!-- Document Name edit -->

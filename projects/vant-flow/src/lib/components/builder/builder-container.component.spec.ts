@@ -32,6 +32,18 @@ describe('VfBuilder', () => {
     };
   });
 
+  it('keeps branding logo-only and palette rows limited to names and icons', () => {
+    fixture.detectChanges();
+    const branding: HTMLElement = fixture.nativeElement.querySelector('header [role="img"]');
+    expect(branding.getAttribute('aria-label')).toBe('Vant Flow');
+    expect(branding.textContent?.trim()).toBe('');
+    expect(branding.querySelector('svg')).not.toBeNull();
+    const palette: HTMLElement = fixture.nativeElement.querySelector('vf-palette');
+    expect(palette.textContent).toContain('Data');
+    expect(palette.textContent).not.toContain('Single line text input');
+    expect(palette.textContent).not.toContain('Dropdown list of options');
+  });
+
   it('forwards preview metadata to the renderer only in preview mode', () => {
     component.previewMetadata = { currentUser: { role: 'Manager' } };
     fixture.detectChanges();

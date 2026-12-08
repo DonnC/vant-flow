@@ -14,6 +14,7 @@ export const routes: Routes = [
     // Admin Flow
     { path: 'admin', component: AdminFormListComponent },
     { path: 'admin/builder/:id', component: AdminDemoComponent },
+    { path: 'demo/form-layouts', loadComponent: () => import('./demo-pages/form-layouts-demo.component').then(module => module.FormLayoutsDemoComponent) },
     { path: 'demo/builder-host-controls', component: BuilderDemoComponent },
     { path: 'demo/renderer-host-controls', component: RendererDemoComponent },
 

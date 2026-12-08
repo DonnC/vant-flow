@@ -96,6 +96,26 @@ export class VfBuilderState {
         this.document.update(doc => ({ ...doc, ...metadata }));
     }
 
+    /** Switch presentation without discarding sections or existing step assignments. */
+    setFormFlow(stepper: boolean) {
+        this.document.update(doc => {
+            if (!!doc.is_stepper === stepper) return doc;
+            if (!stepper) return { ...doc, is_stepper: false, sections: doc.steps?.flatMap(step => step.sections) || doc.sections };
+            const sections = new Map(doc.sections.map(section => [section.id, section]));
+            const steps = (doc.steps || []).map(step => ({ ...step, sections: step.sections.flatMap(section => {
+                const current = sections.get(section.id);
+                sections.delete(section.id);
+                return current ? [current] : [];
+            }) }));
+            if (!steps.length) steps.push({ id: uid(), title: 'Details', sections: [] });
+            steps[0].sections.push(...sections.values());
+            return { ...doc, is_stepper: true, steps };
+        });
+        this.selectedFieldId.set(null);
+        this.selectedSectionId.set(null);
+        this.selectedStepId.set(this.document().steps?.[0]?.id || null);
+    }
+
     setClientScript(script: string) {
         if (this.useDetachedClientScript()) {
             this.detachedClientScript.set(script);

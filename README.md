@@ -2,482 +2,285 @@
 
 # Vant Flow
 
-**Schema-driven forms for Angular. Build once, evolve forever.**
+**A visual form builder and schema-driven renderer for Angular.**
 
-[![npm](https://img.shields.io/npm/v/vant-flow?style=flat-square&color=6366f1)](https://www.npmjs.com/package/vant-flow)
-[![Angular](https://img.shields.io/badge/Angular-20.3-red?style=flat-square&logo=angular)](https://angular.dev)
+[![npm](https://img.shields.io/npm/v/vant-flow?style=flat-square)](https://www.npmjs.com/package/vant-flow)
+[![Angular](https://img.shields.io/badge/Angular-20.3-dd0031?style=flat-square&logo=angular)](https://angular.dev)
 [![License](https://img.shields.io/github/license/DonnC/vant-flow?style=flat-square)](LICENSE)
-[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen?style=flat-square)](CONTRIBUTING.md)
 
-[**Quick Start**](#quick-start) · [**Live Demo**](#try-the-showcase-locally) · [**Docs**](data/docs/README.md) · [**Contributing**](CONTRIBUTING.md)
+[Quick start](#quick-start) · [Local demo](#try-the-showcase-locally) · [Documentation](data/docs/README.md) · [Examples](data/examples) · [Contributing](CONTRIBUTING.md)
 
 </div>
 
----
+Build forms visually, store their JSON definitions in your application, and render them with the same Angular components. Add sections, columns, tables, validation and multi-step flows without writing a component for every form.
 
-| Builder | Preview | AI Scaffold |
-|---|---|---|
-| ![Builder](data/screenshots/builder-new.png) | ![Preview](data/screenshots/preview-new.png) | ![AI](data/screenshots/client-ai-assist.png) |
+Your application owns authentication, permissions, persistence and integrations. Vant Flow handles form authoring and interaction.
 
----
+![Visual builder with field palette, form canvas and property editor](data/screenshots/builder-current.png)
 
-## The problem it solves
+## What you can build
 
-Internal business applications share one painful pattern:
+| Capability | Included |
+| --- | --- |
+| Visual authoring | Drag-and-drop fields, sections, columns, properties, JSON import/export and preview |
+| Form layouts | Flat or card sections, section navigation and multi-step forms |
+| Inputs | Text, passwords, numbers, dates, selections, links, rich text and display HTML |
+| Collections and media | Inline tables, child-table integration, attachments, camera capture and signatures |
+| Runtime logic | Conditional visibility, required fields, validation, field events and custom buttons through `frm` |
+| Host controls | Read-only/hidden fields, action visibility, runtime metadata and optional script execution |
+| Integrations | Host callbacks for remote lookups, linked-record navigation, uploads and private media resolution |
+| Styling | CSS tokens, compact/dark presets and reusable UI primitives |
+| Optional tooling | AI-assisted scaffolding in the demo, MCP tools and an installable agent skill |
 
-- A form layout changes. A developer ships a new component.  
-- A validation rule changes. A developer opens a PR.  
-- A process adds a step. Six screens need updating.  
-- The same form needs to render differently for three different roles.
+![Runtime form with section navigation and native actions](data/screenshots/renderer-current.png)
 
-**Vant Flow breaks that loop.** You define a form once as a `DocumentDefinition` schema — then the renderer executes it at runtime. Changing a validation rule, adding a field, or hiding a section for a role means updating data, not redeploying code.
+## One layout model, four combinations
 
-```
-Ship the engine once. Evolve forms from data.
-```
+Sections remain the layout building block. Choose continuous forms or guided steps, then independently enable section navigation.
 
----
+| Form flow | Section navigation | Behaviour |
+| --- | --- | --- |
+| Continuous | Off | All sections on one scrolling form |
+| Continuous | On | Anchor links jump between visible sections |
+| Guided steps | On | Progress between steps; anchors within the current step |
+| Guided steps | Off | Back/Continue progression with normal sections |
 
-## What makes it different
+![Guided form with progress, section anchors and validation-aware navigation](data/screenshots/stepper-current.png)
 
-| | Raw Angular | JSON Schema (AJV/Zod) | Vant Flow |
-|---|---|---|---|
-| Visual builder | ❌ | ❌ | ✅ |
-| Runtime business logic | Manual | ❌ | ✅ `frm` scripting API |
-| Host-controlled field state | Reimplemented each time | ❌ | ✅ Built-in inputs |
-| Rich fields (tables, signatures, attachments, editors) | Manual | ❌ | ✅ |
-| AI schema generation | ❌ | ❌ | ✅ |
-| MCP tooling | ❌ | ❌ | ✅ |
-| Same schema across builder / renderer / readonly / audit | ❌ | ❌ | ✅ |
+Runtime forms adapt to their container: columns stack on small screens or in narrow panels, actions wrap, and section links move into an accessible overflow list. Hosts control their surrounding page layout. Tables may scroll horizontally; the visual builder remains a desktop authoring workspace.
 
----
+<img src="data/screenshots/mobile-current.png" alt="Vant runtime form on a narrow mobile screen" width="390" />
 
-## How it fits together
-
-```mermaid
-flowchart LR
-    A[Admin / Developer] --> B[VfBuilder]
-    B --> C[DocumentDefinition JSON]
-    C --> D[Your Storage / API]
-    D --> E[VfRenderer]
-    E --> F[frm scripting API]
-    F --> G[Dynamic UI state]
-    E --> H[Submit / Draft payload]
-    I[AI / MCP Tools] --> C
-```
-
-Three layers in this repo:
-
-| Layer | Path | Purpose |
-|---|---|---|
-| Angular library | `projects/vant-flow` | The reusable form engine |
-| Reference app | `examples/vant-flow-demo` | Admin, user, preview, and submission flows |
-| MCP tooling | `projects/vant-mcp` | AI-assisted schema generation and manipulation |
-
----
+Explore all four combinations at **http://localhost:4300/demo/form-layouts** after starting the demo. Try narrow width, extra sections, Back/Continue and required-field validation. See the [inspection schema](data/examples/example-form-layouts.json).
 
 ## Quick start
 
-### AI agent skill
+### 1. Install
 
-The npm package includes a provider-neutral [Vant Flow skill](projects/vant-flow/skills/vant-flow/SKILL.md), versioned independently from the runtime. It covers schema authoring, Angular integration, frm scripts, host callbacks, media, tables, builder behavior, editor support, and troubleshooting. Generated references describe the package's supported API version.
-
-From your application's directory, install it using Node:
+Vant Flow **1.3.0 targets Angular 20.3**. Its peer dependencies declare Angular core/common `^20.3.0` and CDK `^20.2.14`; use a Node version supported by your Angular toolchain. See the [package manifest](projects/vant-flow/package.json) for the editor peer dependencies.
 
 ```sh
-node node_modules/vant-flow/skills/install.mjs --provider codex
-node node_modules/vant-flow/skills/install.mjs --provider claude
-node node_modules/vant-flow/skills/install.mjs --dest .agents/skills
-```
-
-Choose one destination appropriate for your agent; automatic discovery depends on its skill support. Other agents can read `node_modules/vant-flow/skills/vant-flow/SKILL.md` directly. The installer refuses to overwrite existing skills. For updates, review the new package content and replace or merge your existing copy deliberately.
-
-Repository maintainers use `npm run skills:generate`, `npm run skills:check`, and `npm run skills:test` to maintain the bundled references and installer. Build checks reject stale references. Skills require neither an AI provider API key nor a running MCP server.
-
-> **Prerequisites:** Angular 17+, Node 18+
-
-### Install
-
-```bash
 npm install vant-flow
 ```
 
-### Install From GitHub
-
-```bash
-npm install git+https://github.com/DonnC/vant-flow.git#main
-```
-
-If you want to work from a cloned local copy of the repo instead:
-
-```bash
-git clone https://github.com/DonnC/vant-flow.git
-cd vant-flow
-npm install
-npm run build
-cd /path/to/your-angular-app
-npm install /path/to/vant-flow/dist/vant-flow
-```
-
-### Register the provider
+### 2. Register providers and editor assets
 
 ```ts
 // app.config.ts
+import { ApplicationConfig } from '@angular/core';
+import { provideHttpClient } from '@angular/common/http';
 import { provideVfFlow } from 'vant-flow';
 
 export const appConfig: ApplicationConfig = {
-  providers: [provideVfFlow()]
+  providers: [provideHttpClient(), provideVfFlow()]
 };
 ```
 
-### Render a form
+Add Monaco's assets and Quill's stylesheet to your application's existing `angular.json` build options. Keep your existing asset/style entries.
 
-```html
-<vf-renderer
-  [document]="schema"
-  [initialData]="savedData"
-  [metadata]="{ currentUser: user }"
-  [readonlyFields]="readonlyFields"
-  [hiddenFields]="hiddenFields"
-  (formAction)="handleAction($event)"
-></vf-renderer>
-
-<vf-toast-outlet></vf-toast-outlet>
+```json
+{
+  "assets": [
+    {
+      "glob": "**/*",
+      "input": "node_modules/monaco-editor/min",
+      "output": "assets/monaco-editor"
+    }
+  ],
+  "styles": [
+    "src/styles.css",
+    "node_modules/quill/dist/quill.snow.css"
+  ]
+}
 ```
 
-### Open the visual builder
+`provideVfFlow()` installs the default Vant theme. You do not need Tailwind in the host application for the default styling.
+
+### 3. Render a form
+
+```ts
+// request-form.component.ts
+import { Component } from '@angular/core';
+import {
+  DocumentDefinition,
+  VfRenderer,
+  VfRendererButtonEvent,
+  VfToastOutlet
+} from 'vant-flow';
+
+@Component({
+  selector: 'app-request-form',
+  standalone: true,
+  imports: [VfRenderer, VfToastOutlet],
+  template: `
+    <vf-renderer
+      [document]="schema"
+      (formAction)="handleAction($event)"
+    ></vf-renderer>
+    <vf-toast-outlet></vf-toast-outlet>
+  `
+})
+export class RequestFormComponent {
+  schema: DocumentDefinition = {
+    name: 'Service Request',
+    sections: [{
+      id: 'details',
+      label: 'Request details',
+      columns: [{
+        id: 'main',
+        fields: [
+          { id: 'subject', fieldname: 'subject', fieldtype: 'Data',
+            label: 'Subject', mandatory: true },
+          { id: 'priority', fieldname: 'priority', fieldtype: 'Select',
+            label: 'Priority', options: 'Normal\nHigh', default: 'Normal' },
+          { id: 'notes', fieldname: 'notes', fieldtype: 'Text', label: 'Notes' }
+        ]
+      }]
+    }],
+    actions: { submit: { label: 'Send request', visible: true } }
+  };
+
+  handleAction(event: VfRendererButtonEvent): void {
+    // Connect event.action and event.data to your application's save workflow.
+    console.log(event.action, event.data);
+  }
+}
+```
+
+An action emits data; it does **not** save it to a backend. Pass `[initialData]` to edit an existing record.
+
+### 4. Add visual authoring
+
+Import `VfBuilder` into your standalone component's `imports`, then bind the same schema:
 
 ```html
 <vf-builder
   [initialSchema]="schema"
-  [showScriptEditor]="true"
-  (schemaChange)="onSchemaChange($event)"
+  (schemaChange)="schema = $event"
 ></vf-builder>
 ```
 
-**That's it.** In under five minutes you have a fully interactive, script-capable form from a JSON schema. No form groups, no reactive form wiring, no `*ngIf` chains.
-
----
+Persist `schemaChange` in your own storage. The builder and renderer both use `DocumentDefinition`.
 
 ## Core concepts
 
-### DocumentDefinition
+```mermaid
+flowchart LR
+    B[Visual builder] --> S[DocumentDefinition JSON]
+    S --> A[Your storage / API]
+    A --> R[Form renderer]
+    D[Record data] --> R
+    R --> E[Action + data]
+    E --> H[Your application]
+```
 
-Every form is a `DocumentDefinition` — a plain JSON object that describes structure, fields, rules, default values, actions, and optional `client_script` business logic.
+**Schema and data are separate.** A definition describes fields, layout and actions. Record values enter through `initialData`. Runtime `[metadata]` supplies host context through `frm.metadata`; it is separate from persisted schema metadata.
 
-```json
-{
-  "name": "Leave Request",
-  "version": "1.0.0",
-  "sections": [...],
-  "actions": {
-    "submit": { "label": "Submit Request", "type": "primary" }
-  },
-  "client_script": "frm.on('leave_type', (val, frm) => { ... })"
+**The host remains authoritative.** UI visibility and read-only state shape the experience. Validate submitted data and enforce permissions on your server. Client scripts execute JavaScript in the browser and must be treated as trusted code; they are not a security sandbox. Disable them with `[runFormScripts]="false"` where appropriate.
+
+### Runtime scripting and native buttons
+
+`(formReady)` exposes `VfFormContext` to Angular hosts. The same `frm` API is available to form scripts.
+
+```ts
+import { VfFormContext } from 'vant-flow';
+
+// Add this method to your Angular component.
+configureForm(frm: VfFormContext): void {
+  frm.on('priority', (value: string, context: VfFormContext) => {
+    context.set_df_property('notes', 'mandatory', value === 'High');
+  });
+
+  frm.add_custom_button('Check request', context => {
+    context.msgprint('Request checked.');
+    return false; // This callback handles the action; suppress formAction emission.
+  });
 }
 ```
 
-The same schema renders in the builder, in production, in preview, and in readonly audit mode with zero duplication.
+Bind it from your component with `(formReady)="configureForm($event)"`. Other APIs cover prompts, field values, table rows, step navigation and action state. See the [runtime reference](data/docs/renderer-architecture.md) and [sample schemas](data/examples).
 
-### The `frm` scripting API
+### Host-controlled integration points
 
-Scripts run sandboxed inside `VfFormContext`. They can shape the form without touching Angular:
+| Need | Use |
+| --- | --- |
+| Control fields and actions | `readonly`, `readonlyFields`, `hiddenFields`, `disabledActionButtons`, `hiddenActionButtons` |
+| Supply request/user context | `metadata` |
+| Own scripts separately from schemas | `clientScript`, builder `detachedClientScript` |
+| Load remote Link options | `linkDataSource` or field `link_config` |
+| Open a linked record | `provideVfFlow({ linkHref: ... })` |
+| Upload attachments/signatures | `mediaHandler` |
+| Resolve private media for preview/download | `mediaResolver` |
 
-```js
-// React to field changes
-frm.on('status', (value, frm) => {
-  if (value === 'Approved') {
-    frm.set_df_property('batch_id', 'read_only', true);
-    frm.set_intro('Batch locked after approval.', 'green');
-  }
-});
-
-// Bulk updates
-frm.set_df_property(['reviewer_notes', 'finance_notes'], 'read_only', true);
-frm.set_button_property(['approve', 'decline'], 'visible', false);
-
-// Script-side validation hook
-frm.on('validate', () => {
-  if (!frm.get_value('approval_comment')) {
-    frm.msgprint('Approval comment is required.');
-    return false;
-  }
-});
-```
-
-### Host-controlled field and action state
-
-For role-driven or page-level control you do not need a line of `client_script`. Pass arrays directly to the renderer:
-
-```ts
-// Angular component
-readonlyFields = ['reviewer_notes', 'finance_notes'];
-hiddenFields   = ['internal_comments'];
-disabledActionButtons = ['submit'];
-```
-
-```html
-<vf-renderer
-  [document]="approvalSchema"
-  [readonlyFields]="readonlyFields"
-  [hiddenFields]="hiddenFields"
-  [disabledActionButtons]="disabledActionButtons"
-  [runFormScripts]="userHasScriptPermission"
-  [metadata]="{ role: currentUser.role }"
-  (formAction)="handleAction($event)"
-></vf-renderer>
-```
-
-The renderer reconciles host inputs and script-driven state automatically every change cycle.
-
----
-
-## Field types
-
-| Category | Fields |
-|---|---|
-| **Text** | `Data`, `Text`, `Text Editor` (Quill) |
-| **Numbers** | `Int`, `Float` |
-| **Dates** | `Date`, `Datetime`, `Time` |
-| **Selections** | `Select`, `Check`, `Link` (remote autocomplete) |
-| **Rich input** | `Signature`, `Attach` (with optional camera capture), `Color` |
-| **Structure** | `Table` (inline row editor), `Section Break`, `Column Break` |
-| **Actions** | `Button` (custom callbacks) |
-| **Flow** | Multi-step stepper with per-step validation |
-
----
-
-## Runtime capabilities highlights
-
-### Metadata injection
-
-Pass host-only runtime context into scripts through `[metadata]`:
-
-```ts
-// Available inside scripts as frm.metadata
-metadata = {
-  currentUser: { name: 'Alice', role: 'Manager' },
-  maxTransactionLimit: 5000
-};
-```
-
-### Media handler pipeline
-
-Plug `Attach` and `Signature` fields into your app's storage — return a compact reference URL, keep large payloads out of form state:
-
-```ts
-mediaHandler: VfMediaHandler = async (payload, context) => {
-  const url = await this.storage.upload(payload.file);
-  return url; // stored as field value
-};
-```
-
-### Link fields with remote autocomplete
-
-```json
-{
-  "fieldname": "item",
-  "fieldtype": "Link",
-  "link_config": {
-    "data_source": "/api/items/search",
-    "mapping": { "id": "id", "title": "item_name" },
-    "cache": true
-  }
-}
-```
-
-Script hooks: `frm.set_filter(fieldname, filters)` · `frm.refresh_link(fieldname)`
-
-To show an "open" button next to a filled Link field, tell Vant Flow where linked records live:
-
-```ts
-provideVfFlow({
-  linkHref: ({ document, value }) => `/records/${document}/${encodeURIComponent(String(value))}`
-})
-```
-
-Return `null` to hide the button for a value. Without `linkHref`, Link fields have no open button.
-
-### Your own script globals
-
-Client scripts always get `frm`. If your host gives scripts another global, register it with the script editor so authors get completions and type checking:
-
-```ts
-registerVfScriptEditorSupport(monaco, {
-  namespaces: [{
-    name: 'crm',
-    completions: [{ label: 'find_customer', insertText: "find_customer('${1:id}')", documentation: 'Look up a customer.' }],
-    declarations: 'declare const crm: { find_customer(id: string): Promise<unknown> };'
-  }]
-});
-```
+The host implements storage and transport. Vant Flow does not supply an identity service, database or approval engine. Field metadata such as `unique` and `indexed` does not create database constraints.
 
 ### Theming
 
-Vant's colours are CSS variables. `provideVfFlow()` adds the defaults, which reproduce Vant's own look, plus the colour utilities its templates use, so nothing else is needed. To theme Vant, override any variable on `:root`, a theme class or a container. Values are RGB channels, so opacity variants keep working:
+Override RGB-channel CSS tokens globally or inside a container:
 
 ```css
 :root {
-  --vf-primary-600: 22 137 90;  /* buttons, active states */
-  --vf-primary-50: 232 246 239; /* tinted backgrounds */
-  --vf-surface: 255 255 255;    /* cards and inputs */
+  --vf-primary-600: 22 137 90;
+  --vf-primary-50: 232 246 239;
+  --vf-control-height: 36px;
+  --vf-radius: 8px;
 }
 ```
 
-Scales: `--vf-neutral-*`, `--vf-primary-*`, `--vf-danger-*`, `--vf-success-*`, `--vf-warning-*` and `--vf-info-*` (steps 50 to 950), plus `--vf-surface`. The defaults are in `vant-flow/theme/tokens.css`.
-
-Vant also ships its component layer as plain CSS, `vant-flow/theme/components.css` (`vf-control`, `vf-label`, `vf-help`, `vf-error-text`, `vf-btn` with `--primary`, `--danger`, `--ghost` and `--sm`, `vf-card`, `vf-section`, `vf-badge`, `vf-switch`). It needs no Angular or Tailwind, so other pages and apps can match Vant forms by importing `tokens.css` and `components.css`.
-
-Size, type and shape are tokens too: `--vf-control-height` (36px), `--vf-radius` (8px), `--vf-radius-lg`, `--vf-font-family`, `--vf-font-size`, `--vf-font-size-label`, `--vf-focus-ring` and `--vf-shadow`. Two presets apply to any container: `.vf-compact` (or `data-vf-density="compact"`) for 32px controls, and `.vf-dark` (or `data-vf-theme="dark"`) for dark surfaces. The renderer also takes `density="compact"` and `sectionStyle="card"` (flat sections with dividers are the default).
-
-Hosts that compile Vant's templates with their own Tailwind can use the same colours in their pages with `presets: [require('vant-flow/theme/tailwind-preset.cjs')]`, import `vant-flow/theme/tokens.css`, and pass `provideVfFlow({ injectTheme: false })`.
-
-### Baobab preset
-
-[Baobab](https://github.com/DonnC/baobab) hosts Vant Flow in its Desk. Its integration lives in a separate entry point, `vant-flow/baobab`, which plain Vant Flow apps never import or bundle:
-
-```ts
-import { baobabLinkHref, VF_BAOBAB_SCRIPT_NAMESPACE } from 'vant-flow/baobab';
-
-provideVfFlow({ linkHref: baobabLinkHref('/desk/app') });
-registerVfScriptEditorSupport(monaco, { namespaces: [VF_BAOBAB_SCRIPT_NAMESPACE] });
-```
-
-It adds the `baobab.*` script API completions, typings for the `baobab` storage hints on fields, and Desk links that open records by name.
-
-### `data_group` for nested payloads
-
-```json
-{ "fieldname": "tax_number", "data_group": "kyc" }
-```
-
-Submission output: `{ kyc: { tax_number: "..." } }` — without any host-side reshaping.
-
----
-
-## AI and MCP
-
-The reference app demonstrates:
-
-- **Admin prompt-to-schema** — type a description, upload a paper form image or PDF, or both. An AI scaffold generates a `DocumentDefinition` draft and stores explicit assumption notes on the schema.
-- **AI assistant form-filling** — user-side assistant that reads form fields and guides data entry.
-
-The **`vant-mcp` server** exposes Vant Flow concepts through the Model Context Protocol, letting AI agents scaffold, inspect, and manipulate schemas in a structured, validated way — useful for coding assistants, design tools, or internal admin pipelines.
-
-→ [MCP architecture](data/docs/mcp-architecture.md)
-
----
+Use `.vf-compact` / `.vf-dark` on a container, or renderer `density="compact"` and `sectionStyle="card"`. Host pages can reuse `vant-flow/theme/tokens.css` and `vant-flow/theme/components.css`, or Angular primitives from `VfUiPrimitivesModule`. See the [package integration guide](projects/vant-flow/skills/vant-flow/references/integration.md#theming).
 
 ## Try the showcase locally
 
-```bash
+```sh
 git clone https://github.com/DonnC/vant-flow.git
 cd vant-flow
-npm install
+npm ci
+npm start -- --port 4300
 ```
 
-| Command | What it does |
-|---|---|
-| `npm run dev` | Library watch build + demo app |
-| `npm run dev:proxy` | + AI proxy (prompt-to-schema, uploads, assistant) |
-| `npm run dev:full` | + MCP server in SSE mode |
-| `npm start` | Demo app only (requires pre-built library) |
-| `npm run build` | Production library build |
-| `npm test` | All test suites |
+Open **http://localhost:4300**. Start with the [form layouts showcase](http://localhost:4300/demo/form-layouts). The standalone [builder](http://localhost:4300/demo/builder-host-controls) and [renderer](http://localhost:4300/demo/renderer-host-controls) examples work without AI credentials.
 
-For AI features, copy `.env.example` → `.env` and add your OpenAI or Gemini key. The proxy supports both; PDF understanding routes through Gemini.
+| Command | Purpose |
+| --- | --- |
+| `npm start` | Demo app; source imports resolve to the local library |
+| `npm run dev` | Library watch build and demo app |
+| `npm run dev:proxy` | Demo, library watcher and persistence/AI proxy |
+| `npm run build` | Production library package |
+| `npm run test:all` | Library, demo and MCP test suites |
+| `npm run skills:check` | Check bundled skill references |
 
-### Sample AI prompts to try
+Admin/user persistence flows use the demo proxy on port 3002. Follow the [proxy setup](examples/vant-flow-demo/proxy/README.md) for those flows and optional AI providers. Form building and rendering do not require an AI service. Keep provider keys on the server.
 
-```
-Create a field service maintenance form for internet installation teams.
-Include customer lookup, ticket number, equipment used, before-and-after
-photo attachments, technician notes, customer signature, and supervisor sign-off.
-```
+## Agent skill and MCP
 
-```
-Build a staff leave application form with manager approval and HR review steps.
-```
+The npm package includes a [portable agent skill](projects/vant-flow/skills/vant-flow/SKILL.md) with integration guidance, runtime contracts and examples. After installing `vant-flow`, choose one destination:
 
-```
-Generate a branch compliance inspection checklist with a corrective actions table,
-branch manager acknowledgment, and inspector signature.
+```sh
+node node_modules/vant-flow/skills/install.mjs --provider codex
+# Or:
+node node_modules/vant-flow/skills/install.mjs --provider claude
+# Or a provider-neutral destination:
+node node_modules/vant-flow/skills/install.mjs --dest .agents/skills
 ```
 
-Or upload any paper form image or PDF with no prompt — the AI will infer sections and list assumptions made.
+The installer refuses to overwrite an existing skill. Review and merge updates deliberately. Skills need no API key or MCP server.
 
----
+The separate [MCP package](projects/vant-mcp/README.md) offers schema tooling for compatible clients. It is optional; see the [MCP architecture](data/docs/mcp-architecture.md).
 
-## Repository structure
+## Documentation and examples
 
-```
-vant-flow/
-├── projects/
-│   ├── vant-flow/          # Angular library (the core engine)
-│   └── vant-mcp/           # MCP server and tool definitions
-├── examples/
-│   └── vant-flow-demo/     # Full reference application
-│       └── proxy/          # AI proxy server (Node/Express)
-├── data/
-│   ├── docs/               # Architecture docs and design notes
-│   ├── examples/           # Importable sample schemas
-│   └── screenshots/        # README and demo assets
-└── scripts/                # Workspace build utilities
-```
-
----
-
-## Documentation
-
-| Document | Who it is for |
-|---|---|
-| [Docs index](data/docs/README.md) | Start here — links organized by persona |
-| [Architecture overview](data/docs/architecture-overview.md) | Anyone evaluating or forking the project |
-| [Builder architecture](data/docs/builder-architecture.md) | Contributors working on the builder |
-| [Renderer architecture](data/docs/renderer-architecture.md) | Contributors or integrators extending the renderer |
-| [MCP architecture](data/docs/mcp-architecture.md) | AI tooling contributors or integrators |
-| [Example showcase architecture](data/docs/example-showcase-architecture.md) | Contributors to the reference app |
-| [Business use cases](data/docs/business-use-cases.md) | Product and solution design |
-
-Sample schemas you can import directly into the builder:
-
-- [Field service work order](data/examples/field-service-work-order.json)
-- [Inspection report](data/examples/inspection-report.json)
-- [Stepper onboarding](data/examples/example-stepper-onboarding.json)
-- [Signature and attachment demo](data/examples/example-signature-attach.json)
-
----
-
-## Who this fits well
-
-Vant Flow is a strong match for:
-
-- **Internal operations teams** — inspections, audits, compliance checklists, field service reports
-- **Fintech and banking** — KYC, account opening, loan applications with multi-role approval chains
-- **HR platforms** — onboarding, leave requests, performance reviews that change with policy
-- **Procurement and logistics** — requisitions, work orders, delivery confirmations with photo evidence
-- **Regulated industries** — anywhere the form definition lives in a database and is audited by version
-
-The common thread: forms that change often, involve multiple roles, and need to be replayed in readonly mode for audit or history.
-
----
+| Resource | Contents |
+| --- | --- |
+| [Documentation index](data/docs/README.md) | Guides by task and contributor area |
+| [Renderer](data/docs/renderer-architecture.md) | Inputs, outputs, scripts and host integration |
+| [Builder](data/docs/builder-architecture.md) | Authoring state and layout behavior |
+| [Architecture](data/docs/architecture-overview.md) | Library, demo and tooling boundaries |
+| [Field service work order](data/examples/field-service-work-order.json) | Multi-step operational form |
+| [Onboarding](data/examples/example-stepper-onboarding.json) | Stepper example |
+| [Signatures and attachments](data/examples/example-signature-attach.json) | Media integration example |
 
 ## Contributing
 
-Contributions are welcome and appreciated. If you are using Vant Flow in a project, have hit a gap, or want to add a field type — please get involved.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for setup, checks and contribution guidance. Report bugs or discuss features through [GitHub issues](https://github.com/DonnC/vant-flow/issues).
 
-→ **[Read CONTRIBUTING.md](CONTRIBUTING.md)** for setup instructions, PR workflow, commit conventions, and architecture pointers.
-
-Good first areas to contribute:
-
-- Additional field types
-- `frm` API extensions
-- Accessibility improvements on the renderer
-- Additional MCP tools
-- Schema migration / upgrade helpers
-
----
-
-## License
-
-[MIT](LICENSE) · Built with Angular
+[MIT](LICENSE) © DonnC

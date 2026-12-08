@@ -1,388 +1,286 @@
-# 🌊 Vant Flow
-Form builder designed to bridge the gap between static JSON schemas and complex business logic. It allows developers to render fully functional, reactive forms from a database and execute sandboxed JavaScript "Client Scripts" to handle dynamic behavior—all without needing to redeploy the frontend
+<div align="center">
 
-![admin](data/screenshots/admin.png)
+# Vant Flow
 
-## 💡 Core Philosophy: "Logic in Motion"
+**A visual form builder and schema-driven renderer for Angular.**
 
-In traditional enterprise apps, a simple change (like hiding a field based on a new regulation) requires a full CI/CD cycle. **Vant Flow** changes the game:
+[![npm](https://img.shields.io/npm/v/vant-flow?style=flat-square)](https://www.npmjs.com/package/vant-flow)
+[![Angular](https://img.shields.io/badge/Angular-20.3-dd0031?style=flat-square&logo=angular)](https://angular.dev)
+[![License](https://img.shields.io/github/license/DonnC/vant-flow?style=flat-square)](LICENSE)
 
-1. **Metadata is King**: Define fields, validations, and layouts in JSON.
-2. **Logic is Dynamic**: Write "Client Scripts" stored in your database.
-3. **Security is Absolute**: Scripts run in a **Hardened Sandbox** using JS Proxies. They can manipulate the form, but they cannot "escape" the enclave to access dangerous browser globals.
+[Quick start](#quick-start) · [Local demo](#try-the-showcase-locally) · [Documentation](https://github.com/DonnC/vant-flow/blob/main/data/docs/README.md) · [Examples](https://github.com/DonnC/vant-flow/blob/main/data/examples) · [Contributing](https://github.com/DonnC/vant-flow/blob/main/CONTRIBUTING.md)
 
-### Why "Vant Flow"?
+</div>
 
-* **Vant**: Derived from *Vantage* and *Avant*. It represents a superior architectural position—giving you a vantage point over your application's logic—and an "avant-garde," modern approach to development.
-* **Flow**: Represents the seamless movement of logic. Logic isn't hardcoded; it *flows* from your backend to the UI, allowing the form to react and evolve in real-time.
+Build forms visually, store their JSON definitions in your application, and render them with the same Angular components. Add sections, columns, tables, validation and multi-step flows without writing a component for every form.
 
----
+Your application owns authentication, permissions, persistence and integrations. Vant Flow handles form authoring and interaction.
 
-## 🌟 Features
+![Visual builder with field palette, form canvas and property editor](https://raw.githubusercontent.com/DonnC/vant-flow/main/data/screenshots/builder-current.png)
 
-* **Visual IDE**: Drag-and-drop builder for complex form layouts with collapsible property management.
-* **Stepper Flow**: Native support for multi-step onboarding and wizard-style forms with global validation.
-* **High-Performance Renderer**: JSON-driven rendering with sub-second initialization and reactive column visibility.
-* **Client Scripting**: Powerful JavaScript API (`frm`) with Monaco Editor intellisense, executed in a secure Proxy-based sandbox.
-* **Modern Stack**: Built with Angular Signals, Standalone Components, and Tailwind CSS.
-* **Rich Components**: Signature pads, file attachments, recursive tables, and text editors.
-* **Enhanced Tables**: Support for any field type as a column with specialized compact rendering (previews for attachments, text editors, and signatures).
-* **Shared UI Primitives**: Reusable Vant-styled buttons, inputs, selects, labels, switches, and badges exposed for internal consistency and host-app extension.
+## What you can build
 
----
+| Capability | Included |
+| --- | --- |
+| Visual authoring | Drag-and-drop fields, sections, columns, properties, JSON import/export and preview |
+| Form layouts | Flat or card sections, section navigation and multi-step forms |
+| Inputs | Text, passwords, numbers, dates, selections, links, rich text and display HTML |
+| Collections and media | Inline tables, child-table integration, attachments, camera capture and signatures |
+| Runtime logic | Conditional visibility, required fields, validation, field events and custom buttons through `frm` |
+| Host controls | Read-only/hidden fields, action visibility, runtime metadata and optional script execution |
+| Integrations | Host callbacks for remote lookups, linked-record navigation, uploads and private media resolution |
+| Styling | CSS tokens, compact/dark presets and reusable UI primitives |
+| Optional tooling | AI-assisted scaffolding in the demo, MCP tools and an installable agent skill |
 
-## 🚀 Getting Started
+![Runtime form with section navigation and native actions](https://raw.githubusercontent.com/DonnC/vant-flow/main/data/screenshots/renderer-current.png)
 
-### 1. Installation
+## One layout model, four combinations
 
-```bash
+Sections remain the layout building block. Choose continuous forms or guided steps, then independently enable section navigation.
+
+| Form flow | Section navigation | Behaviour |
+| --- | --- | --- |
+| Continuous | Off | All sections on one scrolling form |
+| Continuous | On | Anchor links jump between visible sections |
+| Guided steps | On | Progress between steps; anchors within the current step |
+| Guided steps | Off | Back/Continue progression with normal sections |
+
+![Guided form with progress, section anchors and validation-aware navigation](https://raw.githubusercontent.com/DonnC/vant-flow/main/data/screenshots/stepper-current.png)
+
+Runtime forms adapt to their container: columns stack on small screens or in narrow panels, actions wrap, and section links move into an accessible overflow list. Hosts control their surrounding page layout. Tables may scroll horizontally; the visual builder remains a desktop authoring workspace.
+
+<img src="https://raw.githubusercontent.com/DonnC/vant-flow/main/data/screenshots/mobile-current.png" alt="Vant runtime form on a narrow mobile screen" width="390" />
+
+Explore all four combinations at **http://localhost:4300/demo/form-layouts** after starting the demo. Try narrow width, extra sections, Back/Continue and required-field validation. See the [inspection schema](https://github.com/DonnC/vant-flow/blob/main/data/examples/example-form-layouts.json).
+
+## Quick start
+
+### 1. Install
+
+Vant Flow **1.3.0 targets Angular 20.3**. Its peer dependencies declare Angular core/common `^20.3.0` and CDK `^20.2.14`; use a Node version supported by your Angular toolchain. See the [package manifest](https://github.com/DonnC/vant-flow/blob/main/projects/vant-flow/package.json) for the editor peer dependencies.
+
+```sh
 npm install vant-flow
-
 ```
 
-### 2. Configure the Library
+### 2. Register providers and editor assets
 
-In your `app.config.ts`, add the `provideVfFlow()` provider:
-
-```typescript
+```ts
+// app.config.ts
 import { ApplicationConfig } from '@angular/core';
+import { provideHttpClient } from '@angular/common/http';
 import { provideVfFlow } from 'vant-flow';
 
 export const appConfig: ApplicationConfig = {
-  providers: [
-    // ... other providers
-    provideVfFlow()
-  ]
+  providers: [provideHttpClient(), provideVfFlow()]
 };
 ```
 
----
+Add Monaco's assets and Quill's stylesheet to your application's existing `angular.json` build options. Keep your existing asset/style entries.
 
-## 🛠️ API Reference
-
-### Configuration Options (`VfFlowConfig`)
-
-`provideVfFlow` accepts an optional configuration object to customize the internal editors.
-
-```typescript
-provideVfFlow({
-  monaco: {
-    baseUrl: 'assets/monaco-editor/vs', // Path to Monaco assets
-    defaultOptions: { automaticLayout: true }
-  },
-  quill: {
-    theme: 'snow',
-    modules: {
-      toolbar: [['bold', 'italic'], ['link', 'image']]
+```json
+{
+  "assets": [
+    {
+      "glob": "**/*",
+      "input": "node_modules/monaco-editor/min",
+      "output": "assets/monaco-editor"
     }
-  }
+  ],
+  "styles": [
+    "src/styles.css",
+    "node_modules/quill/dist/quill.snow.css"
+  ]
+}
+```
+
+`provideVfFlow()` installs the default Vant theme. You do not need Tailwind in the host application for the default styling.
+
+### 3. Render a form
+
+```ts
+// request-form.component.ts
+import { Component } from '@angular/core';
+import {
+  DocumentDefinition,
+  VfRenderer,
+  VfRendererButtonEvent,
+  VfToastOutlet
+} from 'vant-flow';
+
+@Component({
+  selector: 'app-request-form',
+  standalone: true,
+  imports: [VfRenderer, VfToastOutlet],
+  template: `
+    <vf-renderer
+      [document]="schema"
+      (formAction)="handleAction($event)"
+    ></vf-renderer>
+    <vf-toast-outlet></vf-toast-outlet>
+  `
 })
+export class RequestFormComponent {
+  schema: DocumentDefinition = {
+    name: 'Service Request',
+    sections: [{
+      id: 'details',
+      label: 'Request details',
+      columns: [{
+        id: 'main',
+        fields: [
+          { id: 'subject', fieldname: 'subject', fieldtype: 'Data',
+            label: 'Subject', mandatory: true },
+          { id: 'priority', fieldname: 'priority', fieldtype: 'Select',
+            label: 'Priority', options: 'Normal\nHigh', default: 'Normal' },
+          { id: 'notes', fieldname: 'notes', fieldtype: 'Text', label: 'Notes' }
+        ]
+      }]
+    }],
+    actions: { submit: { label: 'Send request', visible: true } }
+  };
+
+  handleAction(event: VfRendererButtonEvent): void {
+    // Connect event.action and event.data to your application's save workflow.
+    console.log(event.action, event.data);
+  }
+}
 ```
 
-| Property | Type | Default | Description |
-|----------|------|---------|-------------|
-| `monaco` | `NgxMonacoEditorConfig` | _Sensible Defaults_ | Configures the Monaco Editor used in Script Editor. |
-| `quill` | `QuillConfig` | _Rich-text Defaults_ | Configures the Quill Editor with `quill-table-better` support. |
+An action emits data; it does **not** save it to a backend. Pass `[initialData]` to edit an existing record.
 
-### Core Components
+### 4. Add visual authoring
 
-| Component | Selector | Description |
-|-----------|----------|-------------|
-| `VfBuilder` | `vf-builder` | The full visual IDE for designing forms. Supports `[initialSchema]` and `(schemaChange)`. |
-| `VfRenderer` | `vf-renderer` | The form renderer. Supports `[document]`, `(formReady)`, and `(formAction)`. |
-| `VfToastOutlet` | `vf-toast-outlet` | Notification host for `VfUtilityService` toasts. |
-
-### Shared UI Primitives
-
-Vant Flow now exposes a lightweight internal design-system layer through `VfUiPrimitivesModule`. It keeps the builder, renderer, and prompt surfaces visually aligned and gives host apps a stable way to opt into the same look.
-
-```typescript
-import { VfUiPrimitivesModule } from 'vant-flow';
-```
-
-You can use either the existing `ui-*` class API or the new primitive attributes:
+Import `VfBuilder` into your standalone component's `imports`, then bind the same schema:
 
 ```html
-<button vfButton="primary">Save</button>
-<button vfButton="secondary" vfButtonSize="sm">Cancel</button>
-<input vfInput placeholder="Search..." />
-<textarea vfTextarea></textarea>
-<select vfSelect></select>
+<vf-builder
+  [initialSchema]="schema"
+  (schemaChange)="schema = $event"
+></vf-builder>
 ```
 
-Vant also now uses reusable builder-facing components internally for repeated control patterns such as segmented option selection and settings toggles. These are exposed as `VfChoiceGroup` and `VfToggleCard`.
+Persist `schemaChange` in your own storage. The builder and renderer both use `DocumentDefinition`.
 
-In practice, the current Vant visual language is best described as:
-- A custom Tailwind-based design system
-- Built for enterprise form workflows
-- Soft-surface, high-clarity, modern admin UI rather than a generic component kit
+## Core concepts
+
+```mermaid
+flowchart LR
+    B[Visual builder] --> S[DocumentDefinition JSON]
+    S --> A[Your storage / API]
+    A --> R[Form renderer]
+    D[Record data] --> R
+    R --> E[Action + data]
+    E --> H[Your application]
+```
+
+**Schema and data are separate.** A definition describes fields, layout and actions. Record values enter through `initialData`. Runtime `[metadata]` supplies host context through `frm.metadata`; it is separate from persisted schema metadata.
+
+**The host remains authoritative.** UI visibility and read-only state shape the experience. Validate submitted data and enforce permissions on your server. Client scripts execute JavaScript in the browser and must be treated as trusted code; they are not a security sandbox. Disable them with `[runFormScripts]="false"` where appropriate.
+
+### Runtime scripting and native buttons
+
+`(formReady)` exposes `VfFormContext` to Angular hosts. The same `frm` API is available to form scripts.
+
+```ts
+import { VfFormContext } from 'vant-flow';
+
+// Add this method to your Angular component.
+configureForm(frm: VfFormContext): void {
+  frm.on('priority', (value: string, context: VfFormContext) => {
+    context.set_df_property('notes', 'mandatory', value === 'High');
+  });
+
+  frm.add_custom_button('Check request', context => {
+    context.msgprint('Request checked.');
+    return false; // This callback handles the action; suppress formAction emission.
+  });
+}
+```
+
+Bind it from your component with `(formReady)="configureForm($event)"`. Other APIs cover prompts, field values, table rows, step navigation and action state. See the [runtime reference](https://github.com/DonnC/vant-flow/blob/main/data/docs/renderer-architecture.md) and [sample schemas](https://github.com/DonnC/vant-flow/blob/main/data/examples).
+
+### Host-controlled integration points
+
+| Need | Use |
+| --- | --- |
+| Control fields and actions | `readonly`, `readonlyFields`, `hiddenFields`, `disabledActionButtons`, `hiddenActionButtons` |
+| Supply request/user context | `metadata` |
+| Own scripts separately from schemas | `clientScript`, builder `detachedClientScript` |
+| Load remote Link options | `linkDataSource` or field `link_config` |
+| Open a linked record | `provideVfFlow({ linkHref: ... })` |
+| Upload attachments/signatures | `mediaHandler` |
+| Resolve private media for preview/download | `mediaResolver` |
+
+The host implements storage and transport. Vant Flow does not supply an identity service, database or approval engine. Field metadata such as `unique` and `indexed` does not create database constraints.
 
 ### Theming
 
-Vant's colours are CSS variables. `provideVfFlow()` adds the defaults, which reproduce Vant's own look, plus the colour utilities its templates use, so nothing else is needed. To theme Vant, override any variable on `:root`, a theme class or a container. Values are RGB channels, so opacity variants keep working:
+Override RGB-channel CSS tokens globally or inside a container:
 
 ```css
 :root {
-  --vf-primary-600: 22 137 90;  /* buttons, active states */
-  --vf-primary-50: 232 246 239; /* tinted backgrounds */
-  --vf-surface: 255 255 255;    /* cards and inputs */
+  --vf-primary-600: 22 137 90;
+  --vf-primary-50: 232 246 239;
+  --vf-control-height: 36px;
+  --vf-radius: 8px;
 }
 ```
 
-Scales: `--vf-neutral-*`, `--vf-primary-*`, `--vf-danger-*`, `--vf-success-*`, `--vf-warning-*` and `--vf-info-*` (steps 50 to 950), plus `--vf-surface`. The defaults are in `vant-flow/theme/tokens.css`.
+Use `.vf-compact` / `.vf-dark` on a container, or renderer `density="compact"` and `sectionStyle="card"`. Host pages can reuse `vant-flow/theme/tokens.css` and `vant-flow/theme/components.css`, or Angular primitives from `VfUiPrimitivesModule`. See the [package integration guide](https://github.com/DonnC/vant-flow/blob/main/projects/vant-flow/skills/vant-flow/references/integration.md#theming).
 
-Vant also ships its component layer as plain CSS, `vant-flow/theme/components.css` (`vf-control`, `vf-label`, `vf-help`, `vf-error-text`, `vf-btn` with `--primary`, `--danger`, `--ghost` and `--sm`, `vf-card`, `vf-section`, `vf-badge`, `vf-switch`). It needs no Angular or Tailwind, so other pages and apps can match Vant forms by importing `tokens.css` and `components.css`.
+## Try the showcase locally
 
-Size, type and shape are tokens too: `--vf-control-height` (36px), `--vf-radius` (8px), `--vf-radius-lg`, `--vf-font-family`, `--vf-font-size`, `--vf-font-size-label`, `--vf-focus-ring` and `--vf-shadow`. Two presets apply to any container: `.vf-compact` (or `data-vf-density="compact"`) for 32px controls, and `.vf-dark` (or `data-vf-theme="dark"`) for dark surfaces. The renderer also takes `density="compact"` and `sectionStyle="card"` (flat sections with dividers are the default).
-
-Hosts that compile Vant's templates with their own Tailwind can use the same colours in their pages with `presets: [require('vant-flow/theme/tailwind-preset.cjs')]`, import `vant-flow/theme/tokens.css`, and pass `provideVfFlow({ injectTheme: false })`.
-
-### Core Services
-
-| Service | Description | Key Methods |
-|---------|-------------|-------------|
-| `VfFormContext` | The `frm` API context for client scripts. | `set_value`, `get_value`, `msgprint`, `call` |
-| `VfUtilityService` | Global utilities for UI feedback. | `toast()`, `alert()`, `confirm()`, `freeze()` |
-| `VfBuilderState` | Central state for the builder. | `document`, `selectedField` |
-
----
-
-## 📜 Client Scripting Example (`frm`)
-
-Vant Flow exposes a scripting API built around the Angular lifecycle.
-
-```javascript
-frm.on('refresh', (frm) => {
-    frm.set_intro('Welcome to the premium form', 'blue');
-    
-    // Toggle field visibility dynamically
-    if (frm.get_value('status') === 'Approved') {
-        frm.set_df_property('batch_id', 'read_only', true);
-        frm.set_df_property('batch_id', 'reqd', true); // alias of mandatory
-    }
-});
-
-frm.on('quality_score', (val, frm) => {
-    if (val < 80) {
-        frm.msgprint('Warning: Score is below threshold', 'warning');
-    }
-});
-
+```sh
+git clone https://github.com/DonnC/vant-flow.git
+cd vant-flow
+npm ci
+npm start -- --port 4300
 ```
 
----
+Open **http://localhost:4300**. Start with the [form layouts showcase](http://localhost:4300/demo/form-layouts). The standalone [builder](http://localhost:4300/demo/builder-host-controls) and [renderer](http://localhost:4300/demo/renderer-host-controls) examples work without AI credentials.
 
-### Enhanced Table Interaction
-The `set_df_property` method now supports targeting columns within a table by providing a fourth argument:
+| Command | Purpose |
+| --- | --- |
+| `npm start` | Demo app; source imports resolve to the local library |
+| `npm run dev` | Library watch build and demo app |
+| `npm run dev:proxy` | Demo, library watcher and persistence/AI proxy |
+| `npm run build` | Production library package |
+| `npm run test:all` | Library, demo and MCP test suites |
+| `npm run skills:check` | Check bundled skill references |
 
-```javascript
-// Target a top-level field
-frm.set_df_property('email', 'read_only', true);
-frm.set_df_property('email', 'reqd', true); // alias of mandatory
+Admin/user persistence flows use the demo proxy on port 3002. Follow the [proxy setup](https://github.com/DonnC/vant-flow/blob/main/examples/vant-flow-demo/proxy/README.md) for those flows and optional AI providers. Form building and rendering do not require an AI service. Keep provider keys on the server.
 
-// Target a column within a table
-frm.set_df_property('items_table', 'options', '.pdf,.jpg', 'attachment_col');
-frm.set_df_property('items_table', 'hidden', true, 'rate_col');
+## Agent skill and MCP
+
+The npm package includes a [portable agent skill](https://github.com/DonnC/vant-flow/blob/main/projects/vant-flow/skills/vant-flow/SKILL.md) with integration guidance, runtime contracts and examples. After installing `vant-flow`, choose one destination:
+
+```sh
+node node_modules/vant-flow/skills/install.mjs --provider codex
+# Or:
+node node_modules/vant-flow/skills/install.mjs --provider claude
+# Or a provider-neutral destination:
+node node_modules/vant-flow/skills/install.mjs --dest .agents/skills
 ```
 
-### Regex Presets And Action Gating
+The installer refuses to overwrite an existing skill. Review and merge updates deliberately. Skills need no API key or MCP server.
 
-`Data` fields can keep using raw regular expressions, but common presets now work too. Set `regex` to values like `Email`, `Url`, `Phone`, `Slug`, or `Alphanumeric`.
+The separate [MCP package](https://github.com/DonnC/vant-flow/blob/main/projects/vant-mcp/README.md) offers schema tooling for compatible clients. It is optional; see the [MCP architecture](https://github.com/DonnC/vant-flow/blob/main/data/docs/mcp-architecture.md).
 
-- `Url` values render with an "Open ..." helper link in editable and readonly experiences.
-- `Email` values render with a mailto helper link.
-- Button actions can now `await frm.prompt(...)` inside `frm.add_custom_button(...)` or `frm.set_button_action(...)` and return `false` to stop host emission when validation or a reason prompt fails.
+## Documentation and examples
 
-### Link Field Data Sources
+| Resource | Contents |
+| --- | --- |
+| [Documentation index](https://github.com/DonnC/vant-flow/blob/main/data/docs/README.md) | Guides by task and contributor area |
+| [Renderer](https://github.com/DonnC/vant-flow/blob/main/data/docs/renderer-architecture.md) | Inputs, outputs, scripts and host integration |
+| [Builder](https://github.com/DonnC/vant-flow/blob/main/data/docs/builder-architecture.md) | Authoring state and layout behavior |
+| [Architecture](https://github.com/DonnC/vant-flow/blob/main/data/docs/architecture-overview.md) | Library, demo and tooling boundaries |
+| [Field service work order](https://github.com/DonnC/vant-flow/blob/main/data/examples/field-service-work-order.json) | Multi-step operational form |
+| [Onboarding](https://github.com/DonnC/vant-flow/blob/main/data/examples/example-stepper-onboarding.json) | Stepper example |
+| [Signatures and attachments](https://github.com/DonnC/vant-flow/blob/main/data/examples/example-signature-attach.json) | Media integration example |
 
-`Link` fields can behave as autocomplete lookups backed by a remote endpoint. Unlike `Select`, a `Link` field stores the full selected object in form data.
+## Contributing
 
-```json
-{
-  "id": "f_item",
-  "fieldname": "item",
-  "fieldtype": "Link",
-  "label": "Item",
-  "link_config": {
-    "data_source": "/api/items/search",
-    "mapping": {
-      "id": "id",
-      "title": "item_name",
-      "description": "item_description"
-    },
-    "filters": {
-      "category": "Voucher"
-    },
-    "method": "GET",
-    "cache": true,
-    "min_query_length": 1
-  }
-}
-```
+See [CONTRIBUTING.md](https://github.com/DonnC/vant-flow/blob/main/CONTRIBUTING.md) for setup, checks and contribution guidance. Report bugs or discuss features through [GitHub issues](https://github.com/DonnC/vant-flow/issues).
 
-```javascript
-frm.on('category', (val, frm) => {
-    frm.set_filter('item', { category: val });
-    frm.refresh_link('item');
-});
-```
-
-Use the renderer `[linkDataSource]` input when the host app needs custom transport, auth, or caching behavior. `Select` remains the right field type for fixed/manual option lists.
-
-**Contract Notes**:
-- The endpoint can return an array directly, or an object containing the array under `results_path`, `results`, `items`, or `data`.
-- `mapping.id`, `mapping.title`, and `mapping.description` support nested dot-paths such as `record.id` or `profile.display_name`.
-- `results_path` also supports nested dot-paths such as `payload.data.items`.
-- Built-in `GET` requests send `q`, `limit`, `fieldname`, `fieldtype`, and filters as `filters.<key>=<value>` by default.
-- Built-in `POST` requests send `{ q, limit, fieldname, fieldtype, filters }` by default.
-
-### Injected Metadata
-
-Developers can pass runtime host data into client scripts using the renderer `[metadata]` input. This data is exposed as `frm.metadata`, making it useful for preview/testing, role-based rules, or client-side context that should not be stored in the schema itself.
-
-> [!IMPORTANT]
-> `[metadata]` is runtime-only host data. It is separate from `DocumentDefinition.metadata`, which is persisted with the schema.
-
-```html
-<vf-renderer
-  [document]="invoiceSchema"
-  [metadata]="{
-    currentUser: { name: 'Alice', role: 'Manager' },
-    inspectionMode: 'strict'
-  }"
-></vf-renderer>
-```
-
-```javascript
-frm.on('refresh', (_val, frm) => {
-    const role = frm.metadata?.currentUser?.role;
-    if (role === 'Manager') {
-        frm.set_intro('Manager review mode enabled.', 'blue');
-    }
-});
-```
-
-Builder Preview and the example demo pages also expose a JSON editor for this runtime metadata. It feeds `frm.metadata` so scripts that depend on host/client metadata can run correctly. Invalid JSON keeps the last valid metadata object active, and the runtime metadata is not exported with the form schema.
-
-### Media Storage and Secure Signatures
-
-Vant Flow supports both direct media URLs and private file-id-based storage. Keep using `[mediaHandler]` to upload or persist attachments/signatures, and optionally provide `[mediaResolver]` when a stored file must be resolved into a preview or download URL later.
-
-This keeps current behavior fully intact:
-- If your app already stores `url` or `downloadUrl`, the renderer uses them directly.
-- If your backend only returns a `fileId`, the renderer can lazily resolve it when the user previews or downloads the file.
-
-```typescript
-import {
-  VfMediaHandler,
-  VfMediaResolver,
-  VfStoredMedia,
-  VfMediaResolverContext
-} from 'vant-flow';
-
-mediaHandler: VfMediaHandler = async (file, context) => {
-  const uploaded = await this.api.upload(file, {
-    fieldname: context.field.fieldname,
-    filename: file.name || context.field.fieldname + '.bin'
-  });
-
-  return {
-    fileId: uploaded.id,
-    name: uploaded.originalName,
-    contentType: uploaded.contentType,
-    size: uploaded.size,
-    metadata: {
-      capturedAt: new Date().toISOString(),
-      source: context.field.fieldtype
-    }
-  } satisfies VfStoredMedia;
-};
-
-mediaResolver: VfMediaResolver = async (
-  media: VfStoredMedia,
-  context: VfMediaResolverContext
-) => {
-  if (!media.fileId) return null;
-
-  const access = await this.api.resolveFile(media.fileId, {
-    usage: context.usage,
-    fieldname: context.field.fieldname
-  });
-
-  return {
-    url: access.url,
-    downloadUrl: access.downloadUrl ?? access.url
-  };
-};
-```
-
-```html
-<vf-renderer
-  [document]="schema"
-  [mediaHandler]="mediaHandler"
-  [mediaResolver]="mediaResolver"
-></vf-renderer>
-```
-
-For `Signature` fields, the safest production pattern is:
-- Upload the signature blob immediately through `mediaHandler` instead of storing long-lived base64 in saved form data.
-- Persist only `fileId` plus metadata such as `capturedAt`, `contentType`, `sha256`, and signer or audit identifiers.
-- Use `mediaResolver` to request a short-lived signed URL only when the signature needs to be previewed or downloaded.
-- Keep signature files in private object storage or behind an authenticated media endpoint rather than exposing permanent public URLs.
-
-For `Attach` fields, the builder can also enable browser camera capture with `attach_config.enable_capture`.
-
-```json
-{
-  "fieldname": "site_photo",
-  "fieldtype": "Attach",
-  "label": "Site Photo",
-  "options": "image/* | 5MB | 1",
-  "attach_config": {
-    "enable_capture": true
-  }
-}
-```
-
-Camera capture keeps the current attach pipeline intact:
-- the same file validation rules still apply
-- the same `mediaHandler` upload hook is used
-- the same attach value shape is emitted back to the renderer
-
-Browser behavior caveat:
-- mobile browsers are the most reliable way to test this
-- many desktop browsers still open the normal file picker because `capture` is only a browser hint, not a guaranteed webcam UI
-- Vant Flow now shows inline feedback when camera permission is denied, no device is available, or the browser does not support capture for that field
-
-Tables also feature **Smart Compact Rendering**:
-- **Text Editor**: Automatic HTML stripping for table cell previews.
-- **Attach**: Visual file counters and icons.
-- **Signature**: High-density "Signed" status badges.
-- **Check**: Minimal checkbox-only display (hides label for vertical spacing).
-
----
-
-## 🛡️ Security: The Sandbox
-
-Vant Flow shadows dangerous globals to prevent data exfiltration. Inside a client script, the following are `undefined`:
-
-* `window`, `document`, `localStorage`, `sessionStorage`, `cookie`.
-* `fetch`, `XMLHttpRequest` (Use `frm.call` for secure backend communication).
-
----
-
-## 💻 Local Development & Showcase
-
-1.  **Clone & Install**:
-    ```bash
-    git clone https://github.com/DonnC/vant-flow.git
-    npm install
-    ```
-2.  **Build Library**: `ng build vant-flow`
-3.  **Run Showcase**: `npm start`
-
-The showcase application demonstrates:
-- **Landing Page**: Feature overview and navigation.
-- **Admin Side**: Integrated Builder + Renderer side-by-side.
-- **Standalone Demos**: Isolated components for debugging.
-
+[MIT](https://github.com/DonnC/vant-flow/blob/main/LICENSE) © DonnC

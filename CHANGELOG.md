@@ -2,9 +2,26 @@
 
 ## Unreleased
 
-- Keep the navigation action accessible on populated read-only Link fields.
+## 1.3.0 - 2026-12-08
 
-- Preserve control borders, padding and background in read-only forms.
+### Added
+
+- Adaptive section anchors for continuous and guided forms, with active-section tracking, measured overflow and a compact section disclosure in narrow containers.
+- A library-powered form-layout showcase covering all four flow/navigation combinations and an importable inspection schema.
+- Container-responsive runtime forms: columns stack in narrow panels, headers/actions wrap, and step progress remains usable on small screens.
+
+### Changed
+
+- Refine guided forms with compact progress, local section navigation, Back/Continue controls and focused validation errors. Existing schema settings and script hooks remain supported.
+- Simplify builder branding and use compact bordered palette rows, with field-type descriptions in properties.
+- Separate form-flow and section-navigation settings; changing flow retains sections, edits and existing step assignments.
+- Refresh repository/package READMEs, examples and screenshots.
+
+### Fixed
+
+- Keep navigation available on populated read-only Link fields and preserve read-only control appearance.
+- Scope section scrolling/focus to its renderer, track nested scroll containers, and honour reduced motion.
+- Omit hidden steps from progress/validation and use the last visible step for submission controls.
 
 ## 1.2.0 - 2026-12-04
 

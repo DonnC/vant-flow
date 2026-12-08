@@ -1,4 +1,4 @@
-import { Component, effect, EventEmitter, HostBinding, HostListener, inject, Input, OnChanges, OnDestroy, OnInit, Output, QueryList, SimpleChanges, ViewChildren } from '@angular/core';
+import { AfterViewInit, Component, effect, ElementRef, EventEmitter, HostBinding, inject, Input, NgZone, OnChanges, OnDestroy, OnInit, Output, QueryList, SimpleChanges, ViewChildren } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { QuillModule } from 'ngx-quill';
@@ -10,57 +10,18 @@ import { getRegexPresetOption, resolveRegexPattern } from '../../utils/regex-pre
 import { VfField } from '../form-field.component';
 import { VfUiPrimitivesModule } from '../../ui/ui-primitives.module';
 import { VfAlertBox } from '../shared/alert-box.component';
-import { VfDashedAction } from '../shared/dashed-action.component';
+import { VfSectionNavigation } from './section-navigation.component';
 import { VfIconButton } from '../shared/icon-button.component';
 import { VfSectionShell } from '../shared/section-shell.component';
 
 @Component({
   selector: 'vf-renderer',
   standalone: true,
-  imports: [CommonModule, FormsModule, QuillModule, VfField, VfUiPrimitivesModule, VfAlertBox, VfDashedAction, VfIconButton, VfSectionShell],
+  imports: [CommonModule, FormsModule, QuillModule, VfField, VfUiPrimitivesModule, VfAlertBox, VfSectionNavigation, VfIconButton, VfSectionShell],
   providers: [VfFormContext],
   template: `
-    <div class="vf-renderer-container w-full max-w-[1600px] mx-auto py-8 px-6 flex items-start gap-10 transition-all duration-500 relative"
-         [class.justify-center]="!navigatorVisible || !(showSectionNavigator || document.show_section_navigator) || allSections.length <= 1">
-      
-      <!-- Side Handle (shown when hidden) -->
-      @if ((showSectionNavigator || document.show_section_navigator) && !navigatorVisible && allSections.length > 1) {
-        <button (click)="navigatorVisible = true" 
-          class="fixed left-4 top-1/2 -translate-y-1/2 z-50 w-10 h-10 bg-vf-surface shadow-xl rounded-full border border-vf-neutral-200 flex items-center justify-center text-vf-primary-600 hover:bg-vf-primary-50 transition-all hover:scale-110 group print:hidden"
-          title="Show Navigator">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
-          <div class="absolute left-12 px-2 py-1 bg-vf-neutral-900 text-white text-[10px] rounded opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity whitespace-nowrap font-bold uppercase tracking-widest">Show Navigator</div>
-        </button>
-      }
-
-      <!-- Section Navigator (Sidebar) -->
-      @if ((showSectionNavigator || document.show_section_navigator) && navigatorVisible && allSections.length > 1) {
-        <div class="vf-section-navigator hidden lg:block w-64 shrink-0 transition-opacity duration-300 print:hidden">
-          <div class="sticky top-8 space-y-1">
-             <div class="px-4 py-3 mb-2 rounded-xl bg-vf-primary-600 shadow-lg shadow-vf-primary-100 flex items-center justify-between group">
-               <h4 class="text-[10px] font-bold text-white uppercase tracking-widest flex items-center gap-2">
-                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
-                 Sections
-               </h4>
-               <button (click)="navigatorVisible = false" class="text-white/60 hover:text-white transition-colors p-1 rounded-md hover:bg-vf-surface/10" title="Collapse Navigator">
-                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="15 18 9 12 15 6" /></svg>
-               </button>
-            </div>
-            <div class="space-y-1 overflow-y-auto max-h-[calc(100vh-160px)] pr-2 scrollbar-thin">
-              @for (section of allSections; track section.id) {
-                @if (ctx.getSectionSignal(section.id, 'hidden')() !== true) {
-                  <button (click)="scrollToSection(section.id)" 
-                          [class]="'w-full text-left px-4 py-2.5 rounded-xl text-[13px] font-semibold transition-all duration-300 ' + (activeSectionId === section.id ? 'bg-vf-surface text-vf-primary-600 shadow-md ring-1 ring-vf-neutral-200 translate-x-1' : 'text-vf-neutral-500 hover:text-vf-neutral-900 hover:bg-vf-surface hover:shadow-sm')">
-                    {{ section.label }}
-                  </button>
-                }
-              }
-            </div>
-          </div>
-        </div>
-      }
-
-      <div class="vf-form-card vf-card flex-1 max-w-[1100px] min-w-0">
+    <div class="vf-renderer-container w-full py-6 px-4 sm:px-6">
+      <div class="vf-form-card vf-card w-full min-w-0">
         <div class="vf-card__header">
           <div class="flex min-w-0 flex-col">
             <div class="flex items-center gap-3">
@@ -95,7 +56,7 @@ import { VfSectionShell } from '../shared/section-shell.component';
             }
 
             <!-- Default Actions (shown unless showActions=false) -->
-            @if (showActions && (!document.is_stepper || isLastStep)) {
+            @if (showActions && !document.is_stepper) {
               @if (getSubmitActionConfig().visible !== false) {
                 <button (click)="onAction('submit')"
                         [disabled]="disabled || (ctx.isReadOnly() && getSubmitActionConfig().disable_on_readonly !== false)"
@@ -108,6 +69,28 @@ import { VfSectionShell } from '../shared/section-shell.component';
           </div>
         </div>
 
+
+        <div class="vf-flow-navigation" [hidden]="!document.is_stepper && !sectionNavigationEnabled">
+          @if (document.is_stepper && visibleSteps.length) {
+            <nav class="vf-step-track" aria-label="Form progress">
+              @for (item of visibleSteps; track item.step.id; let ordinal = $index) {
+                <div class="vf-step" [class.vf-step-current]="item.index === ctx.currentStepIndex()" [class.vf-step-done]="item.index < ctx.currentStepIndex()">
+                  <button type="button" (click)="ctx.go_to_step(item.index)"
+                    [disabled]="disabled || item.index >= ctx.currentStepIndex()"
+                    [attr.aria-current]="item.index === ctx.currentStepIndex() ? 'step' : null">
+                    <span class="vf-step-number" aria-hidden="true">{{ item.index < ctx.currentStepIndex() ? '✓' : ordinal + 1 }}</span>
+                    <span>{{ item.step.title }}</span>
+                  </button>
+                </div>
+              }
+            </nav>
+          }
+          @if (sectionNavigationEnabled) {
+            <vf-section-navigation class="vf-section-navigator" [sections]="visibleSections"
+              [activeId]="activeSectionId" [targetPrefix]="sectionPrefix" (navigate)="scrollToSection($event)">
+            </vf-section-navigation>
+          }
+        </div>
 
         <div class="vf-card__body">
           @if (validationErrors.length > 0) {
@@ -160,47 +143,11 @@ import { VfSectionShell } from '../shared/section-shell.component';
 
           @if (document.is_stepper && document.steps?.length) {
             <!-- Stepper UI -->
-            <div class="mb-10">
-              <!-- Progress Bar -->
-              <div class="flex items-center justify-between mb-8 px-4">
-                @for (step of document.steps; track step.id; let i = $index) {
-                  <div class="flex flex-col items-center gap-2 flex-1 relative">
-                    <!-- Line -->
-                    @if (i > 0) {
-                      <div class="absolute right-[50%] top-4 w-full h-[2px] -z-10 transition-colors duration-500"
-                           [class.bg-vf-primary-600]="i <= ctx.currentStepIndex()"
-                           [class.bg-vf-neutral-100]="i > ctx.currentStepIndex()"></div>
-                    }
-
-                    <button (click)="i < ctx.currentStepIndex() ? ctx.go_to_step(i) : null"
-                            class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold transition-all duration-300 border-2"
-                            [class.bg-vf-primary-600]="i <= ctx.currentStepIndex()"
-                            [class.border-vf-primary-600]="i <= ctx.currentStepIndex()"
-                            [class.text-white]="i <= ctx.currentStepIndex()"
-                            [class.bg-vf-surface]="i > ctx.currentStepIndex()"
-                            [class.border-vf-neutral-200]="i > ctx.currentStepIndex()"
-                            [class.text-vf-neutral-400]="i > ctx.currentStepIndex()"
-                            [class.shadow-lg]="i === ctx.currentStepIndex()"
-                            [class.shadow-vf-primary-100]="i === ctx.currentStepIndex()">
-                       @if (i < ctx.currentStepIndex()) {
-                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
-                       } @else {
-                         {{ i + 1 }}
-                       }
-                    </button>
-                    <span class="text-[10px] font-bold uppercase tracking-widest transition-colors duration-300"
-                          [class.text-vf-primary-600]="i === ctx.currentStepIndex()"
-                          [class.text-vf-neutral-400]="i !== ctx.currentStepIndex()">
-                      {{ step.title }}
-                    </span>
-                  </div>
-                }
-              </div>
-
+            <div class="vf-step-content">
               <!-- Current Step Content -->
               <div class="vf-sections animate-in fade-in slide-in-from-right-4 duration-500">
-                <div class="mb-6">
-                  <h3 class="text-lg font-bold text-vf-neutral-900">{{ document.steps![ctx.currentStepIndex()].title }}</h3>
+                <div>
+                  <h3 class="vf-current-step-title" tabindex="-1">{{ document.steps![ctx.currentStepIndex()].title }}</h3>
                   @if (document.steps![ctx.currentStepIndex()].description) {
                     <p class="text-xs text-vf-neutral-500 mt-1">{{ document.steps![ctx.currentStepIndex()].description }}</p>
                   }
@@ -211,33 +158,6 @@ import { VfSectionShell } from '../shared/section-shell.component';
                 }
               </div>
 
-              <!-- Stepper Navigation Footer -->
-              <div class="mt-12 pt-8 border-t border-vf-neutral-100 flex items-center justify-between">
-                <button (click)="ctx.prev_step()"
-                        [disabled]="ctx.currentStepIndex() === 0"
-                        class="flex items-center gap-2 px-5 py-2.5 text-sm font-bold text-vf-neutral-600 hover:bg-vf-neutral-100 rounded-xl transition-all disabled:opacity-0">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
-                  Back
-                </button>
-
-                <div class="flex items-center gap-3">
-                  @if (ctx.currentStepIndex() < document.steps!.length - 1) {
-                    <button (click)="nextStepWithValidation()"
-                            class="vf-btn vf-btn--primary px-8 py-2.5 text-sm flex items-center gap-2 shadow-vf-primary-100 shadow-xl active:scale-95 transition-all">
-                      Continue
-                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
-                    </button>
-                  } @else {
-                    @if (showActions && getSubmitActionConfig().visible !== false) {
-                      <button (click)="onAction('submit')"
-                              [disabled]="disabled || (ctx.isReadOnly() && getSubmitActionConfig().disable_on_readonly !== false)"
-                              [class]="getButtonClass(submitButtonType())">
-                        {{ submitLabel || getSubmitActionConfig().label || 'Submit' }}
-                      </button>
-                    }
-                  }
-                </div>
-              </div>
             </div>
           } @else {
             <!-- Flat Sections (Original) -->
@@ -250,10 +170,26 @@ import { VfSectionShell } from '../shared/section-shell.component';
 
         </div>
 
+        @if (document.is_stepper && document.steps?.length) {
+          <div class="vf-step-footer">
+            <div class="vf-step-footer-start">
+              <button type="button" class="vf-btn vf-btn--ghost" (click)="ctx.prev_step()" [disabled]="disabled || isFirstStep">← Back</button>
+              <span class="vf-step-count">Step {{ currentStepOrdinal }} of {{ visibleSteps.length }}</span>
+            </div>
+            @if (!isLastStep) {
+              <button type="button" class="vf-btn vf-btn--primary" [disabled]="disabled" (click)="nextStepWithValidation()">Continue →</button>
+            } @else if (showActions && getSubmitActionConfig().visible !== false) {
+              <button type="button" (click)="onAction('submit')"
+                [disabled]="disabled || (ctx.isReadOnly() && getSubmitActionConfig().disable_on_readonly !== false)"
+                [class]="getButtonClass(submitButtonType())">{{ submitLabel || getSubmitActionConfig().label || 'Submit' }}</button>
+            }
+          </div>
+        }
+
         <ng-template #sectionTemplate let-section>
           @if (!ctx.getSectionSignal(section.id, 'hidden')()) {
             <vf-section-shell
-              [id]="'section-' + section.id"
+              [id]="sectionPrefix + section.id"
               class="section-anchor vf-section-anchor"
               [variant]="sectionStyle"
               [title]="section.label || ''"
@@ -264,11 +200,11 @@ import { VfSectionShell } from '../shared/section-shell.component';
               <div>
                         <div class="flex flex-wrap -mx-2.5">
                           @for (col of section.columns; track col.id) {
-                            <div class="px-2.5" [ngClass]="getColumnClass(section)">
+                            <div class="vf-form-column px-2.5" [ngClass]="getColumnClass(section)">
                               <div class="vf-field-stack">
                                 @for (field of col.fields; track field.id) {
                                   @if (!ctx.getFieldSignal(field.fieldname, 'hidden')()) {
-                                    <div class="field-group transition-all duration-200">
+                                    <div class="field-group transition-all duration-200" [attr.data-vf-field]="field.fieldname">
                                       <div class="relative group/input"
                                            [class.regex-error]="field.regex && formData[field.fieldname] && !isValidRegex(field.fieldname, field.regex)">
                                         @if (isTableField(field.fieldtype)) {
@@ -446,6 +382,25 @@ import { VfSectionShell } from '../shared/section-shell.component';
     </div>
   `,
   styles: [`
+    :host{display:block;min-width:0;container-type:inline-size}
+    .vf-flow-navigation{position:sticky;top:var(--vf-sticky-offset,0px);z-index:20;background:rgb(var(--vf-surface));scroll-margin-top:var(--vf-sticky-offset,0px)}
+    .vf-flow-navigation[hidden]{display:none}
+    .field-group,.vf-section-anchor{scroll-margin-top:calc(var(--vf-sticky-offset,0px) + var(--vf-local-anchor-offset,0px) + 16px)}
+    .vf-step-track{display:flex;align-items:center;gap:12px;padding:16px 24px;background:rgb(var(--vf-neutral-50));border-block:1px solid rgb(var(--vf-neutral-200));overflow-x:auto}
+    .vf-step{display:flex;align-items:center;flex:1;gap:12px;min-width:100px;color:rgb(var(--vf-neutral-500))}
+    .vf-step:not(:last-child):after{content:'';flex:1;min-width:12px;height:1px;background:rgb(var(--vf-neutral-200))}
+    .vf-step button{display:flex;align-items:center;gap:8px;padding:0;border:0;background:none;color:inherit;font:inherit;font-size:12px;text-align:start;cursor:pointer}
+    .vf-step button:disabled{cursor:default;opacity:1}.vf-step button:focus-visible{outline:2px solid rgb(var(--vf-primary-600));outline-offset:4px}
+    .vf-step-number{display:grid;place-items:center;flex-shrink:0;width:25px;height:25px;border:1px solid rgb(var(--vf-neutral-300));border-radius:50%;background:rgb(var(--vf-surface));font-size:11px}
+    .vf-step-current{color:rgb(var(--vf-primary-600));font-weight:600}.vf-step-current .vf-step-number{background:rgb(var(--vf-primary-600));border-color:rgb(var(--vf-primary-600));color:white}
+    .vf-step-done{color:rgb(var(--vf-primary-600))}.vf-step-done .vf-step-number{background:rgb(var(--vf-primary-50));border-color:rgb(var(--vf-primary-200))}
+    .vf-current-step-title{font-size:17px;font-weight:600;color:rgb(var(--vf-neutral-900));margin:20px 0 4px}
+    .vf-step-footer{position:sticky;bottom:0;z-index:10;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 24px;border-top:1px solid rgb(var(--vf-neutral-200));background:rgb(var(--vf-surface));border-radius:0 0 var(--vf-radius-lg) var(--vf-radius-lg)}
+    .vf-step-footer-start{display:flex;align-items:center;gap:14px}.vf-step-count{font-size:11px;color:rgb(var(--vf-neutral-500))}
+    @container(max-width:600px){
+      .vf-renderer-container{padding:12px 8px}.vf-card__header{align-items:flex-start;flex-wrap:wrap;padding:16px;gap:12px}.vf-card__header>div{max-width:100%}.vf-card__header>div:first-child>div{flex-wrap:wrap;gap:8px}.vf-card__body{padding-inline:16px}.vf-form-column{width:100%!important}.vf-step-track{padding:12px 16px;gap:8px}.vf-step{gap:8px;min-width:96px}.vf-step button{font-size:11px;gap:6px}.vf-step-footer{padding:12px 16px}.vf-step-footer-start{gap:6px}.vf-step-count{display:none}
+    }
+    @media print{.vf-flow-navigation,.vf-step-footer{display:none!important}}
     :host {
       display: block;
     }
@@ -522,11 +477,6 @@ import { VfSectionShell } from '../shared/section-shell.component';
         max-width: 100% !important;
         width: 100% !important;
       }
-      .vf-section-navigator {
-        display: none !important;
-      }
-      .py-8 { padding-top: 0 !important; padding-bottom: 0 !important; }
-      .px-4 { padding-left: 0 !important; padding-right: 0 !important; }
       .card {
         box-shadow: none !important;
         border: none !important;
@@ -605,7 +555,7 @@ import { VfSectionShell } from '../shared/section-shell.component';
     }
   `]
 })
-export class VfRenderer implements OnInit, OnChanges, OnDestroy {
+export class VfRenderer implements OnInit, OnChanges, OnDestroy, AfterViewInit {
   @Input() document!: DocumentDefinition;
   @Input() initialData?: Record<string, any>;
   @Input() readonly?: boolean;
@@ -651,7 +601,19 @@ export class VfRenderer implements OnInit, OnChanges, OnDestroy {
   @Output() formReady = new EventEmitter<VfFormContext>();
   @ViewChildren(VfField) fieldComponents!: QueryList<VfField>;
 
-  navigatorVisible = true;
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly zone = inject(NgZone);
+  private static rendererSequence = 0;
+  readonly sectionPrefix = `vf-form-${++VfRenderer.rendererSequence}-section-`;
+  private navigationFrame = 0;
+  private navigationResize?: ResizeObserver;
+  private viewReady = false;
+  private previousStep: number | null = null;
+  private pendingInvalidField: string | null = null;
+  private readonly ancestorScroll = (event: Event) => {
+    const target = event.target;
+    if (target === this.host.nativeElement.ownerDocument || (target instanceof Element && target.contains(this.host.nativeElement))) this.scheduleNavigation();
+  };
   formData: any = {};
   validationErrors: string[] = [];
   ctx = inject(VfFormContext);
@@ -665,44 +627,108 @@ export class VfRenderer implements OnInit, OnChanges, OnDestroy {
   activeSectionId: string | null = null;
 
   get allSections(): DocumentSection[] {
-    if (this.document.is_stepper && this.document.steps) {
+    if (this.document?.is_stepper && this.document.steps) {
       const activeStep = this.document.steps[this.ctx.currentStepIndex()];
       return activeStep ? activeStep.sections : [];
     }
-    return this.document.sections || [];
+    return this.document?.sections || [];
   }
 
-  scrollToSection(sectionId: string) {
-    const el = document.getElementById('section-' + sectionId);
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      this.activeSectionId = sectionId;
-    }
+  get visibleSections(): DocumentSection[] {
+    return this.allSections.filter(section => !this.ctx.getSectionSignal(section.id, 'hidden')());
   }
 
-  @HostListener('window:scroll', [])
-  onWindowScroll() {
-    if (!(this.showSectionNavigator || this.document.show_section_navigator)) return;
-
-    const sections = this.allSections;
-    let current: string | null = null;
-
-    for (const section of sections) {
-      const el = document.getElementById('section-' + section.id);
-      if (el) {
-        const rect = el.getBoundingClientRect();
-        // If the top of the section is in the top part of the viewport
-        if (rect.top <= 200) {
-          current = section.id;
-        }
-      }
-    }
-    this.activeSectionId = current;
+  get sectionNavigationEnabled(): boolean {
+    return !!(this.showSectionNavigator || this.document?.show_section_navigator) && this.visibleSections.length > 1;
   }
-
+  get visibleSteps() {
+    return (this.document?.steps || []).map((step, index) => ({ step, index }))
+      .filter(item => !this.ctx.getStepSignal(item.step.id, 'hidden')());
+  }
+  get currentStepOrdinal(): number { return this.visibleSteps.findIndex(item => item.index === this.ctx.currentStepIndex()) + 1; }
+  get isFirstStep(): boolean { return this.currentStepOrdinal <= 1; }
   get isLastStep(): boolean {
-    if (!this.document.is_stepper || !this.document.steps) return true;
-    return this.ctx.currentStepIndex() === this.document.steps.length - 1;
+    return !this.document?.is_stepper || this.currentStepOrdinal === this.visibleSteps.length;
+  }
+  private sectionElement(sectionId: string): HTMLElement | undefined {
+    return Array.from(this.host.nativeElement.querySelectorAll<HTMLElement>('.section-anchor'))
+      .find(element => element.id === this.sectionPrefix + sectionId);
+  }
+  scrollToSection(sectionId: string) {
+    if (!this.visibleSections.some(section => section.id === sectionId)) return;
+    const el = this.sectionElement(sectionId);
+    if (!el) return;
+    this.ctx.set_section_property(sectionId, 'collapsed', false);
+    const heading = el.querySelector<HTMLElement>('h3') || el;
+    heading.setAttribute('tabindex', '-1'); heading.focus({ preventScroll: true });
+    this.measureNavigation();
+    el.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: 'start' });
+    this.activeSectionId = sectionId;
+  }
+  private scrollContainer(): HTMLElement | null {
+    let parent = this.host.nativeElement.parentElement;
+    while (parent) {
+      if (/(auto|scroll)/.test(getComputedStyle(parent).overflowY)) return parent;
+      parent = parent.parentElement;
+    }
+    return null;
+  }
+  private measureNavigation() {
+    const navigation = this.host.nativeElement.querySelector<HTMLElement>('.vf-flow-navigation');
+    this.host.nativeElement.style.setProperty('--vf-local-anchor-offset', `${navigation?.getBoundingClientRect().height || 0}px`);
+  }
+  private scheduleNavigation(focusStep = false) {
+    if (!this.viewReady) return;
+    if (this.navigationFrame) cancelAnimationFrame(this.navigationFrame);
+    this.zone.runOutsideAngular(() => {
+      this.navigationFrame = requestAnimationFrame(() => {
+        this.navigationFrame = 0; this.measureNavigation();
+        if (focusStep) {
+          const title = this.host.nativeElement.querySelector<HTMLElement>('.vf-current-step-title');
+          title?.focus({ preventScroll: true });
+          this.host.nativeElement.querySelector('.vf-flow-navigation')?.scrollIntoView({ block: 'start', behavior: 'instant' });
+        }
+        if (this.pendingInvalidField) {
+          const group = Array.from(this.host.nativeElement.querySelectorAll<HTMLElement>('[data-vf-field]'))
+            .find(element => element.dataset['vfField'] === this.pendingInvalidField);
+          const input = group?.querySelector<HTMLElement>('input:not([disabled]),textarea:not([disabled]),select:not([disabled]),button:not([disabled]),[contenteditable="true"]');
+          if (input) {
+            this.markFieldsSubmitted(); input.focus({ preventScroll: true });
+            group!.scrollIntoView({ block: 'start', behavior: 'instant' }); this.pendingInvalidField = null;
+          }
+        }
+        this.onWindowScroll();
+      });
+    });
+  }
+  /** Also called for ancestor scrolling when the renderer is embedded in a panel. */
+  onWindowScroll() {
+    if (!this.sectionNavigationEnabled) return;
+    const root = this.scrollContainer();
+    const top = root?.getBoundingClientRect().top || 0;
+    const bottom = root?.getBoundingClientRect().bottom || window.innerHeight;
+    const bar = this.host.nativeElement.querySelector('.vf-flow-navigation')?.getBoundingClientRect();
+    const threshold = Math.max(top, bar?.bottom || top) + 24;
+    let current = this.visibleSections[0]?.id || null;
+    for (const section of this.visibleSections) {
+      const el = this.sectionElement(section.id);
+      if (el && el.getBoundingClientRect().top <= threshold) current = section.id;
+    }
+    const card = this.host.nativeElement.querySelector('.vf-form-card')?.getBoundingClientRect();
+    if (card && card.top < top && card.bottom <= bottom + 2) current = this.visibleSections.at(-1)?.id || current;
+    if (current !== this.activeSectionId) this.zone.run(() => { this.activeSectionId = current; });
+  }
+  ngAfterViewInit() {
+    this.viewReady = true;
+    this.zone.runOutsideAngular(() => {
+      this.host.nativeElement.ownerDocument.addEventListener('scroll', this.ancestorScroll, true);
+      if (typeof ResizeObserver !== 'undefined') {
+        this.navigationResize = new ResizeObserver(() => this.scheduleNavigation());
+        const nav = this.host.nativeElement.querySelector('.vf-flow-navigation');
+        if (nav) this.navigationResize.observe(nav);
+      }
+    });
+    this.scheduleNavigation();
   }
 
   getSubmitActionConfig() {
@@ -745,9 +771,12 @@ export class VfRenderer implements OnInit, OnChanges, OnDestroy {
     }, { allowSignalWrites: true });
 
     effect(() => {
-      // Reset active section when stepper index changes
-      this.ctx.currentStepIndex();
-      this.activeSectionId = null;
+      const step = this.ctx.currentStepIndex();
+      const changed = this.previousStep !== null && this.previousStep !== step;
+      this.previousStep = step;
+      this.visibleSections;
+      if (changed) this.activeSectionId = null;
+      this.scheduleNavigation(changed);
     });
   }
 
@@ -757,6 +786,9 @@ export class VfRenderer implements OnInit, OnChanges, OnDestroy {
   }
 
   ngOnChanges(changes: SimpleChanges) {
+    if (changes['document'] && !changes['document'].firstChange) {
+      this.initForm(); this.initializeRuntimeContext(true); this.scheduleNavigation(); return;
+    }
     if (changes['runFormScripts'] && !changes['runFormScripts'].firstChange) {
       this.initializeRuntimeContext(true);
       return;
@@ -794,6 +826,10 @@ export class VfRenderer implements OnInit, OnChanges, OnDestroy {
   }
 
   ngOnDestroy() {
+    this.viewReady = false;
+    this.host.nativeElement.ownerDocument.removeEventListener('scroll', this.ancestorScroll, true);
+    this.navigationResize?.disconnect();
+    if (this.navigationFrame) cancelAnimationFrame(this.navigationFrame);
     this.ctx.destroy();
   }
 
@@ -880,16 +916,19 @@ export class VfRenderer implements OnInit, OnChanges, OnDestroy {
   }
 
   validateForm(triggerValidateHook: boolean = true): boolean {
-    const invalidFields = this.collectValidationErrors(this.getAllSections());
+    const sections = this.document.is_stepper ? this.visibleSteps.flatMap(item => item.step.sections) : this.getAllSections();
+    const invalidFields = this.collectValidationErrors(sections);
     if (invalidFields.length > 0) {
       this.validationErrors = [...new Set(invalidFields)];
       this.markFieldsSubmitted();
       this.utils.show_alert('Please review the highlighted fields and try again.', 'error');
       this.formError.emit(this.validationErrors);
+      this.revealValidationError();
       return false;
     }
 
     this.validationErrors = [];
+    this.pendingInvalidField = null;
 
     if (triggerValidateHook) {
       this.ctx.begin_validation_hook();
@@ -904,6 +943,17 @@ export class VfRenderer implements OnInit, OnChanges, OnDestroy {
     }
 
     return true;
+  }
+
+  private revealValidationError() {
+    const field = this.validationErrors[0]?.split('.')[0];
+    if (!field) return;
+    this.pendingInvalidField = field;
+    if (this.document.is_stepper) {
+      const owner = this.visibleSteps.find(item => item.step.sections.some(section => section.columns.some(column => column.fields.some(item => item.fieldname === field))));
+      if (owner && owner.index !== this.ctx.currentStepIndex()) this.ctx.go_to_step(owner.index);
+    }
+    this.scheduleNavigation();
   }
 
   nextStepWithValidation() {
@@ -922,9 +972,11 @@ export class VfRenderer implements OnInit, OnChanges, OnDestroy {
       this.markFieldsSubmitted();
       this.utils.show_alert('Please review the highlighted fields and try again.', 'error');
       this.formError.emit(this.validationErrors);
+      this.revealValidationError();
       return false;
     }
     this.validationErrors = [];
+    this.pendingInvalidField = null;
     return true;
   }
 
@@ -1321,6 +1373,7 @@ export class VfRenderer implements OnInit, OnChanges, OnDestroy {
 
   clearValidationErrors() {
     this.validationErrors = [];
+    this.pendingInvalidField = null;
   }
 
   describeFieldError(path: string) {

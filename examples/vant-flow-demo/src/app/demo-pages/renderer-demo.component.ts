@@ -119,7 +119,7 @@ import { DETACHED_CLIENT_SCRIPT, EXAMPLE_DOCUMENT } from './example-data';
               <div class="flex items-center justify-between px-3.5 py-3 rounded-2xl bg-white border border-zinc-200 hover:border-zinc-300 transition-all">
                 <div class="flex flex-col">
                   <span class="text-[11px] font-bold text-zinc-700 tracking-tight">Section Navigator</span>
-                  <span class="text-[9px] text-zinc-400 font-medium">Sticky sidebar for sections</span>
+                  <span class="text-[9px] text-zinc-400 font-medium">Compact section picker</span>
                 </div>
                 <button type="button" (click)="showSectionNavigator = !showSectionNavigator"
                   class="relative w-9 h-5 rounded-full transition-colors duration-200 focus:outline-none flex-shrink-0"
