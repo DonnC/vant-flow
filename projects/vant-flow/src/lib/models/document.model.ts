@@ -49,6 +49,36 @@ export type VfMediaResolver = (
   context: VfMediaResolverContext
 ) => Promise<VfMediaResolverResult> | VfMediaResolverResult;
 
+/**
+ * What a form holds for a Password field once a secret handler is set: whether a value exists, never the value.
+ * `ref`, `updatedAt` and `hint` are the host's to fill (for example a staged reference and "•••• 4821").
+ */
+export interface VfSecretState {
+  isSet: boolean;
+  ref?: string;
+  updatedAt?: string;
+  hint?: string;
+}
+
+export interface VfSecretContext {
+  field: DocumentField;
+  fieldname: string;
+  currentValue: VfSecretState | null;
+  /** Set when the field is a column of a table field. */
+  table?: { fieldname: string; rowIndex: number };
+  formMetadata?: any;
+  frm: VfFormContext;
+}
+
+/**
+ * Host-owned storage for Password fields. Without a handler a Password field keeps its plain string value,
+ * as before. With one, the typed value goes only to `save` and the form keeps the returned VfSecretState.
+ */
+export interface VfSecretHandler {
+  save(value: string, context: VfSecretContext): Promise<VfSecretState> | VfSecretState;
+  clear?(context: VfSecretContext): Promise<VfSecretState | null> | VfSecretState | null;
+}
+
 export interface VfLinkFieldMapping {
   id: string;
   title: string;

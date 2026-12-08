@@ -1,6 +1,7 @@
 import { FormGroup, Validators } from '@angular/forms';
 import { WritableSignal, signal, Injectable } from '@angular/core';
-import { DEFAULT_FORM_ACTIONS, DocumentField, DocumentSection, DocumentDefinition, FormActionButton, FormActionsConfig, VfButtonActionContext, VfLinkDataSource, VfLinkRequestObserver, VfMediaHandler, VfMediaResolver } from '../models/document.model';
+import { DEFAULT_FORM_ACTIONS, DocumentField, DocumentSection, DocumentDefinition, FormActionButton, FormActionsConfig, VfButtonActionContext, VfLinkDataSource, VfLinkRequestObserver, VfMediaHandler, VfSecretHandler, VfMediaResolver } from '../models/document.model';
+import { toSecretFormValue } from '../secret-field';
 import { VfUtilityService } from './app-utility.service';
 import { VfBuilderState } from './builder-state.service';
 
@@ -26,6 +27,7 @@ export class VfFormContext {
 
     public metadata?: any;
     public mediaHandler?: VfMediaHandler;
+    public secretHandler?: VfSecretHandler;
     public mediaResolver?: VfMediaResolver;
     public linkDataSource?: VfLinkDataSource;
     public linkRequestObserver?: VfLinkRequestObserver;
@@ -120,7 +122,11 @@ export class VfFormContext {
         this.trigger('print');
     }
 
-    prompt(fields: DocumentField[], callback?: (values: any) => void, title?: string, read_only: boolean = false) {
+    /**
+     * Script dialogs collect one-off input, so their Password fields stay plain strings for the script to use.
+     * The renderer passes a secret handler only when the dialog edits stored record data (table rows).
+     */
+    prompt(fields: DocumentField[], callback?: (values: any) => void, title?: string, read_only: boolean = false, secretHandler?: VfSecretHandler) {
         return this.appUtility.prompt(
             fields,
             title,
@@ -130,7 +136,8 @@ export class VfFormContext {
             this.mediaResolver,
             this.linkDataSource,
             this.linkRequestObserver,
-            this.metadata
+            this.metadata,
+            secretHandler
         ).then((values: any) => {
             if (values && callback) callback(values);
             return values ?? null;
@@ -513,14 +520,22 @@ export class VfFormContext {
     set_value(fieldnameOrObj: string | Record<string, any>, value?: any) {
         if (typeof fieldnameOrObj === 'object' && fieldnameOrObj !== null) {
             Object.entries(fieldnameOrObj).forEach(([fieldname, val]) => {
+                val = this.guardSecretValue(fieldname, val);
                 this.formData[fieldname] = val;
                 this.triggerChange(fieldname, val);
             });
         } else if (typeof fieldnameOrObj === 'string') {
+            value = this.guardSecretValue(fieldnameOrObj, value);
             this.formData[fieldnameOrObj] = value;
             this.triggerChange(fieldnameOrObj, value);
         }
         this.valueUpdateSignal.update(n => n + 1);
+    }
+
+    /** Scripts cannot put a plain value into a Password field once the host owns secret storage. */
+    private guardSecretValue(fieldname: string, value: any) {
+        if (!this.secretHandler || this.fieldSignals.get(fieldname)?.()?.fieldtype !== 'Password') return value;
+        return toSecretFormValue(value);
     }
 
     // ── Internal Helpers for Renderer ──────────────────────────

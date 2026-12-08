@@ -1,7 +1,7 @@
 import { Component, Input, Output, EventEmitter, ViewChildren, QueryList } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { DocumentField, VfLinkDataSource, VfLinkRequestObserver, VfMediaHandler, VfMediaResolver } from '../models/document.model';
+import { DocumentField, VfLinkDataSource, VfLinkRequestObserver, VfMediaHandler, VfMediaResolver, VfSecretHandler } from '../models/document.model';
 import { VfFormContext } from '../services/form-context';
 import { VfField } from './form-field.component';
 import { VfUiPrimitivesModule } from '../ui/ui-primitives.module';
@@ -28,6 +28,7 @@ import { VfIconButton } from './shared/icon-button.component';
               [readOnly]="field.read_only || readOnly"
               [mediaHandler]="mediaHandler ? contextualMediaHandler : undefined"
               [mediaResolver]="mediaResolver ? contextualMediaResolver : undefined"
+              [secretHandler]="secretHandler ? contextualSecretHandler : undefined"
               [linkDataSource]="linkDataSource"
               [linkRequestObserver]="linkRequestObserver"
               [formMetadata]="formMetadata"
@@ -61,12 +62,17 @@ export class VfPromptModal {
   @Input() readOnly: boolean = false;
   @Input() mediaHandler?: VfMediaHandler;
   @Input() mediaResolver?: VfMediaResolver;
+  @Input() secretHandler?: VfSecretHandler;
   @Input() linkDataSource?: VfLinkDataSource;
   @Input() linkRequestObserver?: VfLinkRequestObserver;
   @Input() formMetadata?: any;
   @Input() frm!: VfFormContext;
   readonly contextualMediaHandler: VfMediaHandler = (payload, context) => this.mediaHandler!(payload, { ...context, frm: this.frm });
   readonly contextualMediaResolver: VfMediaResolver = (media, context) => this.mediaResolver!(media, { ...context, frm: this.frm });
+  readonly contextualSecretHandler: VfSecretHandler = {
+    save: (value, context) => this.secretHandler!.save(value, { ...context, frm: this.frm }),
+    clear: context => this.secretHandler!.clear ? this.secretHandler!.clear({ ...context, frm: this.frm }) : null
+  };
   @Output() result = new EventEmitter<Record<string, any> | null>();
 
   @ViewChildren(VfField) fieldComponents!: QueryList<VfField>;

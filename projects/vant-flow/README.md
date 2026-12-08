@@ -211,6 +211,23 @@ Bind it from your component with `(formReady)="configureForm($event)"`. Other AP
 | Open a linked record | `provideVfFlow({ linkHref: ... })` |
 | Upload attachments/signatures | `mediaHandler` |
 | Resolve private media for preview/download | `mediaResolver` |
+| Store Password fields securely | `secretHandler` |
+
+#### Password fields and `secretHandler`
+
+Without a handler a Password field keeps a plain string, as before. With one, the typed value goes only to your `save` callback, the input is wiped, and the form keeps a `VfSecretState` (`{ isSet, ref?, updatedAt?, hint? }`) instead. Form data, `formChange`, `formAction`, scripts and read-only views never see the value. A plain string arriving in initial data or from `frm.set_value` is dropped and treated as "set".
+
+```ts
+secretHandler: VfSecretHandler = {
+  save: async (value, context) => {
+    const { ref } = await firstValueFrom(this.http.post<{ ref: string }>('/api/secrets/stage', { value, field: context.fieldname }));
+    return { isSet: true, ref };   // the record save binds the reference server-side
+  },
+  clear: () => ({ isSet: false })  // saving the record with an empty value clears it
+};
+```
+
+Your handler owns encryption, storage, access control and audit. Send existing secrets to the form as `{ isSet: true }`, never the value. Inside tables, `context.table` gives the column's table field and row index.
 
 The host implements storage and transport. Vant Flow does not supply an identity service, database or approval engine. Field metadata such as `unique` and `indexed` does not create database constraints.
 
