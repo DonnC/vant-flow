@@ -56,8 +56,7 @@ export const EXAMPLE_DOCUMENT: DocumentDefinition = {
                             "id": "f_lab_key",
                             "fieldname": "lab_access_key",
                             "fieldtype": "Password",
-                            "label": "Lab Access Key",
-                            "description": "Stored by the host through the secret handler"
+                            "label": "Lab Access Key"
                         }
                     ]
                 }
