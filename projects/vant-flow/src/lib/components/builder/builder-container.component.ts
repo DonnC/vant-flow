@@ -1,4 +1,4 @@
-import { Component, computed, inject, HostListener, OnInit, OnChanges, OnDestroy, SimpleChanges, signal, effect, Input, Output, EventEmitter } from '@angular/core';
+import { Component, computed, inject, HostListener, OnInit, OnChanges, OnDestroy, SimpleChanges, signal, effect, untracked, Input, Output, EventEmitter } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { CdkDrag, CdkDropList, DragDropModule } from '@angular/cdk/drag-drop';
@@ -10,6 +10,7 @@ import { VfPropertyEditor } from './property-editor.component';
 import { VfScriptEditor } from './script-editor.component';
 import { VfRenderer } from '../form-renderer/form-renderer.component';
 import { DocumentDefinition, VfRuntimeMetadata } from '../../models/document.model';
+import { VfCustomizationConflict, VfCustomizeConfig, VfFormCustomization } from '../../utils/form-customization';
 import { VfUiPrimitivesModule } from '../../ui/ui-primitives.module';
 import { VfDashedAction } from '../shared/dashed-action.component';
 import { VfEmptyState } from '../shared/empty-state.component';
@@ -32,7 +33,9 @@ type RightTab = 'properties' | 'script';
   template: `
   <div class="flex flex-col h-full bg-vf-neutral-100 overflow-hidden">
     <!-- ── Top Toolbar ─────────────────────────────────────── -->
-    <header class="z-30 h-12 bg-vf-surface border-b border-vf-neutral-200 flex items-center px-4 gap-3 shrink-0 shadow-sm">
+    <header class="z-30 h-12 border-b flex items-center px-4 gap-3 shrink-0 shadow-sm"
+      [ngClass]="state.isCustomizing() ? 'bg-vf-primary-50 border-vf-primary-200' : 'bg-vf-surface border-vf-neutral-200'"
+      [attr.data-vf-customizing]="state.isCustomizing() ? 'true' : null">
       <!-- Logo / Title -->
       <div class="flex items-center" role="img" aria-label="Vant Flow" title="Vant Flow">
         <div class="w-7 h-7 rounded-md bg-vf-primary-600 flex items-center justify-center shrink-0">
@@ -42,6 +45,22 @@ type RightTab = 'properties' | 'script';
         </div>
       </div>
 
+      @if (state.customize(); as config) {
+        <!-- Customize banner -->
+        <div class="flex items-center gap-2 min-w-0" data-vf-customize-banner>
+          <svg class="text-vf-primary-600 shrink-0" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+          <span class="text-xs font-bold uppercase tracking-wider text-vf-primary-700">Customizing</span>
+          <span class="text-sm font-semibold text-vf-neutral-800 truncate">{{ config.title || state.document().name }}</span>
+          <span class="vf-custom-badge text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-vf-primary-600 text-white" [title]="config.owner">{{ config.label || config.owner }}</span>
+          @if (state.customizeConflicts().length) {
+            <span class="flex items-center gap-1 text-xs font-semibold text-vf-warning-700 px-2 py-0.5 rounded-full bg-vf-warning-100"
+              data-vf-customize-conflicts [title]="conflictSummary()">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+              {{ state.customizeConflicts().length }}
+            </span>
+          }
+        </div>
+      } @else {
       <!-- Document Name edit -->
       <input
         class="text-sm font-medium bg-transparent border-none outline-none text-vf-neutral-700 w-48
@@ -50,6 +69,7 @@ type RightTab = 'properties' | 'script';
         (ngModelChange)="state.setDocumentName($event)"
         placeholder="Document Name"
       >
+      }
 
       <div class="flex-1"></div>
 
@@ -88,6 +108,11 @@ type RightTab = 'properties' | 'script';
         </button>
       </div>
 
+      @if (state.isCustomizing()) {
+        <vf-icon-button title="Exit customize" (pressed)="exitCustomize.emit()" data-vf-exit-customize>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </vf-icon-button>
+      } @else {
       <!-- Import / Export -->
       <div class="flex items-center gap-2">
         <button (click)="showImport = !showImport" class="vf-btn vf-btn--ghost vf-btn--sm gap-1.5" [class.bg-vf-neutral-100]="showImport">
@@ -99,6 +124,7 @@ type RightTab = 'properties' | 'script';
           Export
         </button>
       </div>
+      }
     </header>
 
     <!-- Global Import Overlay -->
@@ -139,6 +165,7 @@ type RightTab = 'properties' | 'script';
           [style.width.px]="leftSidebarVisible() ? 208 : 0"
         >
           <!-- Form Settings Trigger -->
+          @if (!state.isCustomizing()) {
           <div class="px-3 py-4 border-b border-vf-neutral-100 shrink-0">
             <button 
               (click)="state.selectFormSettings()"
@@ -157,6 +184,7 @@ type RightTab = 'properties' | 'script';
               <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" class="opacity-40"><polyline points="9 18 15 12 9 6"/></svg>
             </button>
           </div>
+          }
 
           <vf-palette class="flex-1 overflow-hidden" [connectedLists]="allColumnIds()"></vf-palette>
           
@@ -202,12 +230,14 @@ type RightTab = 'properties' | 'script';
                       <span class="text-[10px] font-mono text-vf-neutral-400 w-4">{{ i + 1 }}</span>
                       <span class="text-xs font-medium truncate" [class.text-vf-primary-600]="state.selectedStepId() === step.id">{{ step.title }}</span>
                     </div>
+                    @if (!state.isCustomizing()) {
                     <vf-icon-button (pressed)="state.removeStep(step.id); $event.stopPropagation()" class="opacity-0 group-hover:opacity-100 transition-opacity" tone="danger">
                       <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
                     </vf-icon-button>
+                    }
                   </div>
                 }
-                <button (click)="state.addStep()" class="mt-2 text-[10px] font-bold text-vf-primary-500 hover:text-vf-primary-600 px-2 flex items-center gap-1">
+                <button (click)="state.addStep()" [hidden]="state.isCustomizing()" class="mt-2 text-[10px] font-bold text-vf-primary-500 hover:text-vf-primary-600 px-2 flex items-center gap-1">
                   <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
                   ADD STEP
                 </button>
@@ -421,10 +451,19 @@ export class VfBuilder implements OnInit, OnChanges, OnDestroy {
   /** Controls whether the form script editor tab is available in builder mode. Defaults to true. */
   @Input() showScriptEditor = true;
 
+  /** Turns on customize mode: the original form is locked and only this owner's fields and sections change. */
+  @Input() customize?: VfCustomizeConfig | null;
+  /** This owner's saved customization, composed on top of `initialSchema` in customize mode. Its fieldnames are fixed. */
+  @Input() customization?: VfFormCustomization | null;
+
   /** Emitted whenever the form schema is modified in the builder. */
   @Output() schemaChange = new EventEmitter<DocumentDefinition>();
   /** Emitted whenever the active client script changes. */
   @Output() clientScriptChange = new EventEmitter<string>();
+  /** Customize mode: the owner's whole customization, emitted on every change. */
+  @Output() customizationChange = new EventEmitter<VfFormCustomization>();
+  /** Customize mode: the exit icon was pressed. */
+  @Output() exitCustomize = new EventEmitter<void>();
 
   state = inject(VfBuilderState);
   utils = inject(VfUtilityService);
@@ -443,6 +482,10 @@ export class VfBuilder implements OnInit, OnChanges, OnDestroy {
   sidebarWidth = signal(288);
   isResizing = signal(false);
   private schemaStabilizeHandle: number | null = null;
+  private lastCustomization: string | null = null;
+  private lastBase: string | null = null;
+
+  conflictSummary = computed(() => this.state.customizeConflicts().map(describeConflict).join('\n'));
   private readonly addSectionListener = () => this.addSection();
 
   constructor() {
@@ -454,10 +497,19 @@ export class VfBuilder implements OnInit, OnChanges, OnDestroy {
       }
     }, { allowSignalWrites: true });
 
-    // Emit schema changes to parent
+    // Emit schema changes to parent; in customize mode, emit the owner's customization instead
     effect(() => {
       const doc = this.state.document();
-      this.schemaChange.emit(doc);
+      if (!this.state.isCustomizing()) {
+        this.schemaChange.emit(doc);
+        return;
+      }
+      const customization = untracked(() => this.state.currentCustomization());
+      const serialized = JSON.stringify(customization);
+      if (customization && serialized !== this.lastCustomization) {
+        this.lastCustomization = serialized;
+        this.customizationChange.emit(customization);
+      }
     });
 
     effect(() => {
@@ -500,9 +552,15 @@ export class VfBuilder implements OnInit, OnChanges, OnDestroy {
   }
 
   ngOnChanges(changes: SimpleChanges) {
-    if (changes['initialSchema'] && changes['initialSchema'].currentValue) {
+    if (changes['customize'] || changes['customization']) {
+      // Re-compose when the host switches customize mode or passes back a saved customization (its names become fixed).
+      this.applyInitialSchema(this.initialSchema, true);
+    } else if (changes['initialSchema'] && changes['initialSchema'].currentValue) {
       const nextSchema = changes['initialSchema'].currentValue as DocumentDefinition;
-      if (!this.isSameDocument(this.state.document(), nextSchema)) {
+      const changed = this.customize
+        ? JSON.stringify(nextSchema) !== this.lastBase
+        : !this.isSameDocument(this.state.document(), nextSchema);
+      if (changed) {
         this.applyInitialSchema(nextSchema);
       }
     }
@@ -594,22 +652,40 @@ export class VfBuilder implements OnInit, OnChanges, OnDestroy {
     };
   }
 
-  private applyInitialSchema(schema?: DocumentDefinition) {
+  private applyInitialSchema(schema?: DocumentDefinition, keepSelection = false) {
     if (!schema) {
       return;
     }
 
-    const cloned = this.cloneDocument(schema);
+    const selectedFieldname = keepSelection ? this.state.selectedField()?.fieldname : undefined;
+    this.lastBase = JSON.stringify(schema);
+    let effective = schema;
+    if (this.customize) {
+      effective = this.state.startCustomizing(schema, this.customize, this.customization);
+      this.lastCustomization = JSON.stringify(this.state.currentCustomization());
+      this.state.mode.set('builder');
+    } else if (this.state.isCustomizing()) {
+      this.state.stopCustomizing();
+      this.lastCustomization = null;
+    }
+
+    const cloned = this.cloneDocument(effective);
     this.state.document.set(cloned);
     this.state.resetAutoFieldnameTracking();
     this.state.selectedFieldId.set(null);
     this.state.selectedSectionId.set(null);
     this.state.showFormSettings.set(false);
     this.state.selectedStepId.set(cloned.is_stepper ? (cloned.steps?.[0]?.id ?? null) : null);
+    if (selectedFieldname) {
+      const reselect = (cloned.is_stepper ? (cloned.steps ?? []).flatMap(step => step.sections) : cloned.sections)
+        .flatMap(section => section.columns.flatMap(column => column.fields))
+        .find(field => field.fieldname === selectedFieldname);
+      if (reselect) this.state.selectField(reselect.id);
+    }
 
     this.clearSchemaStabilizeHandle();
     const applyStableClone = () => {
-      this.state.document.set(this.cloneDocument(schema));
+      this.state.document.set(this.cloneDocument(effective));
     };
 
     if (typeof requestAnimationFrame === 'function') {
@@ -677,3 +753,11 @@ export class VfBuilder implements OnInit, OnChanges, OnDestroy {
   }
 }
 
+function describeConflict(conflict: VfCustomizationConflict): string {
+  switch (conflict.kind) {
+    case 'missing-anchor': return `${conflict.id}: '${conflict.anchor}' is gone; placed at the end`;
+    case 'duplicate-name': return `${conflict.id}: '${conflict.fieldname}' already exists; skipped`;
+    case 'duplicate-id': return `${conflict.id}: id already exists; skipped`;
+    case 'base-changed': return `${conflict.owner}: made for ${conflict.expected}, form is now ${conflict.actual}`;
+  }
+}

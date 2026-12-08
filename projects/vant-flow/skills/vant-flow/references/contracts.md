@@ -165,6 +165,12 @@ export interface DocumentField {
   data_group?: string; // Optional: nested object path (e.g. "user.profile")
   link_config?: VfLinkFieldConfig;
   attach_config?: VfAttachFieldConfig;
+  custom?: VfCustomMarker; // Set by composeForm on fields added by a customization
+}
+
+export interface VfCustomMarker {
+  owner: string;
+  label?: string;
 }
 
 export interface DocumentColumn {
@@ -182,6 +188,7 @@ export interface DocumentSection {
   collapsed?: boolean;
   columns_count?: number;
   columns: DocumentColumn[];
+  custom?: VfCustomMarker; // Set by composeForm on sections added by a customization
 }
 
 export interface DocumentStep {
@@ -607,8 +614,12 @@ type RightTab = 'properties' | 'script';
 @Input() detachedClientScript?: string | null;
 @Input() useDetachedClientScript = false;
 @Input() showScriptEditor = true;
+@Input() customize?: VfCustomizeConfig | null;
+@Input() customization?: VfFormCustomization | null;
 @Output() schemaChange = new EventEmitter<DocumentDefinition>();
 @Output() clientScriptChange = new EventEmitter<string>();
+@Output() customizationChange = new EventEmitter<VfFormCustomization>();
+@Output() exitCustomize = new EventEmitter<void>();
 state = inject(VfBuilderState);
 utils = inject(VfUtilityService);
 rightTab: RightTab = 'properties';
@@ -623,6 +634,7 @@ leftSidebarVisible = signal(true);
 rightSidebarVisible = signal(true);
 sidebarWidth = signal(288);
 isResizing = signal(false);
+conflictSummary = computed(() => this.state.customizeConflicts().map(describeConflict).join('\n'));
 allColumnIds = computed(() => {
     const doc = this.state.document();
     if (!doc.is_stepper) {
@@ -709,6 +721,8 @@ export * from './lib/secret-field';
 export * from './lib/ui/ui-primitives.module';
 
 export * from './lib/utils/script-editor-support';
+
+export * from './lib/utils/form-customization';
 ```
 
 ## projects/vant-flow/baobab/src/public-api.ts

@@ -167,6 +167,13 @@ export interface DocumentField {
   data_group?: string; // Optional: nested object path (e.g. "user.profile")
   link_config?: VfLinkFieldConfig;
   attach_config?: VfAttachFieldConfig;
+  custom?: VfCustomMarker; // Set by composeForm on fields added by a customization
+}
+
+/** Marks a field or section that a customization added on top of the original form. */
+export interface VfCustomMarker {
+  owner: string;
+  label?: string;
 }
 
 export interface DocumentColumn {
@@ -184,6 +191,7 @@ export interface DocumentSection {
   collapsed?: boolean;
   columns_count?: number;
   columns: DocumentColumn[];
+  custom?: VfCustomMarker; // Set by composeForm on sections added by a customization
 }
 
 export interface DocumentStep {

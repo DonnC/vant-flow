@@ -179,5 +179,54 @@ describe('VfBuilder', () => {
 
     expect(component.state.showFormSettings()).toBeTrue();
   });
-});
 
+  describe('customize mode', () => {
+    beforeEach(() => {
+      component.customize = { owner: 'hr', label: 'HR', fieldnamePrefix: 'custom_hr_', title: 'Order' };
+      component.customization = {
+        owner: 'hr',
+        fields: [{ field: { id: 'custom_hr_branch', fieldname: 'custom_hr_branch', fieldtype: 'Data', label: 'Branch' }, placement: { after: 'status' } }]
+      };
+    });
+
+    it('shows the customize banner, badges and locks, and hides form-level tools', () => {
+      fixture.detectChanges();
+      const host: HTMLElement = fixture.nativeElement;
+
+      expect(host.querySelector('[data-vf-customize-banner]')?.textContent).toContain('Order');
+      expect(host.querySelector('[data-vf-customize-banner] .vf-custom-badge')?.textContent?.trim()).toBe('HR');
+      expect(host.querySelectorAll('vf-canvas-column [data-vf-locked]').length).toBe(1);
+      expect(host.querySelector('vf-canvas-column .vf-custom-badge')?.textContent?.trim()).toBe('HR');
+      expect(host.textContent).not.toContain('Form Settings');
+      expect(host.textContent).not.toContain('Import');
+    });
+
+    it('emits the customization on change, not the schema', () => {
+      const schemas: unknown[] = [];
+      const customizations: any[] = [];
+      component.schemaChange.subscribe(value => schemas.push(value));
+      component.customizationChange.subscribe(value => customizations.push(value));
+      fixture.detectChanges();
+      fixture.detectChanges();
+      expect(customizations.length).toBe(0);
+
+      const added = component.state.addField('section_1', 'column_1', 'Check');
+      fixture.detectChanges();
+
+      expect(schemas.length).toBe(0);
+      expect(customizations.length).toBe(1);
+      expect(customizations[0].fields.map((entry: any) => entry.field.fieldname)).toEqual(['custom_hr_branch', added.fieldname]);
+      expect(added.fieldname.startsWith('custom_hr_')).toBeTrue();
+    });
+
+    it('emits exit from the banner', () => {
+      let exited = false;
+      component.exitCustomize.subscribe(() => (exited = true));
+      fixture.detectChanges();
+
+      (fixture.nativeElement.querySelector('[data-vf-exit-customize] button') ?? fixture.nativeElement.querySelector('[data-vf-exit-customize]')).click();
+
+      expect(exited).toBeTrue();
+    });
+  });
+});

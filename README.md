@@ -162,6 +162,41 @@ Import `VfBuilder` into your standalone component's `imports`, then bind the sam
 
 Persist `schemaChange` in your own storage. The builder and renderer both use `DocumentDefinition`.
 
+#### Customizing a form you do not own
+
+A customization adds fields and sections to an existing form without editing it. Several owners can customize the same form; each one's additions are kept apart and applied in the order you give.
+
+```ts
+import { composeForm, VfFormCustomization } from 'vant-flow';
+
+const hr: VfFormCustomization = {
+  owner: 'hr',
+  label: 'HR',
+  fields: [
+    { field: { id: 'custom_hr_branch', fieldname: 'custom_hr_branch', fieldtype: 'Link', label: 'Branch', options: 'Branch' },
+      placement: { after: 'email' } }
+  ]
+};
+
+const { document, conflicts } = composeForm(userForm, [hr, payroll]);
+```
+
+Fields are placed `after` or `before` another field's fieldname, or at the end of a `column`. Sections are placed `after` or `before` a section id, or in a `step`. If an anchor is gone, the field goes to the end of the form; if a name or id is taken, it is skipped. Both cases are reported in `conflicts`, and nothing is dropped silently.
+
+To edit one owner's customization visually, put the builder in customize mode:
+
+```html
+<vf-builder
+  [initialSchema]="userForm"
+  [customize]="{ owner: 'hr', label: 'HR', fieldnamePrefix: 'custom_hr_', customizations: [savedHr, payroll] }"
+  [customization]="savedHr"
+  (customizationChange)="draft = $event"
+  (exitCustomize)="close()"
+></vf-builder>
+```
+
+`customizations` lists every owner in the order they apply, so a later owner can anchor on an earlier one. The original fields and other owners' fields are locked. They can be selected and anchored to, but not edited, moved or removed. New fields get the prefix, and the fieldnames in `[customization]` can no longer change, so bind it to the saved copy, not to every emitted draft. `customizationChange` emits the whole customization. Custom field ids equal their fieldnames.
+
 ## Core concepts
 
 ```mermaid

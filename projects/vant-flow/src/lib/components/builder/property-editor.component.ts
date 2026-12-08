@@ -176,11 +176,17 @@ interface DocumentOption {
       </div>
     }
     @else if (field()) {
-      <div class="flex-1 overflow-y-auto px-4 py-4 space-y-4">
+      <fieldset class="flex-1 min-w-0 m-0 border-0 overflow-y-auto px-4 py-4 space-y-4" [disabled]="!state.canEditField(field()!.id)" data-vf-field-properties>
         <!-- Field Type Badge -->
         <div class="flex items-center gap-2">
           <span class="vf-badge">{{ field()!.fieldtype }}</span>
-          <span class="text-xs text-vf-neutral-400 font-mono">{{ field()!.id }}</span>
+          <span class="text-xs text-vf-neutral-400 font-mono truncate">{{ state.isCustomizing() ? field()!.fieldname : field()!.id }}</span>
+          @if (field()!.custom) {
+            <span class="vf-custom-badge text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-vf-primary-600 text-white" [title]="field()!.custom!.owner">{{ field()!.custom!.label || field()!.custom!.owner }}</span>
+          }
+          @if (!state.canEditField(field()!.id)) {
+            <svg class="text-vf-neutral-400" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" role="img" aria-label="Locked"><title>Locked</title><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+          }
         </div>
 
         @if (fieldTypeDescription()) {
@@ -198,7 +204,7 @@ interface DocumentOption {
         <!-- Fieldname -->
         <div>
           <label class="vf-label">Fieldname <span class="text-vf-neutral-400 font-normal">(auto-id for scripts)</span></label>
-          <input class="vf-control font-mono" [ngModel]="field()!.fieldname" (ngModelChange)="update('fieldname', $event)">
+          <input class="vf-control font-mono" [ngModel]="field()!.fieldname" [disabled]="state.isFieldnameFixed(field()!.id) || !state.canEditField(field()!.id)" (ngModelChange)="update('fieldname', $event)">
         </div>
 
         <!-- Data Group -->
@@ -600,18 +606,23 @@ interface DocumentOption {
         </div>
 
         <!-- Delete field -->
+        @if (state.canEditField(field()!.id)) {
         <button (click)="deleteField()" class="vf-btn vf-btn--danger w-full justify-center mt-2">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <polyline points="3 6 5 6 21 6" /> <path d="M19 6l-1 14H6L5 6" />
           </svg>
           Remove Field
         </button>
-      </div>
+        }
+      </fieldset>
     }
     @else if (section()) {
-      <div class="flex-1 overflow-y-auto px-4 py-4 space-y-4 animate-in fade-in duration-300">
+      <fieldset class="flex-1 min-w-0 m-0 border-0 overflow-y-auto px-4 py-4 space-y-4 animate-in fade-in duration-300" [disabled]="!state.canEditSection(section()!.id)" data-vf-section-properties>
         <div class="flex items-center gap-2">
           <vf-eyebrow label="Section Settings" tone="amber"></vf-eyebrow>
+          @if (!state.canEditSection(section()!.id)) {
+            <svg class="text-vf-neutral-400" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" role="img" aria-label="Locked"><title>Locked</title><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+          }
         </div>
 
         <!-- Label -->
@@ -690,13 +701,15 @@ interface DocumentOption {
         <div class="vf-separator"></div>
 
         <!-- Delete -->
+        @if (state.canEditSection(section()!.id)) {
         <button (click)="deleteSection()" class="vf-btn vf-btn--danger w-full justify-center">
           Remove Section
         </button>
-      </div>
+        }
+      </fieldset>
     }
     @else if (step()) {
-      <div class="flex-1 overflow-y-auto px-4 py-4 space-y-4 animate-in fade-in duration-300">
+      <fieldset class="flex-1 min-w-0 m-0 border-0 overflow-y-auto px-4 py-4 space-y-4 animate-in fade-in duration-300" [disabled]="state.isCustomizing()">
         <div class="flex items-center gap-2">
           <vf-eyebrow label="Step Settings" tone="indigo"></vf-eyebrow>
         </div>
@@ -719,7 +732,7 @@ interface DocumentOption {
         <button (click)="state.removeStep(step()!.id)" class="vf-btn vf-btn--danger w-full justify-center">
           Remove Step
         </button>
-      </div>
+      </fieldset>
     }
   </div>
   `

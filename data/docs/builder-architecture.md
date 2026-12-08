@@ -222,6 +222,26 @@ This is important architecturally because it proves the builder accepts schema f
 - AI-generated scaffolds
 - persisted database records
 
+## Customize Mode
+
+`[customize]` turns the builder into an editor for one owner's additions to a form that someone else owns.
+
+```mermaid
+flowchart LR
+    O[Original form] --> C[composeForm]
+    X[Other owners' customizations] --> C
+    M[This owner's customization] --> C
+    C --> B[Builder: original and other owners locked]
+    B --> E[extractCustomization]
+    E --> H["(customizationChange)"]
+```
+
+- `VfBuilderState.startCustomizing` composes the form and records which fieldnames are fixed.
+- Every mutation checks `canEditField` / `canEditSection`. Original elements and other owners' elements are locked, and step, form-setting, import and script operations do nothing.
+- New fields and sections get `custom: { owner, label }`, and fieldnames get `fieldnamePrefix`.
+- `currentCustomization()` turns custom field ids into their fieldnames, names new sections `<prefix>section_<label>`, and anchors each element to its nearest neighbour: the previous element, otherwise the next element that belongs to someone else, otherwise its column or step. Anchors never form a cycle.
+- The banner shows the title, the owner badge, a conflict count with details on hover, and an exit icon.
+
 ## Builder Outputs
 
 The builder’s primary artifact is a `DocumentDefinition`. That artifact is portable and can be:
