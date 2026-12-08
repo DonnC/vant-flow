@@ -1,0 +1,340 @@
+{
+  "name": "Quality Inspection Report",
+  "module": "Quality Management",
+  "version": "1.0.0",
+  "is_stepper": true,
+  "show_section_navigator": true,
+  "sections": [],
+  "steps": [
+    {
+      "id": "step-0",
+      "title": "Details",
+      "description": "Capture the batch and inspection assignment.",
+      "sections": [
+        {
+          "id": "general",
+          "label": "General information",
+          "columns": [
+            {
+              "id": "general-left",
+              "fields": [
+                {
+                  "id": "f-inspector",
+                  "fieldname": "inspector",
+                  "fieldtype": "Data",
+                  "label": "Lead inspector",
+                  "default": "Morgan Lee",
+                  "mandatory": true
+                }
+              ]
+            },
+            {
+              "id": "general-right",
+              "fields": [
+                {
+                  "id": "f-inspection_date",
+                  "fieldname": "inspection_date",
+                  "fieldtype": "Date",
+                  "label": "Inspection date",
+                  "default": "2026-12-08"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "batch",
+          "label": "Batch details",
+          "columns": [
+            {
+              "id": "batch-left",
+              "fields": [
+                {
+                  "id": "f-batch_id",
+                  "fieldname": "batch_id",
+                  "fieldtype": "Data",
+                  "label": "Batch ID",
+                  "default": "QC-ZW-0042",
+                  "mandatory": true
+                },
+                {
+                  "id": "f-lot_size",
+                  "fieldname": "lot_size",
+                  "fieldtype": "Int",
+                  "label": "Lot size",
+                  "default": 250
+                }
+              ]
+            },
+            {
+              "id": "batch-right",
+              "fields": [
+                {
+                  "id": "f-product",
+                  "fieldname": "product",
+                  "fieldtype": "Data",
+                  "label": "Product",
+                  "default": "Precision housing"
+                },
+                {
+                  "id": "f-shift",
+                  "fieldname": "shift",
+                  "fieldtype": "Select",
+                  "label": "Work shift",
+                  "default": "Morning",
+                  "options": "Morning\nAfternoon\nNight"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "assignment",
+          "label": "Assignment",
+          "columns": [
+            {
+              "id": "assignment-left",
+              "fields": [
+                {
+                  "id": "f-site",
+                  "fieldname": "site",
+                  "fieldtype": "Data",
+                  "label": "Site",
+                  "default": "Main workshop"
+                }
+              ]
+            },
+            {
+              "id": "assignment-right",
+              "fields": [
+                {
+                  "id": "f-team",
+                  "fieldname": "team",
+                  "fieldtype": "Data",
+                  "label": "Assigned team",
+                  "default": "Quality assurance"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "step-1",
+      "title": "Inspection",
+      "description": "Record checks, findings and supporting evidence.",
+      "sections": [
+        {
+          "id": "parameters",
+          "label": "Inspection parameters",
+          "columns": [
+            {
+              "id": "parameters-left",
+              "fields": [
+                {
+                  "id": "f-visual",
+                  "fieldname": "visual",
+                  "fieldtype": "Select",
+                  "label": "Visual inspection",
+                  "default": "Passed",
+                  "options": "Passed\nFailed"
+                },
+                {
+                  "id": "f-quality_score",
+                  "fieldname": "quality_score",
+                  "fieldtype": "Int",
+                  "label": "Quality score",
+                  "default": 98,
+                  "mandatory": true
+                }
+              ]
+            },
+            {
+              "id": "parameters-right",
+              "fields": [
+                {
+                  "id": "f-dimensions",
+                  "fieldname": "dimensions",
+                  "fieldtype": "Select",
+                  "label": "Dimensional accuracy",
+                  "default": "Verified",
+                  "options": "Verified\nNot verified"
+                },
+                {
+                  "id": "f-method",
+                  "fieldname": "method",
+                  "fieldtype": "Data",
+                  "label": "Inspection method",
+                  "default": "Sample inspection"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "defects",
+          "label": "Defect log",
+          "columns": [
+            {
+              "id": "defects-left",
+              "fields": [
+                {
+                  "id": "f-defect",
+                  "fieldname": "defect",
+                  "fieldtype": "Data",
+                  "label": "Defect reference",
+                  "default": "No defects recorded"
+                },
+                {
+                  "id": "f-defect_notes",
+                  "fieldname": "defect_notes",
+                  "fieldtype": "Text",
+                  "label": "Notes",
+                  "default": ""
+                }
+              ]
+            },
+            {
+              "id": "defects-right",
+              "fields": [
+                {
+                  "id": "f-severity",
+                  "fieldname": "severity",
+                  "fieldtype": "Select",
+                  "label": "Severity",
+                  "default": "None",
+                  "options": "None\nMinor\nMajor"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "evidence",
+          "label": "Evidence",
+          "columns": [
+            {
+              "id": "evidence-left",
+              "fields": [
+                {
+                  "id": "f-evidence_ref",
+                  "fieldname": "evidence_ref",
+                  "fieldtype": "Data",
+                  "label": "Evidence reference",
+                  "default": "IMG-QC-0042"
+                }
+              ]
+            },
+            {
+              "id": "evidence-right",
+              "fields": [
+                {
+                  "id": "f-equipment",
+                  "fieldname": "equipment",
+                  "fieldtype": "Data",
+                  "label": "Equipment used",
+                  "default": "Caliper CL-12"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "step-2",
+      "title": "Review",
+      "description": "Review the inspection and complete sign-off.",
+      "sections": [
+        {
+          "id": "review",
+          "label": "Review summary",
+          "columns": [
+            {
+              "id": "review-left",
+              "fields": [
+                {
+                  "id": "f-reviewer",
+                  "fieldname": "reviewer",
+                  "fieldtype": "Data",
+                  "label": "Reviewer",
+                  "default": "Alex Morgan",
+                  "mandatory": true
+                }
+              ]
+            },
+            {
+              "id": "review-right",
+              "fields": [
+                {
+                  "id": "f-decision",
+                  "fieldname": "decision",
+                  "fieldtype": "Select",
+                  "label": "Review decision",
+                  "default": "Accept",
+                  "options": "Accept\nReject"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "declaration",
+          "label": "Declaration",
+          "columns": [
+            {
+              "id": "declaration-left",
+              "fields": [
+                {
+                  "id": "f-declaration",
+                  "fieldname": "declaration",
+                  "fieldtype": "Text",
+                  "label": "Declaration",
+                  "default": "I confirm that the recorded inspection is accurate."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "signoff",
+          "label": "Sign-off",
+          "columns": [
+            {
+              "id": "signoff-left",
+              "fields": [
+                {
+                  "id": "f-signed_by",
+                  "fieldname": "signed_by",
+                  "fieldtype": "Data",
+                  "label": "Signed by",
+                  "default": "Alex Morgan",
+                  "mandatory": true
+                }
+              ]
+            },
+            {
+              "id": "signoff-right",
+              "fields": [
+                {
+                  "id": "f-signoff_date",
+                  "fieldname": "signoff_date",
+                  "fieldtype": "Date",
+                  "label": "Sign-off date",
+                  "default": "2026-12-08"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "actions": {
+    "submit": {
+      "label": "Submit inspection",
+      "visible": true
+    }
+  }
+}

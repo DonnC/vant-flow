@@ -529,3 +529,41 @@ The renderer is reusable because it separates stable infrastructure from changin
 Read-only controls retain their border, padding and surface so switching to inspection mode preserves the form layout. Editing remains blocked by the runtime; read-only is separate from hiding a field.
 
 A populated read-only Link keeps its navigation action available while its input remains locked; the renderer does not place a blocking field overlay over that action. Empty read-only references remain locked.
+
+## Form flow and section navigation
+
+The same sections support four combinations: continuous forms or guided steps, each with or without
+section navigation. Keep `is_stepper` and `show_section_navigator` independent. Existing schemas retain
+those settings; tabbed forms are not implemented by this release.
+
+With navigation enabled and at least two visible sections, an anchor bar appears below the header (and
+below step progress for guided forms). Links scroll to sections without hiding the rest. The active
+section follows the containing page or panel's scroll position. Navigation expands a collapsed target
+and moves focus to its heading. Section IDs are unique per renderer, including multiple forms on one page.
+
+The renderer measures the available container and label widths. Links that do not fit move into More
+sections; narrow containers use a Sections disclosure with the current section name. Escape closes the
+list and returns focus. Hidden sections are omitted, and stepper anchors refer only to the active step.
+Reduced-motion preferences are respected. Navigation/progress/footer controls are excluded from print.
+
+Guided forms retain framework validation and before/after-step hooks. Continue validates the current
+step; Back preserves values. Final submission checks all visible steps and reveals the earliest invalid
+field, including a field in an earlier step. Hidden steps are omitted from progress and validation;
+existing packed-data semantics remain unchanged. Only earlier steps are directly clickable in the UI.
+
+## Responsive runtime layout
+
+The renderer is a CSS container. Columns stack below600px of form-container width, including a narrow
+form in a desktop portal. Headers and actions wrap; long step lists scroll horizontally within their
+progress strip. Table fields retain their own horizontal scrolling. The visual builder remains an
+authoring workspace and is not covered by the runtime form's mobile-layout claim.
+
+Hosts still own the page shell, minimum widths and scroll container. Set a fixed-header offset on the
+renderer or an ancestor when necessary:
+
+```css
+.portal-form { --vf-sticky-offset: 56px; }
+```
+
+Use a normal vertical page/panel scroll container; do not put the whole form inside a wrapper that forces
+horizontal overflow. Sticky navigation is local to the form and does not reserve a sidebar column.

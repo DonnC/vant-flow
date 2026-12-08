@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { VfBuilderState } from '../../services/builder-state.service';
 import { VfUtilityService } from '../../services/app-utility.service';
-import { DocumentField, FieldType, TableColumnDef } from '../../models/document.model';
+import { DocumentField, FieldType, PALETTE_ITEMS, TableColumnDef } from '../../models/document.model';
 import { VF_REGEX_PRESET_OPTIONS } from '../../utils/regex-presets';
 import { VfUiPrimitivesModule } from '../../ui/ui-primitives.module';
 import { VfChoiceGroup, VfChoiceOption } from './shared/choice-group.component';
@@ -63,17 +63,16 @@ interface DocumentOption {
           <textarea class="vf-control text-xs" rows="2" [ngModel]="state.document().description" (ngModelChange)="updateFormMetadata({ description: $event })" placeholder="Overview of this Document..."></textarea>
         </div>
         <!-- Form Toggles -->
-        <div class="space-y-4 pt-2">
-          <vf-toggle-card
-            title="Stepper Mode"
-            description="Transform this form into a multi-step wizard"
-            [checked]="!!state.document().is_stepper"
-            (checkedChange)="state.setDocumentMetadata({ is_stepper: $event })">
-          </vf-toggle-card>
+        <div class="flex flex-col gap-4 pt-2">
+          <div class="space-y-2">
+            <label class="vf-label">Form flow</label>
+            <vf-choice-group [options]="formFlowOptions" [selected]="state.document().is_stepper ? 'stepper' : 'continuous'"
+              [columns]="2" (selectedChange)="state.setFormFlow($event === 'stepper')"></vf-choice-group>
+          </div>
 
           <vf-toggle-card
             title="Section Navigator"
-            description="Sticky sidebar for quick navigation within the form"
+            description="Jump between sections in this form or the current step"
             [checked]="!!state.document().show_section_navigator"
             (checkedChange)="state.setDocumentMetadata({ show_section_navigator: $event })">
           </vf-toggle-card>
@@ -183,6 +182,10 @@ interface DocumentOption {
           <span class="vf-badge">{{ field()!.fieldtype }}</span>
           <span class="text-xs text-vf-neutral-400 font-mono">{{ field()!.id }}</span>
         </div>
+
+        @if (fieldTypeDescription()) {
+          <p class="text-xs text-vf-neutral-500 leading-relaxed" data-vf-field-description>{{ fieldTypeDescription() }}</p>
+        }
 
         <!-- Label -->
         <div>
@@ -724,7 +727,14 @@ interface DocumentOption {
 export class VfPropertyEditor {
   state = inject(VfBuilderState);
   utils = inject(VfUtilityService);
+  readonly formFlowOptions: VfChoiceOption[] = [
+    { value: 'continuous', label: 'Continuous' }, { value: 'stepper', label: 'Guided steps' }
+  ];
   field = this.state.selectedField;
+  fieldTypeDescription = computed(() => {
+    const type = this.field()?.fieldtype;
+    return PALETTE_ITEMS.find(item => item.fieldtype === (type === 'Table' ? 'JSONTable' : type))?.desc || '';
+  });
   section = this.state.selectedSection;
   step = this.state.selectedStep;
   runtimeDocumentOptions = computed<DocumentOption[]>(() => {

@@ -28,6 +28,17 @@ describe('VfPropertyEditor', () => {
     });
   });
 
+  it('shows the selected type description in properties without adding it to record help text', () => {
+    component.state.addField('section_1', 'column_1', 'Data');
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('[data-vf-field-description]').textContent.trim())
+      .toBe('Single line text input');
+    expect(component.state.selectedField()?.description).toBeUndefined();
+    component.update('fieldtype', 'Select');
+    fixture.detectChanges();
+    expect(component.fieldTypeDescription()).toBe('Dropdown list of options');
+  });
+
   it('keeps a newly added fieldname in sync with label changes until the user edits fieldname manually', () => {
     const field = component.state.addField('section_1', 'column_1', 'Data');
     fixture.detectChanges();

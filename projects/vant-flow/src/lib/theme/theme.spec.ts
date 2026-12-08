@@ -6,6 +6,7 @@ import { VF_THEME_STYLE_ATTRIBUTE } from './theme';
 describe('Vant Flow theme', () => {
     const themeStyles = () => document.head.querySelectorAll(`style[${VF_THEME_STYLE_ATTRIBUTE}]`);
 
+    beforeEach(() => themeStyles().forEach(style => style.remove()));
     afterEach(() => themeStyles().forEach(style => style.remove()));
 
     it('adds the theme stylesheet once, first in head, so host styles override it', () => {

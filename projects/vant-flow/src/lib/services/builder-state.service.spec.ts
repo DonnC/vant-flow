@@ -232,3 +232,19 @@ describe('VfBuilderState', () => {
     expect(section.columns.some(column => column.fields.some(field => field.fieldname === 'beta'))).toBeFalse();
   });
 });
+
+describe('Builder form-flow conversion', () => {
+  it('preserves step assignments and current edits when switching between continuous and guided forms', () => {
+    const state = new VfBuilderState();
+    state.document.set({ name: 'Flow', is_stepper: true, sections: [], steps: [
+      { id: 'details', title: 'Details', sections: [{ id: 'general', columns: [{ id: 'col', fields: [{ id: 'name', fieldname: 'name', label: 'Name', fieldtype: 'Data' }] }] }] },
+      { id: 'review', title: 'Review', sections: [{ id: 'notes', columns: [] }] }
+    ] });
+    state.setFormFlow(false);
+    expect(state.document().sections.map(section => section.id)).toEqual(['general', 'notes']);
+    state.selectField('name'); state.updateField('name', { label: 'Full name' });
+    state.setFormFlow(true);
+    expect(state.document().steps?.map(step => step.id)).toEqual(['details', 'review']);
+    expect(state.document().steps?.[0].sections[0].columns[0].fields[0].label).toBe('Full name');
+  });
+});

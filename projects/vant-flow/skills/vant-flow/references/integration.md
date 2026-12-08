@@ -1,6 +1,6 @@
 # Application integration
 
-Use the Angular version supported by the installed package's peer dependencies; 1.2.0 declares Angular core/common ^20.3.0 and CDK ^20.2.14. Do not rely on older marketing prerequisites when configuring an application.
+Use the Angular version supported by the installed package's peer dependencies; 1.3.0 declares Angular core/common ^20.3.0 and CDK ^20.2.14. Do not rely on older marketing prerequisites when configuring an application.
 
 Import `VfRenderer`, `VfBuilder`, `DocumentDefinition`, and `provideVfFlow` from `vant-flow`. Configure `provideVfFlow()` at application bootstrap; arrange Monaco assets and application styles as described in the package README. Do not add a second Angular runtime to work around rendering failures.
 
@@ -32,3 +32,14 @@ Host renderer controls include `readonly`, `readonlyFields`, `hiddenFields`, `di
 Colours are CSS variables with RGB-channel values: `--vf-neutral-*`, `--vf-primary-*`, `--vf-danger-*`, `--vf-success-*`, `--vf-warning-*`, `--vf-info-*` (50 to 950) and `--vf-surface`. `provideVfFlow()` injects the defaults and Vant's colour utilities first in `<head>`, so override variables in host CSS (on `:root`, a theme class or a container); do not edit library templates to rebrand. Hosts compiling Vant's templates with their own Tailwind may use `vant-flow/theme/tailwind-preset.cjs` and `vant-flow/theme/tokens.css` with `provideVfFlow({ injectTheme: false })`. Host-defined `ui-*` classes override Vant's primitives, so define them with the same variables.
 
 The component layer is plain CSS in `vant-flow/theme/components.css` (`vf-control`, `vf-label`, `vf-btn`, `vf-card`, `vf-section` and more), driven by size tokens such as `--vf-control-height` and `--vf-radius`. Library templates use only `vf-*` classes, so a host's own `ui-*` styles no longer restyle Vant forms. Use `.vf-compact` or `.vf-dark` on a container for density or dark surfaces.
+
+## Responsive form flow
+
+Continuous forms and guided steppers both support optional section anchors. `is_stepper` and
+`show_section_navigator` remain independent schema settings. Stepper anchors list only visible sections
+in the current step. A responsive anchor bar uses measured label widths and an overflow disclosure;
+narrow containers show a Sections disclosure. All sections within the current group stay rendered.
+The renderer stacks columns below600px container width, independently of the host screen width. Hosts
+control surrounding page layout and may set `--vf-sticky-offset` to account for their fixed header.
+Tables can scroll horizontally; keep host wrappers free of forced minimum widths. These capabilities
+apply to runtime forms, not a promise of a phone-sized visual authoring workspace.

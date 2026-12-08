@@ -14,7 +14,7 @@ describe('VfRenderer', () => {
 
     beforeEach(async () => {
         mockFormContext = jasmine.createSpyObj('VfFormContext', [
-            'getFieldSignal', 'getSectionSignal', 'set_section_property',
+            'getFieldSignal', 'getSectionSignal', 'getStepSignal', 'set_section_property',
             'initialize', 'execute',
             'trigger', 'triggerChange', 'destroy', 'set_df_property', 'set_button_property',
             'set_validation_handlers', 'begin_validation_hook', 'end_validation_hook', 'on',
@@ -32,6 +32,7 @@ describe('VfRenderer', () => {
 
         mockFormContext.getFieldSignal.and.returnValue(signal(false));
         mockFormContext.getSectionSignal.and.returnValue(signal(false));
+        mockFormContext.getStepSignal.and.returnValue(signal(false));
         mockFormContext.trigger.and.returnValue(true);
         mockFormContext.execute.and.stub();
 
@@ -62,6 +63,51 @@ describe('VfRenderer', () => {
             name: 'Test Form',
             sections: []
         };
+    });
+
+    it('jumps to a visible section within this renderer and omits hidden sections', () => {
+        component.document = {
+            name: 'Sections', show_section_navigator: true,
+            sections: ['overview', 'details', 'private'].map(id => ({ id, label: id, columns: [] }))
+        };
+        mockFormContext.getSectionSignal.and.callFake((id, prop) => signal(prop === 'hidden' && id === 'private'));
+        fixture.detectChanges();
+        const links: HTMLAnchorElement[] = Array.from(fixture.nativeElement.querySelectorAll('vf-section-navigation .anchors a'));
+        expect(links.map(link => link.textContent?.trim())).toEqual(['overview', 'details']);
+        const section: HTMLElement = fixture.nativeElement.querySelector('#' + component.sectionPrefix + 'details');
+        const scroll = spyOn(section, 'scrollIntoView');
+        links[1].click();
+        expect(scroll).toHaveBeenCalledWith({ behavior: 'smooth', block: 'start' });
+        expect(component.activeSectionId).toBe('details');
+        component.scrollToSection('private');
+        expect(component.activeSectionId).toBe('details');
+    });
+
+    it('shows no section picker when disabled or only one visible section remains', () => {
+        component.document = { name: 'Sections', sections: [
+            { id: 'one', columns: [] }, { id: 'two', columns: [] }
+        ] };
+        fixture.detectChanges();
+        expect(fixture.nativeElement.querySelector('.vf-section-navigator')).toBeNull();
+        component.showSectionNavigator = true;
+        fixture.detectChanges();
+        expect(fixture.nativeElement.querySelector('.vf-section-navigator')).not.toBeNull();
+        mockFormContext.getSectionSignal.and.callFake((id, prop) => signal(prop === 'hidden' && id === 'two'));
+        fixture.detectChanges();
+        expect(fixture.nativeElement.querySelector('.vf-section-navigator')).toBeNull();
+    });
+
+    it('limits section navigation to the active step', () => {
+        component.document = { name: 'Steps', is_stepper: true, show_section_navigator: true, sections: [], steps: [
+            { id: 'step1', title: 'First', sections: [{ id: 'a', columns: [] }, { id: 'b', columns: [] }] },
+            { id: 'step2', title: 'Second', sections: [{ id: 'c', columns: [] }, { id: 'd', columns: [] }] }
+        ] };
+        fixture.detectChanges();
+        expect(component.visibleSections.map(section => section.id)).toEqual(['a', 'b']);
+        (mockFormContext.currentStepIndex as any).set(1);
+        fixture.detectChanges();
+        const links = fixture.nativeElement.querySelectorAll('.vf-section-navigator .anchors a');
+        expect(Array.from(links as NodeListOf<HTMLAnchorElement>).map(link => link.getAttribute('href'))).toEqual(['#' + component.sectionPrefix + 'c', '#' + component.sectionPrefix + 'd']);
     });
 
     it('should create', () => {
