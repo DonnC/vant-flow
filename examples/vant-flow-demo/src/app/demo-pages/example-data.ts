@@ -51,6 +51,13 @@ export const EXAMPLE_DOCUMENT: DocumentDefinition = {
                             "label": "Work Shift",
                             "options": "Morning\nAfternoon\nNight",
                             "default": "Morning"
+                        },
+                        {
+                            "id": "f_lab_key",
+                            "fieldname": "lab_access_key",
+                            "fieldtype": "Password",
+                            "label": "Lab Access Key",
+                            "description": "Stored by the host through the secret handler"
                         }
                     ]
                 }

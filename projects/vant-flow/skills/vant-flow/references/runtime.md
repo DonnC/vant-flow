@@ -33,9 +33,13 @@ For table rows, verify configured column types/options, compact grid display, ro
 
 Unresolvable references and failed image previews show amber warnings. Preview failures are remembered; download explicitly retries. Changing the value/resolver clears preview state. Signature success requires a loaded image. A warning does not itself change required-field validation or prevent workflow submission; hosts enforce storage completeness.
 
+## Secrets
+
+`secretHandler` (`VfSecretHandler`: `save(value, context)`, optional `clear(context)`) makes Password fields host-owned. The typed value goes only to `save`; the form value becomes a `VfSecretState` (`isSet`, optional `ref`, `updatedAt`, `hint`) or `''` when unset, in top-level fields, table cells and row dialogs (`context.table` gives `{ fieldname, rowIndex }`). Plain strings from initial data or `frm.set_value` are dropped and count as set; required checks treat `''` as missing; regex checks skip stored secrets. Read-only forms show only set or not set. Without a handler nothing changes. The host must encrypt, authorize and audit; never send a stored value back to the form.
+
 ## HTML content policy
 
-In 1.3.0, Html uses Angular innerHTML with `bypassSecurityTrustHtml`; it is not a sanitizer or a sandbox. The host owns the trust policy for supplied markup. Inserting a script tag with innerHTML also does not establish a supported JavaScript execution lifecycle. Keep behavior in form scripts or host components instead of promising that arbitrary embedded scripts will execute.
+In 1.4.0, Html uses Angular innerHTML with `bypassSecurityTrustHtml`; it is not a sanitizer or a sandbox. The host owns the trust policy for supplied markup. Inserting a script tag with innerHTML also does not establish a supported JavaScript execution lifecycle. Keep behavior in form scripts or host components instead of promising that arbitrary embedded scripts will execute.
 
 ## Monaco and API discovery
 

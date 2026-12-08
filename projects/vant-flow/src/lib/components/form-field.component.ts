@@ -18,7 +18,8 @@ import { FormsModule } from '@angular/forms';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { QuillModule } from 'ngx-quill';
 import { firstValueFrom } from 'rxjs';
-import { DocumentField, VfLinkDataSource, VfLinkFieldConfig, VfLinkRequestObserver, VfMediaHandler, VfMediaResolver, VfStoredMedia } from '../models/document.model';
+import { DocumentField, VfLinkDataSource, VfLinkFieldConfig, VfLinkRequestObserver, VfMediaHandler, VfMediaResolver, VfSecretContext, VfSecretHandler, VfSecretState, VfStoredMedia } from '../models/document.model';
+import { toSecretFormValue } from '../secret-field';
 import { VfFormContext } from '../services/form-context';
 import { VF_LINK_HREF } from '../link-href';
 import { getRegexPresetOption, resolveRegexPattern } from '../utils/regex-presets';
@@ -606,12 +607,50 @@ Quill.register({ 'modules/table-better': QuillTableBetter }, true);
             }
           }
           @case ('Password') {
-            <input type="password"
-              class="vf-control"
-              [ngModel]="value"
-              (ngModelChange)="onValueChange($event)"
-              [placeholder]="placeholder"
-              [disabled]="disabled">
+            @if (secretHandler) {
+              @if (secretState && !secretEditing) {
+                <div class="vf-control flex items-center gap-2 min-h-[42px]" data-vf-secret="set">
+                  <span class="flex-1 truncate" title="A value is stored">
+                    {{ secretState.hint || '••••••••' }}
+                  </span>
+                  @if (!disabled) {
+                    <vf-icon-button title="Replace" tone="brand" [soft]="true" (pressed)="startSecretReplace()" data-vf-secret-action="replace">
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4 12.5-12.5z"/></svg>
+                    </vf-icon-button>
+                    <vf-icon-button title="Clear" tone="danger" [soft]="true" [disabled]="secretSaving" (pressed)="clearSecret()" data-vf-secret-action="clear">
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>
+                    </vf-icon-button>
+                  }
+                </div>
+              } @else if (disabled) {
+                <div class="vf-control flex items-center min-h-[42px] text-vf-neutral-500" data-vf-secret="unset">{{ compact ? '' : 'Not set' }}</div>
+              } @else {
+                <div class="flex items-center gap-2" data-vf-secret="edit">
+                  <input type="password"
+                    class="vf-control flex-1"
+                    autocomplete="new-password"
+                    [(ngModel)]="secretDraft"
+                    (change)="saveSecret()"
+                    (keydown.enter)="$event.preventDefault(); saveSecret()"
+                    [placeholder]="placeholder"
+                    [disabled]="secretSaving">
+                  @if (secretEditing) {
+                    <vf-icon-button title="Keep the current value" [soft]="true" [disabled]="secretSaving" (pressed)="cancelSecretReplace()" data-vf-secret-action="cancel">
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M9 14L4 9l5-5M4 9h11a5 5 0 010 10h-3"/></svg>
+                    </vf-icon-button>
+                  }
+                </div>
+              }
+              @if (secretSaving) { <p class="mt-1 text-xs text-vf-neutral-500" role="status">Saving…</p> }
+              @if (secretError) { <p class="mt-1 text-xs text-vf-danger-600" role="alert">{{ secretError }}</p> }
+            } @else {
+              <input type="password"
+                class="vf-control"
+                [ngModel]="value"
+                (ngModelChange)="onValueChange($event)"
+                [placeholder]="placeholder"
+                [disabled]="disabled">
+            }
           }
           @default {
             <div>
@@ -777,9 +816,15 @@ export class VfField implements AfterViewInit, OnInit, DoCheck {
   @Input() linkDataSource?: VfLinkDataSource;
   @Input() linkRequestObserver?: VfLinkRequestObserver;
   @Input() formMetadata?: any;
+  @Input() secretHandler?: VfSecretHandler;
+  @Input() secretTable?: { fieldname: string; rowIndex: number };
   @Output() valueChange = new EventEmitter<any>();
 
   public submitted: boolean = false;
+  secretDraft = '';
+  secretEditing = false;
+  secretSaving = false;
+  secretError = '';
 
   ctx = inject(VfFormContext, { optional: true });
   http = inject(HttpClient);
@@ -999,6 +1044,72 @@ export class VfField implements AfterViewInit, OnInit, DoCheck {
 
   onValueChange(val: any) {
     this.valueChange.emit(val);
+  }
+
+  get secretState(): VfSecretState | null {
+    const state = toSecretFormValue(this.value);
+    return state === '' ? null : state;
+  }
+
+  private secretContext(): VfSecretContext {
+    return {
+      field: this.field,
+      fieldname: this.field.fieldname,
+      currentValue: this.secretState,
+      table: this.secretTable,
+      formMetadata: this.formMetadata ?? this.ctx?.metadata,
+      frm: this.ctx!
+    };
+  }
+
+  startSecretReplace() {
+    this.secretEditing = true;
+    this.secretError = '';
+  }
+
+  cancelSecretReplace() {
+    this.secretEditing = false;
+    this.secretDraft = '';
+    this.secretError = '';
+  }
+
+  /** The typed value goes only to the host; the form keeps the returned state and the input is wiped. */
+  async saveSecret() {
+    const value = this.secretDraft;
+    if (!this.secretHandler || this.secretSaving || !value) return;
+    this.secretSaving = true;
+    this.secretError = '';
+    try {
+      const state = toSecretFormValue(await this.secretHandler.save(value, this.secretContext()));
+      if (state === '') throw new Error('The secret handler did not confirm a stored value');
+      this.secretDraft = '';
+      this.secretEditing = false;
+      this.onValueChange(state);
+    } catch (error) {
+      this.secretError = 'Could not save this value. Try again.';
+      console.error('[vant-flow] Secret handler failed', error);
+    } finally {
+      this.secretSaving = false;
+      this.cdr.markForCheck();
+    }
+  }
+
+  async clearSecret() {
+    if (!this.secretHandler || this.secretSaving) return;
+    this.secretSaving = true;
+    this.secretError = '';
+    try {
+      const state = this.secretHandler.clear ? toSecretFormValue(await this.secretHandler.clear(this.secretContext())) : '';
+      this.secretDraft = '';
+      this.secretEditing = false;
+      this.onValueChange(state);
+    } catch (error) {
+      this.secretError = 'Could not clear this value. Try again.';
+      console.error('[vant-flow] Secret handler failed', error);
+    } finally {
+      this.secretSaving = false;
+      this.cdr.markForCheck();
+    }
   }
 
   onInputClick(event: Event) {

@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+## 1.4.0 - 2026-12-08
+
+### Added
+
+- `secretHandler` makes Password fields host-owned: the typed value goes only to the host's `save` callback and the form keeps a `VfSecretState` (set or not set, optional reference and hint). Works in table cells and row dialogs, drops plain values from initial data and scripts, and shows only set or not set when read-only. Without a handler Password fields behave as before.
+- The renderer demo stores its Lab Access Key through a sample secret handler.
+
 ## 1.3.0 - 2026-12-08
 
 ### Added

@@ -2,7 +2,7 @@ import { Component, inject, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { VfRenderer, VfBuilder, VfToastOutlet, VfUtilityService, VfMediaHandler, VfMediaHandlerContext, VfMediaHandlerPayload, VfRendererButtonEvent, VfRendererChangeEvent, VfFormContext } from 'vant-flow';
+import { VfRenderer, VfBuilder, VfToastOutlet, VfUtilityService, VfMediaHandler, VfMediaHandlerContext, VfSecretHandler, VfMediaHandlerPayload, VfRendererButtonEvent, VfRendererChangeEvent, VfFormContext } from 'vant-flow';
 import { DETACHED_CLIENT_SCRIPT, EXAMPLE_DOCUMENT } from './example-data';
 
 @Component({
@@ -212,6 +212,7 @@ import { DETACHED_CLIENT_SCRIPT, EXAMPLE_DOCUMENT } from './example-data';
                 [metadata]="runtimeMetadata"
                 [clientScript]="activeClientScript"
                 [mediaHandler]="mediaHandler"
+                [secretHandler]="secretHandler"
                 [showSectionNavigator]="showSectionNavigator"
                 (formAction)="onFormAction($event)"
                 (formChange)="onFormChange($event)"
@@ -405,6 +406,15 @@ export class RendererDemoComponent {
     return payload.fieldtype === 'Attach'
       ? `mock://uploads/${context.fieldname}`
       : `data:${context.fieldtype.toLowerCase()}`;
+  };
+
+  // Demo only: a real host sends the value to its server, which encrypts and stores it, and returns a reference.
+  secretHandler: VfSecretHandler = {
+    save: async (value, context) => {
+      this.utils.show_alert(`Stored a value for ${context.fieldname} on the host`, 'info');
+      return { isSet: true, ref: `demo-${Date.now()}`, hint: `•••• ${value.slice(-2)}`, updatedAt: new Date().toISOString() };
+    },
+    clear: () => ({ isSet: false })
   };
 
   runValidation() {

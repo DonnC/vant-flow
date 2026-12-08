@@ -2,7 +2,8 @@ import { AfterViewInit, Component, effect, ElementRef, EventEmitter, HostBinding
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { QuillModule } from 'ngx-quill';
-import { DEFAULT_FORM_ACTIONS, DocumentDefinition, DocumentField, DocumentSection, VfButtonActionContext, VfLinkDataSource, VfLinkRequestObserver, VfMediaHandler, VfMediaResolver, VfRendererButtonEvent, VfRendererChangeEvent } from '../../models/document.model';
+import { DEFAULT_FORM_ACTIONS, DocumentDefinition, DocumentField, DocumentSection, VfButtonActionContext, VfLinkDataSource, VfLinkRequestObserver, VfMediaHandler, VfMediaResolver, VfRendererButtonEvent, VfRendererChangeEvent, VfSecretHandler } from '../../models/document.model';
+import { isVfSecretState, toSecretFormValue, withSecretTable } from '../../secret-field';
 import { VfFormContext } from '../../services/form-context';
 import { VfUtilityService } from '../../services/app-utility.service';
 import { getRegexPresetOption, resolveRegexPattern } from '../../utils/regex-presets';
@@ -262,6 +263,8 @@ import { VfSectionShell } from '../shared/section-shell.component';
                                                               (valueChange)="onFieldChange(field.fieldname)"
                                                               [mediaHandler]="mediaHandler"
                                                               [mediaResolver]="mediaResolver"
+                                                              [secretHandler]="secretHandler"
+                                                              [secretTable]="{ fieldname: field.fieldname, rowIndex: $index }"
                                                               [linkDataSource]="linkDataSource"
                                                               [linkRequestObserver]="linkRequestObserver"
                                                               [formMetadata]="metadata"
@@ -354,6 +357,7 @@ import { VfSectionShell } from '../shared/section-shell.component';
                                             [(value)]="formData[field.fieldname]"
                                             [mediaHandler]="mediaHandler"
                                                               [mediaResolver]="mediaResolver"
+                                            [secretHandler]="secretHandler"
                                             [linkDataSource]="linkDataSource"
                                             [linkRequestObserver]="linkRequestObserver"
                                             [formMetadata]="metadata"
@@ -570,6 +574,8 @@ export class VfRenderer implements OnInit, OnChanges, OnDestroy, AfterViewInit {
   @Input() metadata?: any;
   @Input() clientScript?: string | null;
   @Input() mediaHandler?: VfMediaHandler;
+  /** Optional host storage for Password fields; see VfSecretHandler. Without it Password fields keep plain strings. */
+  @Input() secretHandler?: VfSecretHandler;
   @Input() mediaResolver?: VfMediaResolver;
   @Input() linkDataSource?: VfLinkDataSource;
   @Input() linkRequestObserver?: VfLinkRequestObserver;
@@ -806,6 +812,10 @@ export class VfRenderer implements OnInit, OnChanges, OnDestroy, AfterViewInit {
     if (changes['mediaHandler'] && !changes['mediaHandler'].firstChange) {
       this.ctx.mediaHandler = this.mediaHandler;
     }
+    if (changes['secretHandler'] && !changes['secretHandler'].firstChange) {
+      this.ctx.secretHandler = this.secretHandler;
+      this.initForm();
+    }
     if (changes['mediaResolver'] && !changes['mediaResolver'].firstChange) {
       this.ctx.mediaResolver = this.mediaResolver;
     }
@@ -837,6 +847,7 @@ export class VfRenderer implements OnInit, OnChanges, OnDestroy, AfterViewInit {
     this.ctx.destroy();
     this.ctx.initialize(this.document, this.formData, this.metadata);
     this.ctx.mediaHandler = this.mediaHandler;
+    this.ctx.secretHandler = this.secretHandler;
     this.ctx.mediaResolver = this.mediaResolver;
     this.ctx.linkDataSource = this.linkDataSource;
     this.ctx.linkRequestObserver = this.linkRequestObserver;
@@ -879,10 +890,12 @@ export class VfRenderer implements OnInit, OnChanges, OnDestroy, AfterViewInit {
 
           if (this.isTableField(f.fieldtype)) {
             const defaultRows = val || f.default || [];
-            this.formData[f.fieldname] = defaultRows.map((r: any, i: number) => ({
+            this.formData[f.fieldname] = defaultRows.map((r: any, i: number) => this.secureRow(f, {
               ...r,
               idx: i
             }));
+          } else if (f.fieldtype === 'Password' && this.secretHandler) {
+            this.formData[f.fieldname] = toSecretFormValue(val);
           } else if (f.fieldtype === 'Check') {
             this.formData[f.fieldname] = val !== undefined ? (val ? 1 : 0) : (f.default ? 1 : 0);
           } else {
@@ -1042,7 +1055,7 @@ export class VfRenderer implements OnInit, OnChanges, OnDestroy, AfterViewInit {
             invalidFields.push(f.fieldname);
           }
 
-          if (f.regex && val && !this.isValidRegex(f.fieldname, f.regex)) {
+          if (f.regex && val && !isVfSecretState(val) && !this.isValidRegex(f.fieldname, f.regex)) {
             invalidFields.push(f.fieldname);
           }
 
@@ -1054,7 +1067,7 @@ export class VfRenderer implements OnInit, OnChanges, OnDestroy, AfterViewInit {
                 if (tf.mandatory && (cellVal === undefined || cellVal === null || cellVal === '')) {
                   invalidFields.push(`${f.fieldname}.${tf.fieldname}`);
                 }
-                if (tf.regex && cellVal && !this.isValidRegex(tf.fieldname, tf.regex, cellVal)) {
+                if (tf.regex && cellVal && !isVfSecretState(cellVal) && !this.isValidRegex(tf.fieldname, tf.regex, cellVal)) {
                   invalidFields.push(`${f.fieldname}.${tf.fieldname}`);
                 }
               });
@@ -1351,10 +1364,21 @@ export class VfRenderer implements OnInit, OnChanges, OnDestroy, AfterViewInit {
       read_only: this.ctx.isReadOnly()
     }));
 
+    const title = this.ctx.isReadOnly() ? (field.label || 'Row Detail') : `Edit Row #${index + 1}`;
+    const secretHandler = this.secretHandler ? withSecretTable(this.secretHandler, { fieldname: field.fieldname, rowIndex: index }) : undefined;
     this.ctx.prompt(promptFields, (values) => {
       Object.assign(row, values);
       this.onFieldChange(field.fieldname);
-    }, this.ctx.isReadOnly() ? (field.label || 'Row Detail') : `Edit Row #${index + 1}`, this.ctx.isReadOnly());
+    }, title, this.ctx.isReadOnly(), secretHandler);
+  }
+
+  /** With a secret handler, Password cells hold a VfSecretState or '' like top-level Password fields. */
+  private secureRow(field: DocumentField, row: Record<string, any>) {
+    if (!this.secretHandler) return row;
+    (field.table_fields || []).forEach((column: any) => {
+      if (column.fieldtype === 'Password' && column.fieldname in row) row[column.fieldname] = toSecretFormValue(row[column.fieldname]);
+    });
+    return row;
   }
 
   addTableRow(fieldname: string) {
