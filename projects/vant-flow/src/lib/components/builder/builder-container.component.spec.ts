@@ -181,6 +181,16 @@ describe('VfBuilder', () => {
     expect(component.state.showFormSettings()).toBeTrue();
   });
 
+  it('shows each field by its fieldname, keeping the internal id for hover', () => {
+    component.initialSchema = { name: 'Ids', sections: [{ id: 's', columns: [{ id: 'c', fields: [
+      { id: 'id_1_abcde', fieldname: 'date_field', fieldtype: 'Date', label: 'Date Field' }
+    ] }] }] };
+    fixture.detectChanges();
+    const chip: HTMLElement = fixture.nativeElement.querySelector('vf-canvas-column [data-vf-fieldname]');
+    expect(chip.textContent?.trim()).toBe('date_field');
+    expect(chip.title).toBe('id: id_1_abcde');
+  });
+
   describe('adding fields without dragging', () => {
     const fieldnames = () => component.state.document().sections[0].columns[0].fields.map(field => field.fieldtype);
     const paletteItem = (type: string): HTMLElement => fixture.nativeElement.querySelector(`[data-vf-palette-item="${type}"]`);

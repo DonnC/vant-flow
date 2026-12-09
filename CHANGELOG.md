@@ -9,6 +9,7 @@
 
 ### Fixed
 
+- The builder canvas shows each field's fieldname, the name scripts and APIs use, instead of its internal id (still shown on hover).
 - **Add Section** in the palette adds to its own builder only; it used a page-wide event, which every builder on the page received.
 
 ## 1.5.0 - 2026-12-09
