@@ -1,6 +1,11 @@
 # Changelog
 
-## Unreleased
+## 1.5.0 - 2026-12-09
+
+### Added
+
+- Form customization: `composeForm` adds one or more owners' fields and sections on top of a form without changing it, and reports anchors that are gone, names or ids already taken, and customizations made against another revision. `extractCustomization` and `stripCustomization` read an owner's additions back out or remove them. Field anchors use fieldnames.
+- `vf-builder` customize mode (`[customize]`, `[customization]`, `(customizationChange)`, `(exitCustomize)`): the original form and other owners' additions are locked, new fields get the owner's fieldname prefix, saved fieldnames are fixed, custom elements carry an owner badge, and form settings, steps, import and export are hidden.
 
 ## 1.4.0 - 2026-12-08
 

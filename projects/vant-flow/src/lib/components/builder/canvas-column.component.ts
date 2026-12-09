@@ -48,9 +48,15 @@ import { VfIconButton } from '../shared/icon-button.component';
         <div
           cdkDrag
           [cdkDragData]="field"
+          [cdkDragDisabled]="!state.canEditField(field.id)"
           (click)="selectField($event, field)"
-          class="group relative cursor-grab active:cursor-grabbing bg-vf-surface border rounded-xl p-3 shadow-sm hover:shadow-md hover:border-vf-primary-400 transition-all active:ring-2 active:ring-vf-primary-500/10"
-          [ngClass]="isSelected(field) ? 'border-vf-primary-500 ring-2 ring-vf-primary-500/10' : 'border-vf-neutral-200'"
+          class="group relative border rounded-xl p-3 shadow-sm hover:shadow-md hover:border-vf-primary-400 transition-all active:ring-2 active:ring-vf-primary-500/10"
+          [ngClass]="[
+            isSelected(field) ? 'border-vf-primary-500 ring-2 ring-vf-primary-500/10' : 'border-vf-neutral-200',
+            state.canEditField(field.id) ? 'cursor-grab active:cursor-grabbing bg-vf-surface' : 'cursor-pointer bg-vf-neutral-50',
+            state.isCustomizing() && state.canEditField(field.id) ? 'border-l-4 border-l-vf-primary-500' : ''
+          ]"
+          [attr.data-vf-locked]="state.canEditField(field.id) ? null : 'true'"
         >
           <!-- Field Metadata -->
           <div class="flex items-center gap-2 mb-2">
@@ -58,7 +64,20 @@ import { VfIconButton } from '../shared/icon-button.component';
               [ngClass]="isSelected(field) ? 'bg-vf-primary-100 text-vf-primary-700' : 'bg-vf-neutral-100 text-vf-neutral-500'">
               {{ field.fieldtype }}
             </span>
-            <span class="text-[9px] font-mono text-vf-neutral-300 truncate max-w-[100px]">{{ field.id }}</span>
+            @if (state.isCustomizing()) {
+              <span class="text-[9px] font-mono text-vf-neutral-400 truncate max-w-[140px]">{{ field.fieldname }}</span>
+              <span class="flex-1"></span>
+              @if (field.custom) {
+                <span class="vf-custom-badge text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full"
+                  [ngClass]="state.canEditField(field.id) ? 'bg-vf-primary-600 text-white' : 'bg-vf-neutral-200 text-vf-neutral-600'"
+                  [title]="field.custom.owner">{{ field.custom.label || field.custom.owner }}</span>
+              }
+              @if (!state.canEditField(field.id)) {
+                <svg class="text-vf-neutral-400 shrink-0" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" role="img" aria-label="Locked"><title>Locked</title><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+              }
+            } @else {
+              <span class="text-[9px] font-mono text-vf-neutral-300 truncate max-w-[100px]">{{ field.id }}</span>
+            }
           </div>
 
           <!-- Field Main View -->
@@ -109,13 +128,16 @@ import { VfIconButton } from '../shared/icon-button.component';
                }
             </div>
             
-            <vf-icon-button
-              (pressed)="removeField($event, field.id)"
-              tone="danger"
-              [soft]="true"
-            >
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/></svg>
-            </vf-icon-button>
+            @if (state.canEditField(field.id)) {
+              <vf-icon-button
+                title="Delete field"
+                (pressed)="removeField($event, field.id)"
+                tone="danger"
+                [soft]="true"
+              >
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/></svg>
+              </vf-icon-button>
+            }
           </div>
 
           <!-- Drag Placeholder -->
@@ -132,7 +154,7 @@ export class VfCanvasColumn {
   @Input() connectedLists: string[] = [];
   @Input() isLast = false;
 
-  private state = inject(VfBuilderState);
+  readonly state = inject(VfBuilderState);
   private utils = inject(VfUtilityService);
 
   isSelected(field: DocumentField) {
@@ -150,7 +172,7 @@ export class VfCanvasColumn {
   }
 
   canRemoveColumn() {
-    return this.section.columns.length > 1;
+    return this.section.columns.length > 1 && this.state.canEditSection(this.section.id);
   }
 
   removeColumn(e?: Event) {

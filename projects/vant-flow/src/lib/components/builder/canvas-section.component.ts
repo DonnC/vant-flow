@@ -22,7 +22,7 @@ import { VfIconButton } from '../shared/icon-button.component';
       <!-- Section Header -->
       <div class="flex items-center gap-2 px-4 py-2.5 bg-vf-neutral-50 border-b border-vf-neutral-200">
         <div class="w-2 h-2 rounded-full bg-vf-primary-400 shrink-0"></div>
-        @if (editing()) {
+        @if (editing() && canEdit()) {
           <input
             #labelInput
             class="flex-1 text-sm font-medium bg-transparent border-none outline-none text-vf-neutral-700"
@@ -32,11 +32,21 @@ import { VfIconButton } from '../shared/icon-button.component';
           />
         } @else {
           <span
-            class="flex-1 text-sm font-semibold text-vf-neutral-700 cursor-text"
+            class="flex-1 text-sm font-semibold text-vf-neutral-700"
+            [class.cursor-text]="canEdit()"
             (dblclick)="startEdit()"
           >{{ section.label || 'Untitled Section' }}</span>
         }
+        @if (section.custom) {
+          <span class="vf-custom-badge text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full"
+            [ngClass]="canEdit() ? 'bg-vf-primary-600 text-white' : 'bg-vf-neutral-200 text-vf-neutral-600'"
+            [title]="section.custom.owner">{{ section.custom.label || section.custom.owner }}</span>
+        }
+        @if (!canEdit()) {
+          <svg class="text-vf-neutral-400 shrink-0" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" role="img" aria-label="Locked"><title>Locked</title><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+        }
         <!-- Column controls -->
+        @if (canEdit()) {
         <div class="flex items-center gap-1 ml-2">
           <button
             (click)="addColumn()"
@@ -53,6 +63,7 @@ import { VfIconButton } from '../shared/icon-button.component';
             </svg>
           </vf-icon-button>
         </div>
+        }
       </div>
 
       <!-- Columns -->
@@ -82,12 +93,15 @@ export class VfCanvasSection {
 
   isSelected = computed(() => this.state.selectedSectionId() === this.section.id);
 
+  canEdit() { return this.state.canEditSection(this.section.id); }
+
   selectSection(e: Event) {
     e.stopPropagation();
     this.state.selectSection(this.section.id);
   }
 
   startEdit() {
+    if (!this.canEdit()) return;
     this.editValue = this.section.label ?? '';
     this.editing.set(true);
     setTimeout(() => (document.querySelector('input') as HTMLInputElement)?.focus(), 0);

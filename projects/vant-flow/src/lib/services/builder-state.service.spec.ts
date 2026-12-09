@@ -247,4 +247,101 @@ describe('Builder form-flow conversion', () => {
     expect(state.document().steps?.map(step => step.id)).toEqual(['details', 'review']);
     expect(state.document().steps?.[0].sections[0].columns[0].fields[0].label).toBe('Full name');
   });
+
+});
+
+describe('VfBuilderState customize mode', () => {
+  let state: VfBuilderState;
+  beforeEach(() => {
+    state = new VfBuilderState();
+  });
+
+  {
+    const base = (): DocumentDefinition => ({
+      name: 'User',
+      sections: [{
+        id: 'account',
+        label: 'Account',
+        columns: [{ id: 'account_main', fields: [
+          { id: 'f_email', fieldname: 'email', fieldtype: 'Data', label: 'Email' },
+          { id: 'f_name', fieldname: 'full_name', fieldtype: 'Data', label: 'Full name' }
+        ] }]
+      }]
+    });
+    const config = { owner: 'hr', label: 'HR', fieldnamePrefix: 'custom_hr_' };
+    const fields = () => state.document().sections.flatMap(section => section.columns.flatMap(column => column.fields));
+
+    it('locks original fields and sections', () => {
+      state.startCustomizing(base(), config);
+
+      state.updateField('f_email', { label: 'Changed' });
+      state.removeField('f_name');
+      state.updateSectionLabel('account', 'Changed');
+      state.addColumn('account');
+      state.moveField('account', 'account_main', 0, 'account', 'account_main', 1);
+      state.setDocumentName('Changed');
+      state.addStep();
+
+      expect(state.document()).toEqual(base());
+      expect(state.canEditField('f_email')).toBeFalse();
+      expect(state.importDocument('{"name":"x","sections":[]}')).toBeFalse();
+    });
+
+    it('marks new fields and sections as the owner\'s and prefixes their names', () => {
+      state.startCustomizing(base(), config);
+
+      const field = state.addField('account', 'account_main', 'Link', 1);
+      state.updateField(field.id, { label: 'Branch', fieldname: state.createUniqueFieldname('Branch', field.id) });
+      state.addSection();
+
+      const added = fields().find(entry => entry.id === field.id)!;
+      expect(added.fieldname).toBe('custom_hr_branch');
+      expect(added.custom).toEqual({ owner: 'hr', label: 'HR' });
+      expect(state.canEditField(field.id)).toBeTrue();
+      expect(state.createUniqueFieldname('custom_hr_branch')).toBe('custom_hr_branch_2');
+      expect(state.document().sections[1].custom).toEqual({ owner: 'hr', label: 'HR' });
+    });
+
+    it('emits the customization with names as ids and neighbour placements', () => {
+      state.startCustomizing(base(), config);
+      const field = state.addField('account', 'account_main', 'Data', 1);
+      state.updateField(field.id, { label: 'Branch', fieldname: 'custom_hr_branch' });
+      state.addSection();
+      state.updateSectionLabel(state.document().sections[1].id, 'Organisation');
+
+      const customization = state.currentCustomization()!;
+      expect(customization.fields).toEqual([{
+        field: jasmine.objectContaining({ id: 'custom_hr_branch', fieldname: 'custom_hr_branch', label: 'Branch' }),
+        placement: { after: 'email' }
+      }]);
+      expect(customization.sections![0].section.id).toBe('custom_hr_section_organisation');
+      expect(customization.sections![0].placement).toEqual({ after: 'account' });
+    });
+
+    it('fixes the names of fields it was given and keeps other owners locked', () => {
+      state.startCustomizing(base(), {
+        ...config,
+        customizations: [{ owner: 'payroll', fields: [{ field: { id: 'custom_payroll_grade', fieldname: 'custom_payroll_grade', fieldtype: 'Data', label: 'Grade' }, placement: { after: 'full_name' } }] }]
+      }, { owner: 'hr', fields: [{ field: { id: 'custom_hr_branch', fieldname: 'custom_hr_branch', fieldtype: 'Data', label: 'Branch' }, placement: { after: 'email' } }] });
+
+      state.updateField('custom_hr_branch', { label: 'Office', fieldname: 'custom_hr_office' });
+      state.removeField('custom_payroll_grade');
+
+      expect(fields().map(entry => entry.fieldname)).toEqual(['email', 'custom_hr_branch', 'full_name', 'custom_payroll_grade']);
+      expect(fields()[1].label).toBe('Office');
+      expect(state.isFieldnameFixed('custom_hr_branch')).toBeTrue();
+      expect(state.canEditField('custom_payroll_grade')).toBeFalse();
+      expect(state.currentCustomization()!.fields.map(entry => entry.field.fieldname)).toEqual(['custom_hr_branch']);
+    });
+
+    it('keeps this owner in its place among all customizations so later owners can anchor on it', () => {
+      const hr = { owner: 'hr', fields: [{ field: { id: 'custom_hr_branch', fieldname: 'custom_hr_branch', fieldtype: 'Data' as const, label: 'Branch' }, placement: { after: 'email' } }] };
+      const payroll = { owner: 'payroll', fields: [{ field: { id: 'custom_payroll_grade', fieldname: 'custom_payroll_grade', fieldtype: 'Data' as const, label: 'Grade' }, placement: { after: 'custom_hr_branch' } }] };
+
+      state.startCustomizing(base(), { ...config, customizations: [hr, payroll] }, hr);
+
+      expect(state.customizeConflicts()).toEqual([]);
+      expect(fields().map(entry => entry.fieldname)).toEqual(['email', 'custom_hr_branch', 'custom_payroll_grade', 'full_name']);
+    });
+  }
 });

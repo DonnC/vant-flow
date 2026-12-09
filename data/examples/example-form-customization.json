@@ -1,0 +1,58 @@
+{
+  "form": {
+    "name": "User",
+    "module": "Core",
+    "sections": [
+      {
+        "id": "account",
+        "label": "Account",
+        "columns": [
+          { "id": "account_left", "fields": [
+            { "id": "email", "fieldname": "email", "fieldtype": "Data", "label": "Email", "mandatory": true },
+            { "id": "full_name", "fieldname": "full_name", "fieldtype": "Data", "label": "Full name" }
+          ] },
+          { "id": "account_right", "fields": [
+            { "id": "phone", "fieldname": "phone", "fieldtype": "Data", "label": "Phone" },
+            { "id": "enabled", "fieldname": "enabled", "fieldtype": "Check", "label": "Enabled", "default": true }
+          ] }
+        ]
+      },
+      {
+        "id": "preferences",
+        "label": "Preferences",
+        "columns": [
+          { "id": "preferences_main", "fields": [
+            { "id": "language", "fieldname": "language", "fieldtype": "Select", "label": "Language", "options": "English\nFrench\nPortuguese" }
+          ] }
+        ]
+      }
+    ]
+  },
+  "customizations": [
+    {
+      "owner": "hr",
+      "label": "HR",
+      "sections": [
+        {
+          "section": { "id": "custom_hr_section_organisation", "label": "Organisation", "columns": [
+            { "id": "custom_hr_section_organisation_column_1", "fields": [] },
+            { "id": "custom_hr_section_organisation_column_2", "fields": [] }
+          ] },
+          "placement": { "after": "account" }
+        }
+      ],
+      "fields": [
+        { "field": { "id": "custom_hr_branch", "fieldname": "custom_hr_branch", "fieldtype": "Select", "label": "Branch", "options": "Head office\nNorth\nSouth" }, "placement": { "column": "custom_hr_section_organisation_column_1" } },
+        { "field": { "id": "custom_hr_manager", "fieldname": "custom_hr_manager", "fieldtype": "Data", "label": "Manager" }, "placement": { "after": "custom_hr_branch" } },
+        { "field": { "id": "custom_hr_department", "fieldname": "custom_hr_department", "fieldtype": "Data", "label": "Department" }, "placement": { "column": "custom_hr_section_organisation_column_2" } }
+      ]
+    },
+    {
+      "owner": "payroll",
+      "label": "Payroll",
+      "fields": [
+        { "field": { "id": "custom_payroll_grade", "fieldname": "custom_payroll_grade", "fieldtype": "Select", "label": "Grade", "options": "A\nB\nC", "depends_on": "doc.custom_hr_branch" }, "placement": { "after": "custom_hr_department" } }
+      ]
+    }
+  ]
+}

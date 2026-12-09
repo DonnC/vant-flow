@@ -1,5 +1,6 @@
 import { Injectable, signal, computed, WritableSignal } from '@angular/core';
-import { DEFAULT_FORM_ACTIONS, DocumentDefinition, DocumentField, DocumentSection, DocumentColumn, FieldType, TableColumnDef, VfRuntimeMetadata } from '../models/document.model';
+import { DEFAULT_FORM_ACTIONS, DocumentDefinition, DocumentField, DocumentSection, DocumentColumn, FieldType, TableColumnDef, VfCustomMarker, VfRuntimeMetadata } from '../models/document.model';
+import { composeForm, extractCustomization, VfCustomizationConflict, VfCustomizeConfig, VfFormCustomization, vfIsOwnedBy } from '../utils/form-customization';
 
 let _uid = 0;
 function uid() { return `id_${++_uid}_${Math.random().toString(36).slice(2, 7)}`; }
@@ -33,6 +34,12 @@ export class VfBuilderState {
 
     // Builder vs Preview mode toggle
     readonly mode: WritableSignal<'builder' | 'preview'> = signal('builder');
+
+    // Customize mode: the original form is locked; only the owner's fields and sections can change
+    readonly customize = signal<VfCustomizeConfig | null>(null);
+    readonly customizeConflicts = signal<VfCustomizationConflict[]>([]);
+    readonly isCustomizing = computed(() => !!this.customize());
+    private fixedFieldnameIds = new Set<string>();
     readonly activeClientScript = computed(() => {
         if (this.useDetachedClientScript()) {
             return this.detachedClientScript() ?? '';
@@ -89,15 +96,18 @@ export class VfBuilderState {
 
     // ── Document metadata ──────────────────────────────────────
     setDocumentName(name: string) {
+        if (this.isCustomizing()) return;
         this.document.update(doc => ({ ...doc, name }));
     }
 
     setDocumentMetadata(metadata: Partial<DocumentDefinition>) {
+        if (this.isCustomizing()) return;
         this.document.update(doc => ({ ...doc, ...metadata }));
     }
 
     /** Switch presentation without discarding sections or existing step assignments. */
     setFormFlow(stepper: boolean) {
+        if (this.isCustomizing()) return;
         this.document.update(doc => {
             if (!!doc.is_stepper === stepper) return doc;
             if (!stepper) return { ...doc, is_stepper: false, sections: doc.steps?.flatMap(step => step.sections) || doc.sections };
@@ -117,6 +127,7 @@ export class VfBuilderState {
     }
 
     setClientScript(script: string) {
+        if (this.isCustomizing()) return;
         if (this.useDetachedClientScript()) {
             this.detachedClientScript.set(script);
             return;
@@ -137,6 +148,7 @@ export class VfBuilderState {
     }
 
     setIntro(text: string, color?: 'blue' | 'orange' | 'red' | 'gray') {
+        if (this.isCustomizing()) return;
         this.document.update(doc => ({
             ...doc,
             intro_text: text,
@@ -145,10 +157,12 @@ export class VfBuilderState {
     }
 
     setModule(module: string) {
+        if (this.isCustomizing()) return;
         this.document.update(doc => ({ ...doc, module }));
     }
 
     updateAction(id: string, patch: any) {
+        if (this.isCustomizing()) return;
         this.document.update(doc => {
             const actions = { ...(doc.actions || {}) } as any;
             actions[id] = { ...(actions[id] || {}), ...patch };
@@ -157,6 +171,7 @@ export class VfBuilderState {
     }
 
     importDocument(json: string) {
+        if (this.isCustomizing()) return false;
         try {
             const data = JSON.parse(json);
             // Basic validation: must have sections (flat) OR steps (stepper)
@@ -178,8 +193,98 @@ export class VfBuilderState {
         return false;
     }
 
+    // ── Customize mode ───────────────────────────────────────
+    /** Loads `base` with other owners' and this owner's customizations composed on top. */
+    startCustomizing(base: DocumentDefinition, config: VfCustomizeConfig, customization?: VfFormCustomization | null): DocumentDefinition {
+        const own: VfFormCustomization = {
+            ...(customization ?? { fields: [] }),
+            owner: config.owner,
+            label: config.label ?? customization?.label
+        };
+        const all = config.customizations ?? [];
+        const ordered = all.some(entry => entry.owner === config.owner)
+            ? all.map(entry => (entry.owner === config.owner ? own : entry))
+            : [...all, own];
+        const { document, conflicts } = composeForm(base, ordered, { baseRevision: config.baseRevision });
+        this.customize.set(config);
+        this.customizeConflicts.set(conflicts);
+        this.fixedFieldnameIds = new Set(this.allFields(document).filter(field => vfIsOwnedBy(field, config.owner)).map(field => field.id));
+        this.resetAutoFieldnameTracking();
+        this.document.set(document);
+        return document;
+    }
+
+    stopCustomizing() {
+        this.customize.set(null);
+        this.customizeConflicts.set([]);
+        this.fixedFieldnameIds.clear();
+    }
+
+    /** The owner's customization as it stands in the builder. Custom field ids become their fieldnames. */
+    currentCustomization(): VfFormCustomization | null {
+        const config = this.customize();
+        if (!config) return null;
+        const document = JSON.parse(JSON.stringify(this.document())) as DocumentDefinition;
+        const sectionIds = new Set<string>();
+        for (const section of this.allSections(document)) {
+            if (vfIsOwnedBy(section, config.owner) && /^id_\d+_/.test(section.id)) {
+                section.id = this.uniqueId(`${config.fieldnamePrefix ?? ''}section_${this.sanitizeFieldname(section.label ?? '') || 'new'}`, sectionIds);
+                section.columns = section.columns.map((column, index) => ({ ...column, id: `${section.id}_column_${index + 1}` }));
+            }
+            sectionIds.add(section.id);
+            for (const column of section.columns) {
+                for (const field of column.fields) {
+                    if (vfIsOwnedBy(field, config.owner)) field.id = field.fieldname;
+                }
+            }
+        }
+        const owners = (config.customizations ?? []).map(entry => entry.owner);
+        const position = owners.indexOf(config.owner);
+        const appliedBefore = position < 0 ? owners : owners.slice(0, position);
+        return extractCustomization(document, config.owner, { label: config.label, baseRevision: config.baseRevision, appliedBefore });
+    }
+
+    /** False for original fields and other owners' fields while customizing. */
+    canEditField(fieldId: string | null | undefined): boolean {
+        const config = this.customize();
+        if (!config) return true;
+        return vfIsOwnedBy(this.allFields(this.document()).find(field => field.id === fieldId), config.owner);
+    }
+
+    canEditSection(sectionId: string | null | undefined): boolean {
+        const config = this.customize();
+        if (!config) return true;
+        return vfIsOwnedBy(this.allSections(this.document()).find(section => section.id === sectionId), config.owner);
+    }
+
+    /** True for a custom field whose fieldname was already saved by the host; it can no longer change. */
+    isFieldnameFixed(fieldId: string | null | undefined): boolean {
+        return !!fieldId && this.fixedFieldnameIds.has(fieldId);
+    }
+
+    private customMarker(): VfCustomMarker | undefined {
+        const config = this.customize();
+        if (!config) return undefined;
+        return config.label ? { owner: config.owner, label: config.label } : { owner: config.owner };
+    }
+
+    private allSections(doc: DocumentDefinition): DocumentSection[] {
+        return doc.is_stepper ? (doc.steps?.flatMap(step => step.sections) ?? []) : (doc.sections ?? []);
+    }
+
+    private allFields(doc: DocumentDefinition): DocumentField[] {
+        return this.allSections(doc).flatMap(section => section.columns.flatMap(column => column.fields));
+    }
+
+    private uniqueId(base: string, taken: Set<string>): string {
+        let id = base;
+        for (let suffix = 2; taken.has(id); suffix++) id = `${base}_${suffix}`;
+        return id;
+    }
+
     // ── Steps ────────────────────────────────────────────────
     addStep() {
+        if (this.isCustomizing()) return;
         // Ensure actions exist in document before adding step
         if (!this.document().actions) {
             this.document.update(doc => ({
@@ -201,6 +306,7 @@ export class VfBuilderState {
     }
 
     removeStep(stepId: string) {
+        if (this.isCustomizing()) return;
         if (this.selectedStepId() === stepId) this.selectedStepId.set(null);
         this.document.update(doc => ({
             ...doc,
@@ -209,6 +315,7 @@ export class VfBuilderState {
     }
 
     updateStep(stepId: string, patch: any) {
+        if (this.isCustomizing()) return;
         this.document.update(doc => ({
             ...doc,
             steps: doc.steps?.map(s => s.id === stepId ? { ...s, ...patch } : s)
@@ -222,6 +329,8 @@ export class VfBuilderState {
             label: `Section`,
             columns: [{ id: uid(), fields: [] }, { id: uid(), fields: [] }]
         };
+        const marker = this.customMarker();
+        if (marker) section.custom = marker;
 
         this.document.update(doc => {
             if (doc.is_stepper && stepId) {
@@ -236,6 +345,7 @@ export class VfBuilderState {
     }
 
     removeSection(sectionId: string) {
+        if (!this.canEditSection(sectionId)) return;
         if (this.selectedSectionId() === sectionId) this.selectedSectionId.set(null);
         this.document.update(doc => {
             if (doc.is_stepper && doc.steps) {
@@ -267,6 +377,7 @@ export class VfBuilderState {
     }
 
     updateSectionProperty(sectionId: string, prop: keyof DocumentSection, val: any) {
+        if (!this.canEditSection(sectionId)) return;
         this.document.update(doc => {
             if (doc.is_stepper && doc.steps) {
                 return {
@@ -285,6 +396,7 @@ export class VfBuilderState {
     }
 
     updateSectionColumns(sectionId: string, columns_count: 1 | 2) {
+        if (!this.canEditSection(sectionId)) return;
         this.document.update(doc => {
             const updateSections = (sects: DocumentSection[]) => sects.map(section => {
                 if (section.id !== sectionId) return section;
@@ -318,6 +430,7 @@ export class VfBuilderState {
 
     // ── Columns ───────────────────────────────────────────────
     addColumn(sectionId: string) {
+        if (!this.canEditSection(sectionId)) return;
         const column = { id: uid(), fields: [] };
         this.document.update(doc => {
             const updateSections = (sects: DocumentSection[]) => sects.map(s => s.id === sectionId ? {
@@ -333,6 +446,7 @@ export class VfBuilderState {
     }
 
     removeColumn(sectionId: string, colId: string) {
+        if (!this.canEditSection(sectionId)) return;
         this.document.update(doc => {
             const updateSections = (sects: DocumentSection[]) => sects.map(section => {
                 if (section.id !== sectionId || section.columns.length <= 1) {
@@ -390,6 +504,8 @@ export class VfBuilderState {
             virtual: fieldtype === 'JSONTable' || fieldtype === 'Table' || fieldtype === 'Html',
             unique: false
         };
+        const marker = this.customMarker();
+        if (marker) field.custom = marker;
 
         this.document.update(doc => {
             const updateSections = (sects: DocumentSection[]) => sects.map(s => {
@@ -417,6 +533,7 @@ export class VfBuilderState {
     }
 
     removeField(fieldId: string) {
+        if (!this.canEditField(fieldId)) return;
         if (this.selectedFieldId() === fieldId) this.selectedFieldId.set(null);
         this.autoFieldnameFieldIds.delete(fieldId);
         this.document.update(doc => {
@@ -436,6 +553,12 @@ export class VfBuilderState {
     }
 
     updateField(fieldId: string, patch: Partial<DocumentField>) {
+        if (!this.canEditField(fieldId)) return;
+        if (this.isCustomizing()) {
+            const { custom, ...rest } = patch;
+            patch = rest;
+            if (this.isFieldnameFixed(fieldId)) delete patch.fieldname;
+        }
         this.document.update(doc => {
             const updateSections = (sects: DocumentSection[]) => sects.map(s => ({
                 ...s,
@@ -461,11 +584,10 @@ export class VfBuilderState {
     }
 
     createUniqueFieldname(source: string, excludeFieldId?: string) {
-        const base = this.sanitizeFieldname(source);
-        if (!base) {
-            return this.getNextAvailableFieldname('field', excludeFieldId);
-        }
-        return this.getNextAvailableFieldname(base, excludeFieldId);
+        const prefix = this.customize()?.fieldnamePrefix ?? '';
+        let base = this.sanitizeFieldname(source);
+        if (prefix && base.startsWith(prefix)) base = base.slice(prefix.length);
+        return this.getNextAvailableFieldname(`${prefix}${base || 'field'}`, excludeFieldId);
     }
 
     resetAutoFieldnameTracking() {
@@ -478,6 +600,12 @@ export class VfBuilderState {
         fromSectionId: string, fromColId: string, fromIndex: number,
         toSectionId: string, toColId: string, toIndex: number
     ) {
+        if (this.isCustomizing()) {
+            const moving = this.allSections(this.document())
+                .find(section => section.id === fromSectionId)?.columns
+                .find(column => column.id === fromColId)?.fields[fromIndex];
+            if (!moving || !this.canEditField(moving.id)) return;
+        }
         let field!: DocumentField;
         this.document.update(doc => {
             const updateSects = (sects: DocumentSection[]) => sects.map((s: DocumentSection) => ({
@@ -524,6 +652,11 @@ export class VfBuilderState {
     }
 
     moveSection(fromIndex: number, toIndex: number, stepId?: string) {
+        if (this.isCustomizing()) {
+            const doc = this.document();
+            const container = doc.is_stepper ? doc.steps?.find(step => step.id === stepId)?.sections : doc.sections;
+            if (!this.canEditSection(container?.[fromIndex]?.id)) return;
+        }
         this.document.update(doc => {
             if (doc.is_stepper && stepId && doc.steps) {
                 return {
@@ -593,6 +726,7 @@ export class VfBuilderState {
 
     // ── Table Field Columns ──────────────────────────────────────
     addTableColumn(fieldId: string) {
+        if (!this.canEditField(fieldId)) return;
         const colId = uid();
         const col: TableColumnDef = {
             id: colId,
@@ -616,6 +750,7 @@ export class VfBuilderState {
     }
 
     removeTableColumn(fieldId: string, colId: string) {
+        if (!this.canEditField(fieldId)) return;
         this.document.update(doc => {
             const updateSections = (sects: DocumentSection[]) => sects.map(s => ({
                 ...s,
@@ -632,6 +767,7 @@ export class VfBuilderState {
     }
 
     updateTableColumn(fieldId: string, colId: string, patch: Partial<TableColumnDef>) {
+        if (!this.canEditField(fieldId)) return;
         this.document.update(doc => {
             const updateSections = (sects: DocumentSection[]) => sects.map(s => ({
                 ...s,
