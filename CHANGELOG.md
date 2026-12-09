@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.6.0 - 2026-12-09
+
+### Added
+
+- Palette items can be clicked, or focused and added with Enter or Space: the field goes below the selected field, or at the end of the form. `VfBuilderState.addFieldAtSelection(fieldtype)` does the same for scripted tools, which no longer need to simulate a drag.
+- Elements marked `vfBuilderActions` inside `vf-builder` are shown in its header, so a host's Save button sits with the builder's controls instead of in a second toolbar.
+
+### Fixed
+
+- The builder canvas shows each field's fieldname, the name scripts and APIs use, instead of its internal id (still shown on hover).
+- **Add Section** in the palette adds to its own builder only; it used a page-wide event, which every builder on the page received.
+
+### Changed
+
+- README: refreshed builder screenshot, a customize-mode screenshot, and the header actions slot. The form customization demo puts Save in the builder header.
+
 ## 1.5.0 - 2026-12-09
 
 ### Added

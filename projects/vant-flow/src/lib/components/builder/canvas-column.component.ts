@@ -76,7 +76,9 @@ import { VfIconButton } from '../shared/icon-button.component';
                 <svg class="text-vf-neutral-400 shrink-0" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" role="img" aria-label="Locked"><title>Locked</title><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
               }
             } @else {
-              <span class="text-[9px] font-mono text-vf-neutral-300 truncate max-w-[100px]">{{ field.id }}</span>
+              <!-- The fieldname is what scripts, APIs and data use; the internal id is only on hover. -->
+              <span class="text-[9px] font-mono text-vf-neutral-400 truncate max-w-[140px]" data-vf-fieldname
+                [title]="'id: ' + field.id">{{ field.fieldname }}</span>
             }
           </div>
 

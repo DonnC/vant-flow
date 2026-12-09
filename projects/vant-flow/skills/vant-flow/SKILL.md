@@ -3,12 +3,12 @@ name: vant-flow
 description: Build, integrate, script, and troubleshoot Vant Flow Angular forms and visual builders. Use for DocumentDefinition schemas, frm scripts, tables, media hooks, remote lookups, editor support, and Vant library maintenance.
 metadata:
   version: 1.0.0
-  vant-flow-version: 1.5.0
+  vant-flow-version: 1.6.0
 ---
 
 # Vant Flow
 
-Start by checking the application's installed `vant-flow` version and Angular peer dependencies. This skill describes Vant Flow 1.5.0. For another version, inspect its installed declarations before using an API. A schema's `version` is not the installed library version.
+Start by checking the application's installed `vant-flow` version and Angular peer dependencies. This skill describes Vant Flow 1.6.0. For another version, inspect its installed declarations before using an API. A schema's `version` is not the installed library version.
 
 Determine whether the task concerns a consuming application or a Vant source checkout. In an application, use public exports and host callbacks. In a source checkout, read its AGENTS.md and the relevant maintainer skills before editing the library.
 

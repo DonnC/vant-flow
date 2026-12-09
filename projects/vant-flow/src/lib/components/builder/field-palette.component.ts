@@ -1,7 +1,8 @@
 import { Component, Input, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { DragDropModule } from '@angular/cdk/drag-drop';
-import { PALETTE_ITEMS, FieldType } from '../../models/document.model';
+import { PALETTE_ITEMS, PaletteItem } from '../../models/document.model';
+import { VfBuilderState } from '../../services/builder-state.service';
 import { VfDashedAction } from '../shared/dashed-action.component';
 import { VfEyebrow } from '../shared/eyebrow.component';
 
@@ -30,6 +31,15 @@ import { VfEyebrow } from '../shared/eyebrow.component';
             <div 
               cdkDrag
               [cdkDragData]="item"
+              role="button"
+              tabindex="0"
+              [attr.title]="'Add ' + item.label + ' (click, or drag into place)'"
+              [attr.aria-label]="'Add ' + item.label"
+              [attr.data-vf-palette-item]="item.fieldtype"
+              (cdkDragEnded)="dragEndedAt = now()"
+              (click)="add(item.fieldtype)"
+              (keydown.enter)="add(item.fieldtype)"
+              (keydown.space)="$event.preventDefault(); add(item.fieldtype)"
               class="group flex items-center gap-2.5 h-8 px-2 border border-vf-neutral-200 rounded-md cursor-grab active:cursor-grabbing hover:bg-vf-primary-50 hover:border-vf-primary-300 transition-colors"
             >
               <div class="w-4 h-4 shrink-0 flex items-center justify-center">
@@ -70,10 +80,27 @@ export class VfPalette {
   @Input() connectedLists: string[] = [];
   paletteItems = PALETTE_ITEMS;
 
+  private readonly state = inject(VfBuilderState);
+
   noEnter() { return false; }
 
+  /** When the last drag ended; the click a browser may fire after it is not a second add. */
+  dragEndedAt = 0;
+
+  now() { return Date.now(); }
+
+  /** Click or keyboard: the field goes below the selected field, or at the end of the form. */
+  add(fieldtype: PaletteItem['fieldtype']) {
+    if (Date.now() - this.dragEndedAt < 400) return;
+    if (fieldtype === 'Section Break') {
+      this.state.addSection();
+    } else if (fieldtype !== 'Column Break') {
+      this.state.addFieldAtSelection(fieldtype);
+    }
+  }
+
   addSection() {
-    // Will be handled by BuilderStateService directly via parent
-    document.dispatchEvent(new CustomEvent('add-section'));
+    // This builder's own state, so another builder on the page is not affected.
+    this.state.addSection();
   }
 }

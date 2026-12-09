@@ -24,6 +24,19 @@
 Important host-facing builder input:
 
 - `showScriptEditor` controls whether the script tab is available in builder mode
+- Elements marked `vfBuilderActions` are shown in the builder header, beside its own controls. Hosts use it for Save and similar actions instead of a second toolbar:
+
+```html
+<vf-builder [initialSchema]="schema" (schemaChange)="draft = $event">
+  <button vfBuilderActions (click)="save()">Save</button>
+</vf-builder>
+```
+
+## Adding Fields
+
+- Drag a palette item into a column to place it exactly.
+- Click a palette item, or focus it and press Enter or Space, to add it below the selected field, or at the end of the last column when nothing is selected. The new field is selected.
+- Scripted tools and tests call `VfBuilderState.addFieldAtSelection(fieldtype)`, which returns the new field's id, instead of simulating a drag.
 
 ## Builder Flow
 

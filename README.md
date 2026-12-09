@@ -22,7 +22,7 @@ Your application owns authentication, permissions, persistence and integrations.
 
 | Capability | Included |
 | --- | --- |
-| Visual authoring | Drag-and-drop fields, sections, columns, properties, JSON import/export and preview |
+| Visual authoring | Drag-and-drop or click-to-add fields, sections, columns, properties, JSON import/export and preview |
 | Form layouts | Flat or card sections, section navigation and multi-step forms |
 | Inputs | Text, passwords, numbers, dates, selections, links, rich text and display HTML |
 | Collections and media | Inline tables, child-table integration, attachments, camera capture and signatures |
@@ -57,7 +57,7 @@ Explore all four combinations at **http://localhost:4300/demo/form-layouts** aft
 
 ### 1. Install
 
-Vant Flow **1.3.0 targets Angular 20.3**. Its peer dependencies declare Angular core/common `^20.3.0` and CDK `^20.2.14`; use a Node version supported by your Angular toolchain. See the [package manifest](projects/vant-flow/package.json) for the editor peer dependencies.
+Vant Flow **1.6.0 targets Angular 20.3**. Its peer dependencies declare Angular core/common `^20.3.0` and CDK `^20.2.14`; use a Node version supported by your Angular toolchain. See the [package manifest](projects/vant-flow/package.json) for the editor peer dependencies.
 
 ```sh
 npm install vant-flow
@@ -162,6 +162,14 @@ Import `VfBuilder` into your standalone component's `imports`, then bind the sam
 
 Persist `schemaChange` in your own storage. The builder and renderer both use `DocumentDefinition`.
 
+Fields can be dragged from the palette, or clicked (or focused and given Enter) to add them below the selected field. Put your own controls, such as Save, in the builder header with the `vfBuilderActions` attribute:
+
+```html
+<vf-builder [initialSchema]="schema" (schemaChange)="draft = $event">
+  <button vfBuilderActions type="button" (click)="save()">Save</button>
+</vf-builder>
+```
+
 #### Customizing a form you do not own
 
 A customization adds fields and sections to an existing form without editing it. Several owners can customize the same form; each one's additions are kept apart and applied in the order you give.
@@ -194,6 +202,8 @@ To edit one owner's customization visually, put the builder in customize mode:
   (exitCustomize)="close()"
 ></vf-builder>
 ```
+
+![Customize mode: original fields locked, HR's fields marked, Save in the builder header](data/screenshots/customize-current.png)
 
 `customizations` lists every owner in the order they apply, so a later owner can anchor on an earlier one. The original fields and other owners' fields are locked. They can be selected and anchored to, but not edited, moved or removed. New fields get the prefix, and the fieldnames in `[customization]` can no longer change, so bind it to the saved copy, not to every emitted draft. `customizationChange` emits the whole customization. Custom field ids equal their fieldnames.
 
