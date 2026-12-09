@@ -57,7 +57,7 @@ Explore all four combinations at **http://localhost:4300/demo/form-layouts** aft
 
 ### 1. Install
 
-Vant Flow **1.6.0 targets Angular 20.3**. Its peer dependencies declare Angular core/common `^20.3.0` and CDK `^20.2.14`; use a Node version supported by your Angular toolchain. See the [package manifest](projects/vant-flow/package.json) for the editor peer dependencies.
+Vant Flow **1.6.1 targets Angular 20.3**. Its peer dependencies declare Angular core/common `^20.3.0` and CDK `^20.2.14`; use a Node version supported by your Angular toolchain. See the [package manifest](projects/vant-flow/package.json) for the editor peer dependencies.
 
 ```sh
 npm install vant-flow

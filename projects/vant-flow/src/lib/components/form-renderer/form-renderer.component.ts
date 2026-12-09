@@ -864,6 +864,7 @@ export class VfRenderer implements OnInit, OnChanges, OnDestroy, AfterViewInit {
     }
     this.ctx.trigger('refresh');
     this.ctx.on('print', () => this.onPrint());
+    this.ctx.onValueSet?.((fieldname, value) => this.formChange.emit({ fieldname, value, data: { ...this.formData }, frm: this.ctx }));
     this.applyHostStateOverrides();
     if (emitReady) {
       this.formReady.emit(this.ctx);
@@ -904,6 +905,9 @@ export class VfRenderer implements OnInit, OnChanges, OnDestroy, AfterViewInit {
         });
       });
     });
+    // initForm builds a new object; the context must write to it too, or frm.set_value after new initialData
+    // (a host reload, a secret handler change) would change a copy nothing renders.
+    this.ctx.useFormData(this.formData);
     this.ctx.valueUpdateSignal.update(n => n + 1);
   }
 

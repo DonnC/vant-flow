@@ -16,6 +16,7 @@ export class VfFormContext {
     private queries = new Map<string, Function>();
     private document!: DocumentDefinition;
     private formData: any;
+    private valueSetHandler: ((fieldname: string, value: any) => void) | null = null;
 
     public isReadOnly = signal<boolean>(false);
     public customButtons = signal<{ id: string; label: string; action: (frm: VfFormContext, context?: VfButtonActionContext) => boolean | void | Promise<boolean | void>; type?: string; disable_on_readonly?: boolean }[]>([]);
@@ -41,6 +42,11 @@ export class VfFormContext {
         private appUtility: VfUtilityService,
         private state: VfBuilderState
     ) { }
+
+    /** @internal The renderer rebuilt its values into a new object; write to that one from now on. */
+    useFormData(formData: any) {
+        this.formData = formData;
+    }
 
     initialize(document: DocumentDefinition, formData: any, metadata?: any) {
         this.document = document;
@@ -518,18 +524,31 @@ export class VfFormContext {
     }
 
     set_value(fieldnameOrObj: string | Record<string, any>, value?: any) {
-        if (typeof fieldnameOrObj === 'object' && fieldnameOrObj !== null) {
-            Object.entries(fieldnameOrObj).forEach(([fieldname, val]) => {
-                val = this.guardSecretValue(fieldname, val);
-                this.formData[fieldname] = val;
-                this.triggerChange(fieldname, val);
-            });
-        } else if (typeof fieldnameOrObj === 'string') {
-            value = this.guardSecretValue(fieldnameOrObj, value);
-            this.formData[fieldnameOrObj] = value;
-            this.triggerChange(fieldnameOrObj, value);
-        }
+        const entries: Array<[string, any]> = typeof fieldnameOrObj === 'object' && fieldnameOrObj !== null
+            ? Object.entries(fieldnameOrObj)
+            : typeof fieldnameOrObj === 'string' ? [[fieldnameOrObj, value]] : [];
+        entries.forEach(([fieldname, val]) => {
+            val = this.normalizeValue(fieldname, this.guardSecretValue(fieldname, val));
+            this.formData[fieldname] = val;
+            this.triggerChange(fieldname, val);
+            this.valueSetHandler?.(fieldname, val);
+        });
         this.valueUpdateSignal.update(n => n + 1);
+    }
+
+    /** @internal The renderer tells the host about values set from code, as it does for typed ones. */
+    onValueSet(handler: ((fieldname: string, value: any) => void) | null) {
+        this.valueSetHandler = handler;
+    }
+
+    /** Values set from code are stored the way the form stores typed ones: 1/0 for Check, numbered table rows. */
+    private normalizeValue(fieldname: string, value: any) {
+        const fieldtype = this.fieldSignals.get(fieldname)?.()?.fieldtype;
+        if (fieldtype === 'Check') return value === true || value === 1 || value === '1' || value === 'true' ? 1 : 0;
+        if (this.isTableField(fieldtype) && Array.isArray(value)) {
+            return value.map((row, idx) => ({ ...(row ?? {}), idx }));
+        }
+        return value;
     }
 
     /** Scripts cannot put a plain value into a Password field once the host owns secret storage. */
