@@ -1,3 +1,4 @@
+import { Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { By } from '@angular/platform-browser';
@@ -180,6 +181,41 @@ describe('VfBuilder', () => {
     expect(component.state.showFormSettings()).toBeTrue();
   });
 
+  describe('adding fields without dragging', () => {
+    const fieldnames = () => component.state.document().sections[0].columns[0].fields.map(field => field.fieldtype);
+    const paletteItem = (type: string): HTMLElement => fixture.nativeElement.querySelector(`[data-vf-palette-item="${type}"]`);
+
+    it('adds a clicked palette field below the selected field and selects it', () => {
+      fixture.detectChanges();
+      component.state.addField('section_1', 'column_1', 'Check', 1);
+      component.state.selectField('field_1');
+
+      paletteItem('Date').click();
+
+      expect(fieldnames()).toEqual(['Data', 'Date', 'Check']);
+      expect(component.state.selectedField()?.fieldtype).toBe('Date');
+    });
+
+    it('adds at the end of the form when nothing is selected, also from the keyboard', () => {
+      fixture.detectChanges();
+      component.state.selectedFieldId.set(null);
+
+      paletteItem('Int').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+
+      expect(fieldnames()).toEqual(['Data', 'Int']);
+    });
+
+    it('ignores the click a browser fires right after a drag', () => {
+      fixture.detectChanges();
+      const palette = fixture.debugElement.query(By.css('vf-palette')).componentInstance as { dragEndedAt: number };
+      palette.dragEndedAt = Date.now();
+
+      paletteItem('Date').click();
+
+      expect(fieldnames()).toEqual(['Data']);
+    });
+  });
+
   describe('customize mode', () => {
     beforeEach(() => {
       component.customize = { owner: 'hr', label: 'HR', fieldnamePrefix: 'custom_hr_', title: 'Order' };
@@ -228,5 +264,24 @@ describe('VfBuilder', () => {
 
       expect(exited).toBeTrue();
     });
+  });
+});
+
+@Component({
+  standalone: true,
+  imports: [VfBuilder],
+  template: `<vf-builder [initialSchema]="schema"><button vfBuilderActions data-host-save>Save</button></vf-builder>`
+})
+class HostWithActions {
+  schema = { name: 'Host Form', sections: [] };
+}
+
+describe('VfBuilder host actions', () => {
+  it('places elements marked vfBuilderActions in the builder header', async () => {
+    await TestBed.configureTestingModule({ imports: [HostWithActions, HttpClientTestingModule] }).compileComponents();
+    const fixture = TestBed.createComponent(HostWithActions);
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('header [data-vf-builder-actions] [data-host-save]')).not.toBeNull();
   });
 });

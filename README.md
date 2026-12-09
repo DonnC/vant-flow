@@ -22,7 +22,7 @@ Your application owns authentication, permissions, persistence and integrations.
 
 | Capability | Included |
 | --- | --- |
-| Visual authoring | Drag-and-drop fields, sections, columns, properties, JSON import/export and preview |
+| Visual authoring | Drag-and-drop or click-to-add fields, sections, columns, properties, JSON import/export and preview |
 | Form layouts | Flat or card sections, section navigation and multi-step forms |
 | Inputs | Text, passwords, numbers, dates, selections, links, rich text and display HTML |
 | Collections and media | Inline tables, child-table integration, attachments, camera capture and signatures |

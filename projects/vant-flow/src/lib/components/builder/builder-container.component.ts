@@ -108,6 +108,11 @@ type RightTab = 'properties' | 'script';
         </button>
       </div>
 
+      <!-- Host actions (for example Save), placed with an element marked vfBuilderActions -->
+      <div class="flex items-center gap-2 empty:hidden" data-vf-builder-actions>
+        <ng-content select="[vfBuilderActions]"></ng-content>
+      </div>
+
       @if (state.isCustomizing()) {
         <vf-icon-button title="Exit customize" (pressed)="exitCustomize.emit()" data-vf-exit-customize>
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>

@@ -476,6 +476,33 @@ export class VfBuilderState {
     }
 
     // ── Fields ────────────────────────────────────────────────
+    /**
+     * Adds a field without dragging, for palette clicks, the keyboard and scripted tools: below the selected
+     * field, or else at the end of the last column of the selected step (or of the form). Returns the new
+     * field's id, or null when there is no column to add to.
+     */
+    addFieldAtSelection(fieldtype: FieldType): string | null {
+        const doc = this.document();
+        const selectedId = this.selectedFieldId();
+        for (const section of this.allSections(doc)) {
+            for (const column of section.columns) {
+                const index = column.fields.findIndex(field => field.id === selectedId);
+                if (index >= 0) {
+                    this.addField(section.id, column.id, fieldtype, index + 1);
+                    return this.selectedFieldId();
+                }
+            }
+        }
+        const sections = doc.is_stepper
+            ? (doc.steps?.find(step => step.id === this.selectedStepId()) ?? doc.steps?.[doc.steps.length - 1])?.sections ?? []
+            : doc.sections ?? [];
+        const section = sections[sections.length - 1];
+        const column = section?.columns[section.columns.length - 1];
+        if (!section || !column) return null;
+        this.addField(section.id, column.id, fieldtype, column.fields.length);
+        return this.selectedFieldId();
+    }
+
     addField(sectionId: string, colId: string, fieldtype: FieldType, index?: number) {
         const defaultLabels: Partial<Record<FieldType, string>> = {
             Check: 'Checkbox Field',
