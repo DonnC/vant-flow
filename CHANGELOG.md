@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.6.1 - 2026-12-09
+
+### Fixed
+
+- `frm.set_value` works after the host passes new `initialData` (for example after a save or reload) or a new secret handler. The form rebuilt its values into a new object while the form context kept writing to the old one, so values set from scripts or hosts changed nothing on screen.
+- `frm.set_value` emits `formChange` like typing does, so hosts that track unsaved changes see values set from code.
+- `frm.set_value` stores values the way the form does: `1`/`0` for Check fields and numbered (`idx`) rows for tables.
+
 ## 1.6.0 - 2026-12-09
 
 ### Added

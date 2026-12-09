@@ -15,7 +15,7 @@ describe('VfRenderer', () => {
     beforeEach(async () => {
         mockFormContext = jasmine.createSpyObj('VfFormContext', [
             'getFieldSignal', 'getSectionSignal', 'getStepSignal', 'set_section_property',
-            'initialize', 'execute',
+            'initialize', 'useFormData', 'execute',
             'trigger', 'triggerChange', 'destroy', 'set_df_property', 'set_button_property',
             'set_validation_handlers', 'begin_validation_hook', 'end_validation_hook', 'on',
             'set_readonly', 'remove_row', 'add_row', 'prompt', 'print', 'prev_step', 'next_step', 'go_to_step'

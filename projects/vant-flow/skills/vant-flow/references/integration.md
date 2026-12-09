@@ -1,6 +1,6 @@
 # Application integration
 
-Use the Angular version supported by the installed package's peer dependencies; 1.6.0 declares Angular core/common ^20.3.0 and CDK ^20.2.14. Do not rely on older marketing prerequisites when configuring an application.
+Use the Angular version supported by the installed package's peer dependencies; 1.6.1 declares Angular core/common ^20.3.0 and CDK ^20.2.14. Do not rely on older marketing prerequisites when configuring an application.
 
 Import `VfRenderer`, `VfBuilder`, `DocumentDefinition`, and `provideVfFlow` from `vant-flow`. Configure `provideVfFlow()` at application bootstrap; arrange Monaco assets and application styles as described in the package README. Do not add a second Angular runtime to work around rendering failures.
 
