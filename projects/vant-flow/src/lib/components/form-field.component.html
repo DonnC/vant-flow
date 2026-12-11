@@ -1,0 +1,220 @@
+<div class="field-group transition-all duration-200" [class.ui-field-error]="!validate() && (hasValue || submitted)" [class.vf-invalid]="!validate() && (hasValue || submitted)" [class.vf-readonly]="disabled && !isProcessingMedia" [class.compact]="compact">
+  @if (shouldShowLabel) {
+    <div class="vf-label">
+      <label class="flex min-w-0 items-center gap-1">
+        {{ label }}
+        @if (isMandatory) {
+          <span class="vf-required">*</span>
+        }
+        @if (field.fieldtype === 'Signature') {
+          <vf-media-warning [message]="media.signatureIssue(value)"></vf-media-warning>
+        } @else if (field.fieldtype === 'Attach') {
+          <vf-media-warning [message]="media.uploadError"></vf-media-warning>
+        }
+      </label>
+      @if (showValueActions) {
+        <span class="vf-value-actions ml-auto flex items-center gap-0.5">
+          <a class="vf-value-action"
+            [href]="actionableHref!"
+            target="_blank"
+            rel="noopener noreferrer"
+            [attr.aria-label]="actionableLabel"
+            [attr.title]="actionableLabel"
+            (click)="$event.stopPropagation()">
+            @if (regexPresetKind === 'email') {
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="5" width="18" height="14" rx="2"></rect>
+                <path d="m3 7 9 6 9-6"></path>
+              </svg>
+            } @else {
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M14 3h7v7"></path>
+                <path d="M10 14 21 3"></path>
+                <path d="M21 14v4a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3h4"></path>
+              </svg>
+            }
+          </a>
+          <button type="button" class="vf-value-action"
+            [attr.aria-label]="copyLabel"
+            [attr.title]="copyLabel"
+            (click)="copyValue($event)">
+            @if (valueCopied) {
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M20 6 9 17l-5-5"></path>
+              </svg>
+            } @else {
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="9" y="9" width="12" height="12" rx="2"></rect>
+                <path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"></path>
+              </svg>
+            }
+          </button>
+        </span>
+      }
+    </div>
+  }
+
+  <div class="relative group/input">
+    @switch (field.fieldtype) {
+      <!-- ... switches ... -->
+      @case ('Check') {
+        <label class="flex items-center gap-2.5 min-h-vf-control cursor-pointer">
+          <input type="checkbox"
+            class="ui-checkbox h-4 w-4 rounded accent-vf-primary-600"
+            [ngModel]="value === 1 || value === true"
+            (ngModelChange)="onValueChange($event ? 1 : 0)"
+            [disabled]="disabled">
+          @if (!compact) {
+            <span class="text-vf text-vf-neutral-700">{{ field.label }}</span>
+          }
+        </label>
+      }
+      @case ('Text') {
+        @if (compact) {
+          <div class="vf-control cursor-pointer truncate" (click)="onValueChange(value)">
+            {{ value || placeholder }}
+          </div>
+        } @else {
+          <textarea
+            class="vf-control"
+            rows="3"
+            [ngModel]="value"
+            (ngModelChange)="onValueChange($event)"
+            [placeholder]="placeholder"
+            [disabled]="disabled"></textarea>
+        }
+      }
+      @case ('Html') {
+        <vf-rich-text-field mode="html"></vf-rich-text-field>
+      }
+      @case ('Select') {
+        <select
+          class="vf-control"
+          (click)="onInputClick($event)"
+          [ngModel]="value"
+          (ngModelChange)="onValueChange($event)"
+          [disabled]="disabled">
+          <option value="">{{ selectPlaceholder }}</option>
+          @for (opt of selectOptions; track opt.value) {
+            <option [value]="opt.value">{{ opt.label }}</option>
+          }
+        </select>
+      }
+      @case ('MultiSelect') {
+        <vf-multi-select-field></vf-multi-select-field>
+      }
+      @case ('Code') {
+        <vf-code-field></vf-code-field>
+      }
+      @case ('Url') {
+        <vf-link-field></vf-link-field>
+      }
+      @case ('Link') {
+        <vf-link-field></vf-link-field>
+      }
+      @case ('Button') {
+        <div class="py-1">
+          <button
+            type="button"
+            (click)="onValueChange(value)"
+            [disabled]="disabled"
+            class="px-5 py-2 rounded-lg text-sm font-bold transition-all shadow-sm active:scale-95 disabled:opacity-50 disabled:active:scale-100"
+            [ngClass]="getButtonClass(field.options)">
+            {{ label }}
+          </button>
+        </div>
+      }
+      @case ('Text Editor') {
+        <vf-rich-text-field></vf-rich-text-field>
+      }
+      @case ('Date') {
+        @if (compact) {
+          <div class="vf-control cursor-pointer truncate font-mono text-[11px]" (click)="onInputClick($event)">
+            {{ value || placeholder }}
+          </div>
+        } @else {
+          <input type="date"
+            class="vf-control"
+            (click)="onInputClick($event)"
+            [ngModel]="value"
+            (ngModelChange)="onValueChange($event)"
+            [disabled]="disabled">
+        }
+      }
+      @case ('Datetime') {
+        @if (compact) {
+          <div class="vf-control cursor-pointer truncate font-mono text-[11px]" (click)="onInputClick($event)">
+            {{ value | date:'short' }}
+          </div>
+        } @else {
+          <input type="datetime-local"
+            class="vf-control"
+            (click)="onInputClick($event)"
+            [ngModel]="value"
+            (ngModelChange)="onValueChange($event)"
+            [disabled]="disabled">
+        }
+      }
+      @case ('Color') {
+        @if (compact) {
+          <div class="vf-control cursor-pointer truncate font-mono text-[11px] flex items-center gap-1.5" (click)="onInputClick($event)">
+            @if (value) { <span class="inline-block h-3 w-3 rounded-sm border border-vf-neutral-200" [style.background]="value"></span> }
+            {{ value || placeholder }}
+          </div>
+        } @else {
+          <vf-color-field [value]="value" [label]="label" [placeholder]="placeholder" [disabled]="disabled" (valueChange)="onValueChange($event)"></vf-color-field>
+        }
+      }
+      @case ('Time') {
+        @if (compact) {
+          <div class="vf-control cursor-pointer truncate font-mono text-[11px]" (click)="onInputClick($event)">
+            {{ value || placeholder }}
+          </div>
+        } @else {
+          <input type="time"
+            class="vf-control"
+            (click)="onInputClick($event)"
+            [ngModel]="value"
+            (ngModelChange)="onValueChange($event)"
+            [disabled]="disabled">
+        }
+      }
+      @case ('Signature') {
+        <vf-signature-field></vf-signature-field>
+      }
+      @case ('Attach') {
+        <vf-attach-field></vf-attach-field>
+      }
+      @case ('Password') {
+        <vf-secret-field></vf-secret-field>
+      }
+      @default {
+        <div>
+          @if (disabled && showInlineActionLink) {
+            <div class="vf-control flex items-center min-h-[42px]">
+              <span class="truncate">{{ value || placeholder }}</span>
+            </div>
+          } @else {
+            <input
+              [type]="resolvedTextInputType"
+              class="vf-control"
+              (click)="onInputClick($event)"
+              [ngModel]="value"
+              (ngModelChange)="onValueChange($event)"
+              [placeholder]="placeholder"
+              [disabled]="disabled">
+          }
+
+        </div>
+      }
+    }
+
+    @if (field.description) {
+      <div class="vf-help">{{ field.description }}</div>
+    }
+
+    @if (disabled && !isEditor && field.fieldtype !== 'Attach' && field.fieldtype !== 'Link' && !showInlineActionLink) {
+      <div class="absolute inset-0 bg-transparent cursor-not-allowed"></div>
+    }
+  </div>
+</div>

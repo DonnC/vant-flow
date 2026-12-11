@@ -1,0 +1,212 @@
+<fieldset class="flex-1 min-w-0 m-0 border-0 overflow-y-auto px-4 py-4 space-y-4" [disabled]="!state.canEditField(field()!.id)" data-vf-field-properties>
+  <!-- Field Type Badge -->
+  <div class="flex items-center gap-2">
+    <span class="vf-badge">{{ field()!.fieldtype }}</span>
+    <span class="text-xs text-vf-neutral-400 font-mono truncate">{{ state.isCustomizing() ? field()!.fieldname : field()!.id }}</span>
+    @if (field()!.custom) {
+      <span class="vf-custom-badge text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-vf-primary-600 text-white" [title]="field()!.custom!.owner">{{ field()!.custom!.label || field()!.custom!.owner }}</span>
+    }
+    @if (!state.canEditField(field()!.id)) {
+      <svg class="text-vf-neutral-400" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" role="img" aria-label="Locked"><title>Locked</title><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+    }
+  </div>
+
+  @if (fieldTypeDescription()) {
+    <p class="text-xs text-vf-neutral-500 leading-relaxed" data-vf-field-description>{{ fieldTypeDescription() }}</p>
+  }
+
+  <!-- Label -->
+  <div>
+    <label class="vf-label">Label</label>
+    <input class="vf-control" 
+      [value]="field()!.label" 
+      (input)="edits.update('label', $any($event.target).value)">
+  </div>
+
+  <!-- Fieldname -->
+  <div>
+    <label class="vf-label">Fieldname <span class="text-vf-neutral-400 font-normal">(auto-id for scripts)</span></label>
+    <input class="vf-control font-mono" [ngModel]="field()!.fieldname" [disabled]="state.isFieldnameFixed(field()!.id) || !state.canEditField(field()!.id)" (ngModelChange)="edits.update('fieldname', $event)">
+  </div>
+
+  <!-- Data Group -->
+  @if (field()!.fieldtype !== 'Button') {
+    <div>
+      <label class="vf-label">Data Group <span class="text-vf-neutral-400 font-normal">(e.g. user.profile)</span></label>
+      <input class="vf-control font-mono" 
+        [ngModel]="field()!.data_group" 
+        (ngModelChange)="edits.update('data_group', $event)"
+        list="dataGroupOptions"
+        placeholder="Flattened JSON path">
+      <datalist id="dataGroupOptions">
+        @for (group of state.dataGroupSuggestions(); track group) {
+          <option [value]="group">{{ group }}</option>
+        }
+      </datalist>
+      <p class="text-[9px] text-vf-neutral-400 mt-1 italic">Groups fields into nested objects in final JSON</p>
+    </div>
+  }
+
+  <!-- Field Type -->
+  <div>
+    <label class="vf-label">Field Type</label>
+    <select class="vf-control" [ngModel]="field()!.fieldtype" (ngModelChange)="edits.update('fieldtype', $event)">
+      @for (t of edits.fieldTypesForSelection(); track t) {
+        <option [value]="t">{{ t }}</option>
+      }
+    </select>
+  </div>
+
+  <vf-field-type-options></vf-field-type-options>
+  <!-- Placeholder -->
+  <div>
+    <label class="vf-label">Placeholder</label>
+    <input class="vf-control" [ngModel]="field()!.placeholder" (ngModelChange)="edits.update('placeholder', $event)">
+  </div>
+
+  <!-- Default -->
+  <div>
+    <label class="vf-label">Default Value</label>
+    <input class="vf-control" [ngModel]="field()!.default" (ngModelChange)="edits.update('default', $event)">
+  </div>
+
+  <!-- Description -->
+  <div>
+    <label class="vf-label">Description</label>
+    <input class="vf-control" [ngModel]="field()!.description" (ngModelChange)="edits.update('description', $event)">
+  </div>
+
+  <div class="vf-separator"></div>
+
+  <!-- Toggles -->
+  <div class="space-y-3">
+    @for (toggle of toggles; track toggle.prop) {
+      <div class="flex items-center justify-between">
+        <label class="text-sm font-medium text-vf-neutral-700">{{ toggle.label }}</label>
+        <button 
+          role="switch" 
+          class="vf-switch"
+          [attr.aria-checked]="field()![toggle.prop] ? 'true' : 'false'"
+          (click)="edits.toggle(toggle.prop)"
+        >
+          <span class="vf-switch__thumb" 
+            [class.translate-x-4]="field()![toggle.prop]"
+            [class.translate-x-0]="!field()![toggle.prop]">
+          </span>
+        </button>
+      </div>
+    }
+
+    <!-- Regex Validator -->
+    <div class="space-y-1.5 pt-2 border-t border-vf-neutral-100">
+      <div class="flex items-center justify-between">
+        <label class="text-[10px] uppercase tracking-wider font-bold text-vf-neutral-500">Regex Validator</label>
+        <span class="text-[9px] text-vf-neutral-400 font-mono">superpower</span>
+      </div>
+      <input 
+        type="text" 
+        [ngModel]="field()!.regex" 
+        (ngModelChange)="edits.update('regex', $event)" 
+        list="vfRegexPresetOptions"
+        placeholder="Email, Url, Phone, or ^\\d+$"
+        class="vf-control font-mono text-xs py-2 bg-vf-primary-50/30 border-vf-primary-100 focus:border-vf-primary-300"
+      >
+      <datalist id="vfRegexPresetOptions">
+        @for (preset of regexPresets; track preset.label) {
+          <option [value]="preset.label">{{ preset.label }}</option>
+        }
+      </datalist>
+      <p class="text-[9px] text-vf-neutral-400 italic">Supports presets like Email, Url, Phone, Slug, Alphanumeric or any raw regex.</p>
+    </div>
+  </div>
+
+  <div class="vf-separator"></div>
+
+  <!-- Depends On -->
+  <div>
+    <label class="vf-label">Depends On <span class="text-vf-neutral-400">(JS expression)</span></label>
+    <input class="vf-control font-mono text-xs" 
+      [ngModel]="field()!.depends_on" 
+      (ngModelChange)="edits.update('depends_on', $event)"
+      placeholder="doc.status === 'Active'">
+    <p class="text-[11px] text-vf-neutral-400 mt-1">Field is visible when this expression is truthy</p>
+  </div>
+
+  <!-- mandatory_depends_on -->
+  <div>
+    <label class="vf-label">Mandatory Depends On <span class="text-vf-neutral-400">(JS expression)</span></label>
+    <input class="vf-control font-mono text-xs" 
+      [ngModel]="field()!.mandatory_depends_on" 
+      (ngModelChange)="edits.update('mandatory_depends_on', $event)"
+      placeholder="doc.priority === 'High'">
+  </div>
+
+  <!-- Help Accordion -->
+  <div class="vf-separator"></div>
+  <div class="mt-2">
+    <details class="group border border-vf-neutral-200 rounded-lg overflow-hidden">
+      <summary class="flex items-center justify-between px-3 py-2 bg-vf-neutral-50 cursor-pointer hover:bg-vf-neutral-100 transition-colors list-none">
+        <span class="text-xs font-semibold text-vf-neutral-600 uppercase tracking-tight">Help & Documentation</span>
+        <svg class="w-4 h-4 text-vf-neutral-400 group-open:rotate-180 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+        </svg>
+      </summary>
+      <div class="p-3 bg-vf-surface space-y-4 text-[11px] text-vf-neutral-600 leading-relaxed">
+        <!-- Field State Examples -->
+        <div>
+          <p class="font-bold text-vf-neutral-800 mb-1.5 flex items-center gap-1.5">
+            <span class="w-1.5 h-1.5 rounded-full bg-vf-primary-500"></span>
+            UI Manipulation (API)
+          </p>
+          <div class="bg-vf-neutral-900 text-vf-primary-300 p-2 rounded font-mono text-[10px] space-y-1 overflow-x-auto">
+            <div><span class="text-vf-neutral-500">// Read Only / Hidden</span></div>
+            <div>frm.set_df_property('fieldname', 'read_only', 1);</div>
+            <div>frm.set_df_property(['field_a', 'field_b'], 'hidden', 1);</div>
+            <div>frm.set_df_property('fieldname', 'hidden', 1);</div>
+            <div>frm.set_df_property('fieldname', 'reqd', 1);</div>
+            <div><span class="text-vf-neutral-500">// Change Label / Desc</span></div>
+            <div>frm.set_df_property('fieldname', 'label', 'New Name');</div>
+          </div>
+        </div>
+
+        <!-- Event Snippets -->
+        <div>
+          <p class="font-bold text-vf-neutral-800 mb-1.5 flex items-center gap-1.5">
+            <span class="w-1.5 h-1.5 rounded-full bg-vf-primary-500"></span>
+            Event Listeners
+          </p>
+          <div class="bg-vf-neutral-900 text-vf-primary-300 p-2 rounded font-mono text-[10px] space-y-2 overflow-x-auto">
+            <div><span class="text-vf-neutral-500">// Runs on form load</span>
+            <br>frm.on('refresh', () => {{ '{' }} ... {{ '}' }});</div>
+            <div><span class="text-vf-neutral-500">// Runs on field change</span>
+            <br>frm.on('fieldname', (val, frm) => {{ '{' }} ... {{ '}' }});</div>
+          </div>
+        </div>
+
+        <!-- Dialogs -->
+        <div>
+          <p class="font-bold text-vf-neutral-800 mb-1.5 flex items-center gap-1.5">
+            <span class="w-1.5 h-1.5 rounded-full bg-vf-primary-500"></span>
+            Prompts & Alerts
+          </p>
+           <div class="bg-vf-neutral-900 text-vf-primary-300 p-2 rounded font-mono text-[10px] space-y-2 overflow-x-auto">
+             <div>frm.msgprint('Success!', 'success');</div>
+             <div>frm.prompt([
+               <br>&nbsp;&nbsp;{{ '{' }} label: 'Name', fieldname: 'n', fieldtype: 'Data' {{ '}' }}
+               <br>], (v) => ..., 'Dialog Title');</div>
+           </div>
+        </div>
+      </div>
+    </details>
+  </div>
+
+  <!-- Delete field -->
+  @if (state.canEditField(field()!.id)) {
+  <button (click)="edits.deleteField()" class="vf-btn vf-btn--danger w-full justify-center mt-2">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <polyline points="3 6 5 6 21 6" /> <path d="M19 6l-1 14H6L5 6" />
+    </svg>
+    Remove Field
+  </button>
+  }
+</fieldset>

@@ -352,7 +352,7 @@ The renderer is designed to stay host-agnostic.
 - The host decides how media uploads or signature persistence work
 - The host decides whether link lookups use built-in HTTP fetching or a custom data-source function
 - The host decides what to do when any renderer button is clicked
-- Runtime network work is funneled through `frm.call`
+- Runtime network work is funneled through `frm.call`: a method name posts to `/api/method/<name>`; a host path (`/api/...`) or full URL is called as given, with `type: 'GET'` sending `args` as query parameters. Requests go through the host's `HttpClient`, so its interceptors (auth, tenant, base path) apply.
 
 ## Media Field Pipeline
 
@@ -478,6 +478,18 @@ In built-in `POST` mode, it sends a body containing:
 - `filters`
 
 The default parameter names are `q` and `limit`, but they can be renamed with `search_param` and `limit_param`.
+
+### Choice and Code Fields
+
+`Select` and `MultiSelect` share one options format: one option per line, `value` or `value | Label`. `parseSelectOptions` in `utils/field-options.ts` is the only parser; the renderer, field, builder and table cells all use it. The stored value never changes when a label is renamed.
+
+`MultiSelect` stores a string list. Values arriving as comma or new-line text or as a JSON list (older records, other systems) are normalized by `toMultiSelectValue` when the form loads, on `frm.set_value`, and on `frm.reset`. A mandatory MultiSelect needs at least one value.
+
+The field is one control-height box: the first three selections as small removable tokens, then a "+N" count, and a fixed-position checkbox menu (positioned like the Link dropdown) with a filter box when there are more than eight options and a Clear action. Keyboard: ArrowDown/Enter/Space open, arrows move, Enter toggles, Backspace removes the last value, Esc closes. Read-only fields show the tokens without remove buttons and never open the menu.
+
+`Code` fits its height to the content (4–18 lines) until the person drags the bottom edge; double-clicking the edge clears the manual height.
+
+`Code` stores a string and renders a Monaco editor whose language is the field's `options`. JSON is syntax-checked during validation. When the host has no Monaco setup (`provideVfFlow()` not called), the field is a monospace text area, so forms still work.
 
 ### Selection and Submission
 

@@ -62,9 +62,9 @@
 ## Runtime Decision Map
 
 - Need to render or interact with a single field type:
-  edit `form-field.component.ts`
+  edit its family component in `components/fields/` (or `form-field.component.html` for the simple inputs)
 - Need to change form initialization, action emission, depends-on evaluation, packing, or renderer validation:
-  edit `form-renderer.component.ts`
+  edit `form-renderer.component.ts`, or `renderer-support.ts` for pure rules
 - Need to expose or change a scriptable API:
   edit `form-context.ts`
 - Need to document script snippets or authoring hints:

@@ -57,7 +57,7 @@ Explore all four combinations at **http://localhost:4300/demo/form-layouts** aft
 
 ### 1. Install
 
-Vant Flow **1.6.1 targets Angular 20.3**. Its peer dependencies declare Angular core/common `^20.3.0` and CDK `^20.2.14`; use a Node version supported by your Angular toolchain. See the [package manifest](projects/vant-flow/package.json) for the editor peer dependencies.
+Vant Flow **1.7.0 targets Angular 20.3**. Its peer dependencies declare Angular core/common `^20.3.0` and CDK `^20.2.14`; use a Node version supported by your Angular toolchain. See the [package manifest](projects/vant-flow/package.json) for the editor peer dependencies.
 
 ```sh
 npm install vant-flow
@@ -76,7 +76,7 @@ export const appConfig: ApplicationConfig = {
 };
 ```
 
-Add Monaco's assets and Quill's stylesheet to your application's existing `angular.json` build options. Keep your existing asset/style entries.
+Monaco powers the script editor and Code fields. Add Monaco's assets and Quill's stylesheet to your application's existing `angular.json` build options. Keep your existing asset/style entries.
 
 ```json
 {
@@ -220,6 +220,20 @@ flowchart LR
 ```
 
 **Schema and data are separate.** A definition describes fields, layout and actions. Record values enter through `initialData`. Runtime `[metadata]` supplies host context through `frm.metadata`; it is separate from persisted schema metadata.
+
+**Choices and code have their own fields.** Select and MultiSelect take one option per line, either `value` or `value | Label`: the value is stored and the label is shown. MultiSelect stores a list and shows it as small tokens in an input-sized box, with a checkbox menu (filterable for long lists). A Code field's `options` is its language (`json`, `python`, `sql`, ...): it highlights and formats with Monaco, checks JSON syntax, and falls back to a monospace text area when Monaco is not set up. Drag its bottom edge to resize it.
+
+```json
+{ "fieldname": "channels", "fieldtype": "MultiSelect", "label": "Channels", "options": "system | System\nemail | Email\nsms | SMS" }
+{ "fieldname": "conditions", "fieldtype": "Code", "label": "Conditions", "options": "json", "placeholder": "[[\"status\", \"=\", \"Open\"]]" }
+```
+
+**Help text and colours.** An Html field with `options` is static help: the content shows read-only on the form, and a blank label hides the label row. Put it in a collapsed section to keep long help out of the way. Without `options`, a script fills the Html field. A Color field shows a swatch and a hex box and stores `#RRGGBB`.
+
+```json
+{ "fieldname": "help", "fieldtype": "Html", "label": "", "options": "<ul><li>Rules run when a record is saved.</li></ul>" }
+{ "fieldname": "brand_color", "fieldtype": "Color", "label": "Brand colour" }
+```
 
 **The host remains authoritative.** UI visibility and read-only state shape the experience. Validate submitted data and enforce permissions on your server. Client scripts execute JavaScript in the browser and must be treated as trusted code; they are not a security sandbox. Disable them with `[runFormScripts]="false"` where appropriate.
 

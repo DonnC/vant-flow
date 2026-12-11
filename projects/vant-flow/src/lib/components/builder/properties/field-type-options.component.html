@@ -1,0 +1,241 @@
+<!-- Options -->
+@if (isChoiceType(field()!.fieldtype) || field()!.fieldtype === 'Attach' || field()!.fieldtype === 'ChildTable' || field()!.fieldtype === 'Link') {
+  <div>
+    <label class="vf-label">
+      @if (isChoiceType(field()!.fieldtype)) { Options }
+      @else if (field()!.fieldtype === 'ChildTable') { Child Document }
+      @else if (field()!.fieldtype === 'Link') { Target Document }
+      @else { Attach Config (extensions | maxSize | maxFiles) }
+    </label>
+    @if (isChoiceType(field()!.fieldtype)) {
+      <textarea class="vf-control font-mono" rows="4" 
+        [ngModel]="field()!.options" (ngModelChange)="edits.update('options', $event)"
+        placeholder="open&#10;in_review | In review&#10;closed | Closed">
+      </textarea>
+    } @else if (field()!.fieldtype === 'Attach') {
+      <input class="vf-control" [ngModel]="field()!.options" (ngModelChange)="edits.update('options', $event)" 
+        placeholder=".pdf,.jpg | 5MB | 1">
+    } @else if (edits.hasDocumentOptions(field()!.fieldtype)) {
+      <select class="vf-control" [ngModel]="field()!.options" (ngModelChange)="edits.update('options', $event)">
+        <option value="">Select a Document</option>
+        @for (option of edits.documentOptionsFor(field()!.fieldtype); track option.value) {
+          <option [value]="option.value">
+            {{ option.label }}{{ option.module ? ' (' + option.module + ')' : '' }}
+          </option>
+        }
+      </select>
+    } @else {
+      <input class="vf-control font-mono" [ngModel]="field()!.options" (ngModelChange)="edits.update('options', $event)" 
+        placeholder="Selectable Document not available from runtime">
+    }
+  </div>
+}
+
+@if (field()!.fieldtype === 'Attach') {
+  <div class="space-y-2 rounded-xl border border-vf-neutral-200 bg-vf-neutral-50/60 p-3">
+    <label class="flex items-start gap-3 cursor-pointer">
+      <input
+        type="checkbox"
+        class="mt-0.5 h-4 w-4 rounded border-vf-neutral-300 text-vf-primary-600 focus:ring-vf-primary-500"
+        [ngModel]="!!field()!.attach_config?.enable_capture"
+        (ngModelChange)="edits.updateAttachConfig({ enable_capture: $event })">
+      <span class="space-y-1">
+        <span class="block text-[11px] font-semibold text-vf-neutral-700">Enable camera capture</span>
+        <span class="block text-[10px] leading-relaxed text-vf-neutral-500">Adds a camera action to the attach field while preserving the existing upload flow.</span>
+      </span>
+    </label>
+  </div>
+}
+
+@if (field()!.fieldtype === 'Url') {
+  <div class="space-y-4 p-3 rounded-xl border border-vf-primary-100 bg-vf-primary-50/30">
+    <div class="space-y-1">
+      <label class="vf-label">Lookup Endpoint</label>
+      <input class="vf-control font-mono" [ngModel]="field()!.link_config?.data_source" (ngModelChange)="edits.updateLinkConfig({ data_source: $event })" placeholder="/api/items/search">
+    </div>
+
+    <div class="grid grid-cols-2 gap-3">
+      <div class="space-y-1">
+        <label class="vf-label">ID Field</label>
+        <input class="vf-control font-mono" [ngModel]="field()!.link_config?.mapping?.id" (ngModelChange)="edits.updateLinkConfigMapping({ id: $event })" placeholder="id">
+      </div>
+      <div class="space-y-1">
+        <label class="vf-label">Title Field</label>
+        <input class="vf-control font-mono" [ngModel]="field()!.link_config?.mapping?.title" (ngModelChange)="edits.updateLinkConfigMapping({ title: $event })" placeholder="name">
+      </div>
+    </div>
+
+    <div class="space-y-1">
+      <label class="vf-label">Description Field <span class="text-vf-neutral-400">(optional)</span></label>
+      <input class="vf-control font-mono" [ngModel]="field()!.link_config?.mapping?.description" (ngModelChange)="edits.updateLinkConfigMapping({ description: $event })" placeholder="description">
+    </div>
+
+    <div class="grid grid-cols-2 gap-3">
+      <div class="space-y-1">
+        <label class="vf-label">HTTP Method</label>
+        <select class="vf-control" [ngModel]="field()!.link_config?.method || 'GET'" (ngModelChange)="edits.updateLinkConfig({ method: $any($event) })">
+          <option value="GET">GET</option>
+          <option value="POST">POST</option>
+        </select>
+      </div>
+      <div class="space-y-1">
+        <label class="vf-label">Min Query Length</label>
+        <input class="vf-control" type="number" [ngModel]="field()!.link_config?.min_query_length ?? 0" (ngModelChange)="edits.updateLinkConfig({ min_query_length: toNumber($event) })" placeholder="0">
+      </div>
+    </div>
+
+    <div class="space-y-1">
+      <label class="vf-label">Filters JSON</label>
+      <textarea #linkFiltersInput class="vf-control font-mono text-xs" rows="4" [value]="stringifyJson(field()!.link_config?.filters || {})" (change)="edits.updateLinkFilters(linkFiltersInput.value)" placeholder="{&#10;  &quot;category&quot;: &quot;Voucher&quot;&#10;}"></textarea>
+      <p class="text-[9px] text-vf-neutral-400 italic">Stored as an object and can also be changed at runtime with <code>frm.set_filter()</code>.</p>
+    </div>
+  </div>
+}
+
+<!-- Button Style (only for Button) -->
+@if (field()!.fieldtype === 'Button') {
+  <div>
+    <label class="vf-label">Button Style</label>
+    <vf-choice-group
+      [options]="buttonStyleOptions"
+      [selected]="field()!.options || 'primary'"
+      [columns]="2"
+      (selectedChange)="edits.update('options', $event)">
+    </vf-choice-group>
+  </div>
+}
+
+<!-- Html Field -->
+@if (field()!.fieldtype === 'Html') {
+  <div class="space-y-2">
+    <label class="vf-label">Content</label>
+    <textarea
+      class="vf-control font-mono text-[11px]"
+      rows="8"
+      data-vf-html-content
+      [ngModel]="field()!.options || ''"
+      (ngModelChange)="edits.update('options', $event)"
+      placeholder="<p>Short help shown on the form</p>"></textarea>
+    <p class="text-[10px] leading-relaxed text-vf-neutral-500">
+      Shown as written. A script can replace it with
+      <span class="font-mono">frm.set_value('{{ field()!.fieldname }}', html)</span>.
+    </p>
+  </div>
+}
+
+@if (field()!.fieldtype === 'Code') {
+  <div>
+    <label class="vf-label">Language</label>
+    <select class="vf-control" data-vf-code-language [ngModel]="field()!.options || 'plaintext'" (ngModelChange)="edits.update('options', $event)">
+      @for (language of codeLanguages(field()!.options); track language) {
+        <option [value]="language">{{ language }}</option>
+      }
+    </select>
+  </div>
+}
+
+<!-- Text Editor Content (only for Text Editor) -->
+@if (field()!.fieldtype === 'Text Editor') {
+  <div>
+    <label class="vf-label">Initial Content (HTML)</label>
+    <textarea class="vf-control font-mono leading-normal h-40" 
+      [ngModel]="field()!.options" (ngModelChange)="edits.update('options', $event)" 
+      placeholder="&lt;p&gt;Hello world&lt;/p&gt;"></textarea>
+    <p class="text-[9px] text-vf-neutral-400">This content will be shown when the form loads.</p>
+  </div>
+}
+
+<!-- Table Column Configurator (only for Table) -->
+@if (['Table', 'JSONTable'].includes(field()!.fieldtype)) {
+  <div class="vf-separator"></div>
+  <details class="group/table-main border border-vf-neutral-200 rounded-lg overflow-hidden shadow-sm" open>
+    <summary class="flex items-center justify-between px-3 py-2 bg-vf-neutral-50 cursor-pointer hover:bg-vf-neutral-100 transition-colors list-none">
+      <span class="text-xs font-black text-vf-neutral-500 uppercase tracking-tighter">{{ field()!.fieldtype === 'JSONTable' ? 'JSON Table Columns' : 'Table Columns' }} ({{ field()!.table_fields?.length || 0 }})</span>
+      <div class="flex items-center gap-2">
+        <button (click)="$event.preventDefault(); $event.stopPropagation(); state.addTableColumn(field()!.id)" 
+                class="text-[9px] font-bold text-vf-primary-600 bg-vf-primary-50 px-1.5 py-0.5 rounded hover:bg-vf-primary-100 border border-vf-primary-100/50">+ Add Column</button>
+        <svg class="w-3.5 h-3.5 text-vf-neutral-400 group-open/table-main:rotate-180 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path d="M19 9l-7 7-7-7" /></svg>
+      </div>
+    </summary>
+
+    <div class="p-2 bg-vf-surface space-y-1.5">
+      @for (col of field()!.table_fields; track col.id) {
+        <details class="group/col border border-vf-neutral-100 rounded-md overflow-hidden shadow-sm">
+          <summary class="flex items-center justify-between px-2 py-1.5 bg-vf-neutral-50/50 cursor-pointer hover:bg-vf-neutral-100/50 transition-colors list-none">
+            <div class="flex items-center gap-2 min-w-0 pr-2">
+               <span class="px-1.5 py-0.5 rounded bg-vf-neutral-100 text-vf-neutral-400 text-[8px] font-bold uppercase shrink-0">{{ col.fieldtype }}</span>
+               <span class="text-[11px] font-bold text-vf-neutral-600 truncate">{{ col.label || 'Unnamed Column' }}</span>
+            </div>
+            <div class="flex items-center gap-1.5 opacity-60 group-hover/col:opacity-100">
+              <button (click)="$event.preventDefault(); $event.stopPropagation(); state.removeTableColumn(field()!.id, col.id)" 
+                class="p-1 rounded text-vf-neutral-400 hover:text-vf-danger-500 hover:bg-vf-danger-50 transition-colors">
+                <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+              </button>
+              <svg class="w-3 h-3 text-vf-neutral-300 group-open/col:rotate-180 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path d="M19 9l-7 7-7-7" /></svg>
+            </div>
+          </summary>
+
+          <div class="p-2 border-t border-vf-neutral-100 bg-vf-surface space-y-2.5">
+            <div class="grid grid-cols-2 gap-2">
+              <div class="space-y-1">
+                <label class="text-[9px] font-bold text-vf-neutral-400 uppercase">Label</label>
+                <input class="vf-control !p-1.5 !text-[11px]" 
+                  [ngModel]="col.label" 
+                  (ngModelChange)="state.updateTableColumn(field()!.id, col.id, { label: $event, fieldname: slugify($event) })"
+                  placeholder="Column Name">
+              </div>
+              <div class="space-y-1">
+                <label class="text-[9px] font-bold text-vf-neutral-400 uppercase">Fieldname</label>
+                <input class="vf-control !p-1.5 !text-[11px] font-mono" [ngModel]="col.fieldname" (ngModelChange)="state.updateTableColumn(field()!.id, col.id, { fieldname: $event })">
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+              <div class="space-y-1">
+                <label class="text-[9px] font-bold text-vf-neutral-400 uppercase">Type</label>
+                <select class="vf-control !p-1.5 !text-[11px]" [ngModel]="col.fieldtype" (ngModelChange)="state.updateTableColumn(field()!.id, col.id, { fieldtype: $any($event) })">
+                  @for (t of tableChildTypes; track t) {
+                    <option [value]="t">{{ t }}</option>
+                  }
+                </select>
+              </div>
+              <div class="space-y-1">
+                <label class="text-[9px] font-bold text-vf-neutral-400 uppercase">Default</label>
+                <input class="vf-control !p-1.5 !text-[11px]" [ngModel]="col.default" (ngModelChange)="state.updateTableColumn(field()!.id, col.id, { default: $event })">
+              </div>
+            </div>
+
+            @if (['Select', 'MultiSelect', 'Link', 'Attach'].includes(col.fieldtype)) {
+              <div class="space-y-1">
+                <label class="text-[9px] font-bold text-vf-neutral-400 uppercase">Options / Config</label>
+                <input class="vf-control !p-1.5 !text-[11px]" [ngModel]="col.options" (ngModelChange)="state.updateTableColumn(field()!.id, col.id, { options: $event })" placeholder="config...">
+              </div>
+            }
+
+            @if (col.fieldtype === 'Attach') {
+              <label class="flex items-center gap-2 cursor-pointer rounded-md border border-vf-neutral-200 bg-vf-neutral-50 px-2 py-1.5">
+                <input
+                  type="checkbox"
+                  class="w-3 h-3 rounded"
+                  [ngModel]="!!col.attach_config?.enable_capture"
+                  (ngModelChange)="edits.updateTableAttachConfig(col, { enable_capture: $event })">
+                <span class="text-[10px] font-medium text-vf-neutral-600">Enable camera capture</span>
+              </label>
+            }
+
+            <div class="flex items-center gap-4 pt-1">
+              <label class="flex items-center gap-2 cursor-pointer">
+                <input type="checkbox" class="w-3 h-3 rounded" [ngModel]="col.mandatory" (ngModelChange)="state.updateTableColumn(field()!.id, col.id, { mandatory: $event })">
+                <span class="text-[10px] font-medium text-vf-neutral-600">Mandatory</span>
+              </label>
+              <label class="flex items-center gap-2 cursor-pointer">
+                <input type="checkbox" class="w-3 h-3 rounded" [ngModel]="col.hidden" (ngModelChange)="state.updateTableColumn(field()!.id, col.id, { hidden: $event })">
+                <span class="text-[10px] font-medium text-vf-neutral-600">Hidden</span>
+              </label>
+            </div>
+          </div>
+        </details>
+      }
+    </div>
+  </details>
+}

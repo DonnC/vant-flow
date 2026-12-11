@@ -1,0 +1,24 @@
+<fieldset class="flex-1 min-w-0 m-0 border-0 overflow-y-auto px-4 py-4 space-y-4 animate-in fade-in duration-300" [disabled]="state.isCustomizing()">
+  <div class="flex items-center gap-2">
+    <vf-eyebrow label="Step Settings" tone="indigo"></vf-eyebrow>
+  </div>
+
+  <!-- Title -->
+  <div>
+    <label class="vf-label">Step Title</label>
+    <input class="vf-control" [ngModel]="step()!.title" (ngModelChange)="state.updateStep(step()!.id, { title: $event })" placeholder="e.g. Basic Details">
+  </div>
+
+  <!-- Description -->
+  <div>
+    <label class="vf-label">Step Description (Optional)</label>
+    <textarea class="vf-control text-xs" rows="2" [ngModel]="step()!.description" (ngModelChange)="state.updateStep(step()!.id, { description: $event })" placeholder="Help help for this step..."></textarea>
+  </div>
+
+  <div class="vf-separator"></div>
+
+  <!-- Delete -->
+  <button (click)="state.removeStep(step()!.id)" class="vf-btn vf-btn--danger w-full justify-center">
+    Remove Step
+  </button>
+</fieldset>

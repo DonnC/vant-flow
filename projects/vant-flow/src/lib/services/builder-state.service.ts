@@ -1,6 +1,7 @@
 import { Injectable, signal, computed, WritableSignal } from '@angular/core';
-import { DEFAULT_FORM_ACTIONS, DocumentDefinition, DocumentField, DocumentSection, DocumentColumn, FieldType, TableColumnDef, VfCustomMarker, VfRuntimeMetadata } from '../models/document.model';
-import { composeForm, extractCustomization, VfCustomizationConflict, VfCustomizeConfig, VfFormCustomization, vfIsOwnedBy } from '../utils/form-customization';
+import { DEFAULT_FORM_ACTIONS, DocumentDefinition, DocumentField, DocumentSection, DocumentStep, FieldType, TableColumnDef, VfCustomMarker, VfRuntimeMetadata } from '../models/document.model';
+import { allFields, allSections, defaultFieldLabel, newField, toFieldname, uniqueName, withFormFlow, mapColumn, mapField, mapFieldLists, mapSection, mapSections, moveItem } from '../utils/document-tree';
+import { composeForOwner, ownerCustomization, VfCustomizationConflict, VfCustomizeConfig, VfFormCustomization, vfIsOwnedBy } from '../utils/form-customization';
 
 let _uid = 0;
 function uid() { return `id_${++_uid}_${Math.random().toString(36).slice(2, 7)}`; }
@@ -47,29 +48,14 @@ export class VfBuilderState {
         return this.document().client_script ?? '';
     });
 
-    // Computed: find the selected field across all sections
     readonly selectedField = computed(() => {
         const id = this.selectedFieldId();
-        if (!id) return null;
-
-        const doc = this.document();
-        const sections = doc.is_stepper ? (doc.steps?.flatMap(s => s.sections) || []) : doc.sections;
-
-        for (const section of sections) {
-            for (const col of section.columns) {
-                const f = col.fields.find((f: DocumentField) => f.id === id);
-                if (f) return f;
-            }
-        }
-        return null;
+        return id ? allFields(this.document()).find(field => field.id === id) ?? null : null;
     });
 
     readonly selectedSection = computed(() => {
         const id = this.selectedSectionId();
-        if (!id) return null;
-        const doc = this.document();
-        const sections = doc.is_stepper ? (doc.steps?.flatMap(s => s.sections) || []) : doc.sections;
-        return sections.find((s: DocumentSection) => s.id === id) || null;
+        return id ? allSections(this.document()).find(section => section.id === id) ?? null : null;
     });
 
     readonly selectedStepId: WritableSignal<string | null> = signal(null);
@@ -79,20 +65,8 @@ export class VfBuilderState {
         return this.document().steps?.find(s => s.id === id) || null;
     });
 
-    readonly dataGroupSuggestions = computed(() => {
-        const groups = new Set<string>();
-        const doc = this.document();
-        const sections = doc.is_stepper ? (doc.steps?.flatMap(s => s.sections) || []) : doc.sections;
-
-        sections.forEach(s => {
-            s.columns.forEach(c => {
-                c.fields.forEach(f => {
-                    if (f.data_group) groups.add(f.data_group);
-                });
-            });
-        });
-        return Array.from(groups).sort();
-    });
+    readonly dataGroupSuggestions = computed(() =>
+        [...new Set(allFields(this.document()).map(field => field.data_group).filter((group): group is string => !!group))].sort());
 
     // ── Document metadata ──────────────────────────────────────
     setDocumentName(name: string) {
@@ -108,19 +82,7 @@ export class VfBuilderState {
     /** Switch presentation without discarding sections or existing step assignments. */
     setFormFlow(stepper: boolean) {
         if (this.isCustomizing()) return;
-        this.document.update(doc => {
-            if (!!doc.is_stepper === stepper) return doc;
-            if (!stepper) return { ...doc, is_stepper: false, sections: doc.steps?.flatMap(step => step.sections) || doc.sections };
-            const sections = new Map(doc.sections.map(section => [section.id, section]));
-            const steps = (doc.steps || []).map(step => ({ ...step, sections: step.sections.flatMap(section => {
-                const current = sections.get(section.id);
-                sections.delete(section.id);
-                return current ? [current] : [];
-            }) }));
-            if (!steps.length) steps.push({ id: uid(), title: 'Details', sections: [] });
-            steps[0].sections.push(...sections.values());
-            return { ...doc, is_stepper: true, steps };
-        });
+        this.document.update(doc => withFormFlow(doc, stepper, uid));
         this.selectedFieldId.set(null);
         this.selectedSectionId.set(null);
         this.selectedStepId.set(this.document().steps?.[0]?.id || null);
@@ -147,7 +109,7 @@ export class VfBuilderState {
         this.runtimeMetadata.set((metadata ?? {}) as VfRuntimeMetadata);
     }
 
-    setIntro(text: string, color?: 'blue' | 'orange' | 'red' | 'gray') {
+    setIntro(text: string, color?: DocumentDefinition['intro_color']) {
         if (this.isCustomizing()) return;
         this.document.update(doc => ({
             ...doc,
@@ -174,41 +136,27 @@ export class VfBuilderState {
         if (this.isCustomizing()) return false;
         try {
             const data = JSON.parse(json);
-            // Basic validation: must have sections (flat) OR steps (stepper)
-            if (data && typeof data === 'object' && (Array.isArray(data.sections) || Array.isArray(data.steps))) {
-                // Ensure actions exist
-                if (!data.actions) {
-                    data.actions = { submit: { ...DEFAULT_FORM_ACTIONS.submit! } };
-                }
-                this.document.set(data);
-                this.selectedFieldId.set(null);
-                this.selectedSectionId.set(null);
-                this.selectedStepId.set(null);
-                this.resetAutoFieldnameTracking();
-                return true;
-            }
-        } catch (e) {
-            console.error('[import] Invalid JSON', e);
+            // A form has sections (one page) or steps (guided).
+            if (!data || typeof data !== 'object' || !(Array.isArray(data.sections) || Array.isArray(data.steps))) return false;
+            data.actions ??= { submit: { ...DEFAULT_FORM_ACTIONS.submit! } };
+            this.document.set(data);
+            this.selectedFieldId.set(null);
+            this.selectedSectionId.set(null);
+            this.selectedStepId.set(null);
+            this.resetAutoFieldnameTracking();
+            return true;
+        } catch {
+            return false;
         }
-        return false;
     }
 
     // ── Customize mode ───────────────────────────────────────
     /** Loads `base` with other owners' and this owner's customizations composed on top. */
     startCustomizing(base: DocumentDefinition, config: VfCustomizeConfig, customization?: VfFormCustomization | null): DocumentDefinition {
-        const own: VfFormCustomization = {
-            ...(customization ?? { fields: [] }),
-            owner: config.owner,
-            label: config.label ?? customization?.label
-        };
-        const all = config.customizations ?? [];
-        const ordered = all.some(entry => entry.owner === config.owner)
-            ? all.map(entry => (entry.owner === config.owner ? own : entry))
-            : [...all, own];
-        const { document, conflicts } = composeForm(base, ordered, { baseRevision: config.baseRevision });
+        const { document, conflicts } = composeForOwner(base, config, customization);
         this.customize.set(config);
         this.customizeConflicts.set(conflicts);
-        this.fixedFieldnameIds = new Set(this.allFields(document).filter(field => vfIsOwnedBy(field, config.owner)).map(field => field.id));
+        this.fixedFieldnameIds = new Set(allFields(document).filter(field => vfIsOwnedBy(field, config.owner)).map(field => field.id));
         this.resetAutoFieldnameTracking();
         this.document.set(document);
         return document;
@@ -224,37 +172,20 @@ export class VfBuilderState {
     currentCustomization(): VfFormCustomization | null {
         const config = this.customize();
         if (!config) return null;
-        const document = JSON.parse(JSON.stringify(this.document())) as DocumentDefinition;
-        const sectionIds = new Set<string>();
-        for (const section of this.allSections(document)) {
-            if (vfIsOwnedBy(section, config.owner) && /^id_\d+_/.test(section.id)) {
-                section.id = this.uniqueId(`${config.fieldnamePrefix ?? ''}section_${this.sanitizeFieldname(section.label ?? '') || 'new'}`, sectionIds);
-                section.columns = section.columns.map((column, index) => ({ ...column, id: `${section.id}_column_${index + 1}` }));
-            }
-            sectionIds.add(section.id);
-            for (const column of section.columns) {
-                for (const field of column.fields) {
-                    if (vfIsOwnedBy(field, config.owner)) field.id = field.fieldname;
-                }
-            }
-        }
-        const owners = (config.customizations ?? []).map(entry => entry.owner);
-        const position = owners.indexOf(config.owner);
-        const appliedBefore = position < 0 ? owners : owners.slice(0, position);
-        return extractCustomization(document, config.owner, { label: config.label, baseRevision: config.baseRevision, appliedBefore });
+        return ownerCustomization(this.document(), config);
     }
 
     /** False for original fields and other owners' fields while customizing. */
     canEditField(fieldId: string | null | undefined): boolean {
         const config = this.customize();
         if (!config) return true;
-        return vfIsOwnedBy(this.allFields(this.document()).find(field => field.id === fieldId), config.owner);
+        return vfIsOwnedBy(allFields(this.document()).find(field => field.id === fieldId), config.owner);
     }
 
     canEditSection(sectionId: string | null | undefined): boolean {
         const config = this.customize();
         if (!config) return true;
-        return vfIsOwnedBy(this.allSections(this.document()).find(section => section.id === sectionId), config.owner);
+        return vfIsOwnedBy(allSections(this.document()).find(section => section.id === sectionId), config.owner);
     }
 
     /** True for a custom field whose fieldname was already saved by the host; it can no longer change. */
@@ -268,38 +199,13 @@ export class VfBuilderState {
         return config.label ? { owner: config.owner, label: config.label } : { owner: config.owner };
     }
 
-    private allSections(doc: DocumentDefinition): DocumentSection[] {
-        return doc.is_stepper ? (doc.steps?.flatMap(step => step.sections) ?? []) : (doc.sections ?? []);
-    }
-
-    private allFields(doc: DocumentDefinition): DocumentField[] {
-        return this.allSections(doc).flatMap(section => section.columns.flatMap(column => column.fields));
-    }
-
-    private uniqueId(base: string, taken: Set<string>): string {
-        let id = base;
-        for (let suffix = 2; taken.has(id); suffix++) id = `${base}_${suffix}`;
-        return id;
-    }
-
     // ── Steps ────────────────────────────────────────────────
     addStep() {
         if (this.isCustomizing()) return;
-        // Ensure actions exist in document before adding step
-        if (!this.document().actions) {
-            this.document.update(doc => ({
-                ...doc,
-                actions: { submit: { ...DEFAULT_FORM_ACTIONS.submit! } }
-            }));
-        }
-
-        const step = {
-            id: uid(),
-            title: `Step ${(this.document().steps?.length || 0) + 1}`,
-            sections: []
-        };
+        const step = { id: uid(), title: `Step ${(this.document().steps?.length || 0) + 1}`, sections: [] };
         this.document.update(doc => ({
             ...doc,
+            actions: doc.actions ?? { submit: { ...DEFAULT_FORM_ACTIONS.submit! } },
             steps: [...(doc.steps || []), step]
         }));
         this.selectStep(step.id);
@@ -347,21 +253,7 @@ export class VfBuilderState {
     removeSection(sectionId: string) {
         if (!this.canEditSection(sectionId)) return;
         if (this.selectedSectionId() === sectionId) this.selectedSectionId.set(null);
-        this.document.update(doc => {
-            if (doc.is_stepper && doc.steps) {
-                return {
-                    ...doc,
-                    steps: doc.steps.map(s => ({
-                        ...s,
-                        sections: s.sections.filter(sec => sec.id !== sectionId)
-                    }))
-                };
-            }
-            return {
-                ...doc,
-                sections: doc.sections.filter((s: DocumentSection) => s.id !== sectionId)
-            };
-        });
+        this.document.update(doc => mapSections(doc, sections => sections.filter(section => section.id !== sectionId)));
     }
 
     updateSectionLabel(sectionId: string, label: string) {
@@ -378,101 +270,36 @@ export class VfBuilderState {
 
     updateSectionProperty(sectionId: string, prop: keyof DocumentSection, val: any) {
         if (!this.canEditSection(sectionId)) return;
-        this.document.update(doc => {
-            if (doc.is_stepper && doc.steps) {
-                return {
-                    ...doc,
-                    steps: doc.steps.map(s => ({
-                        ...s,
-                        sections: s.sections.map(sec => sec.id === sectionId ? { ...sec, [prop]: val } : sec)
-                    }))
-                };
-            }
-            return {
-                ...doc,
-                sections: doc.sections.map((s: DocumentSection) => s.id === sectionId ? { ...s, [prop]: val } : s)
-            };
-        });
+        this.document.update(doc => mapSection(doc, sectionId, section => ({ ...section, [prop]: val })));
     }
 
     updateSectionColumns(sectionId: string, columns_count: 1 | 2) {
         if (!this.canEditSection(sectionId)) return;
-        this.document.update(doc => {
-            const updateSections = (sects: DocumentSection[]) => sects.map(section => {
-                if (section.id !== sectionId) return section;
-
-                const columns = [...section.columns];
-                if (columns.length < columns_count) {
-                    while (columns.length < columns_count) {
-                        columns.push({ id: uid(), fields: [] });
-                    }
-                } else if (columns.length > columns_count) {
-                    return {
-                        ...section,
-                        columns_count,
-                        columns: columns.slice(0, columns_count).map(column => ({ ...column, fields: [...column.fields] }))
-                    };
-                }
-
-                return {
-                    ...section,
-                    columns_count,
-                    columns
-                };
-            });
-
-            if (doc.is_stepper && doc.steps) {
-                return { ...doc, steps: doc.steps.map(st => ({ ...st, sections: updateSections(st.sections) })) };
-            }
-            return { ...doc, sections: updateSections(doc.sections) };
-        });
+        this.document.update(doc => mapSection(doc, sectionId, section => {
+            const columns = section.columns.slice(0, columns_count).map(column => ({ ...column, fields: [...column.fields] }));
+            while (columns.length < columns_count) columns.push({ id: uid(), fields: [] });
+            return { ...section, columns_count, columns };
+        }));
     }
 
     // ── Columns ───────────────────────────────────────────────
     addColumn(sectionId: string) {
         if (!this.canEditSection(sectionId)) return;
         const column = { id: uid(), fields: [] };
-        this.document.update(doc => {
-            const updateSections = (sects: DocumentSection[]) => sects.map(s => s.id === sectionId ? {
-                ...s,
-                columns: [...s.columns, column],
-                columns_count: (s.columns?.length ?? 0) + 1
-            } : s);
-            if (doc.is_stepper && doc.steps) {
-                return { ...doc, steps: doc.steps.map(st => ({ ...st, sections: updateSections(st.sections) })) };
-            }
-            return { ...doc, sections: updateSections(doc.sections) };
-        });
+        this.document.update(doc => mapSection(doc, sectionId, section => ({
+            ...section,
+            columns: [...section.columns, column],
+            columns_count: (section.columns?.length ?? 0) + 1
+        })));
     }
 
     removeColumn(sectionId: string, colId: string) {
         if (!this.canEditSection(sectionId)) return;
-        this.document.update(doc => {
-            const updateSections = (sects: DocumentSection[]) => sects.map(section => {
-                if (section.id !== sectionId || section.columns.length <= 1) {
-                    return section;
-                }
-
-                const removedIndex = section.columns.findIndex(column => column.id === colId);
-                if (removedIndex === -1) {
-                    return section;
-                }
-
-                const remainingColumns = section.columns
-                    .filter(column => column.id !== colId)
-                    .map(column => ({ ...column, fields: [...column.fields] }));
-
-                return {
-                    ...section,
-                    columns: remainingColumns,
-                    columns_count: remainingColumns.length
-                };
-            });
-            if (doc.is_stepper && doc.steps) {
-                return { ...doc, steps: doc.steps.map(st => ({ ...st, sections: updateSections(st.sections) })) };
-            }
-            return { ...doc, sections: updateSections(doc.sections) };
-        });
+        this.document.update(doc => mapSection(doc, sectionId, section => {
+            if (section.columns.length <= 1 || !section.columns.some(column => column.id === colId)) return section;
+            const columns = section.columns.filter(column => column.id !== colId).map(column => ({ ...column, fields: [...column.fields] }));
+            return { ...section, columns, columns_count: columns.length };
+        }));
     }
 
     // ── Fields ────────────────────────────────────────────────
@@ -484,7 +311,7 @@ export class VfBuilderState {
     addFieldAtSelection(fieldtype: FieldType): string | null {
         const doc = this.document();
         const selectedId = this.selectedFieldId();
-        for (const section of this.allSections(doc)) {
+        for (const section of allSections(doc)) {
             for (const column of section.columns) {
                 const index = column.fields.findIndex(field => field.id === selectedId);
                 if (index >= 0) {
@@ -504,56 +331,17 @@ export class VfBuilderState {
     }
 
     addField(sectionId: string, colId: string, fieldtype: FieldType, index?: number) {
-        const defaultLabels: Partial<Record<FieldType, string>> = {
-            Check: 'Checkbox Field',
-            Url: 'Lookup Field',
-            Link: 'Linked Document',
-            Button: 'Click Me',
-            Html: 'HTML Block',
-            'Text Editor': 'Details',
-            Table: 'Items',
-            JSONTable: 'JSON Rows',
-            ChildTable: 'Child Rows',
-        };
-        const label = defaultLabels[fieldtype] ?? `${fieldtype} Field`;
-        const fieldname = this.createUniqueFieldname(label);
-
-        const field: DocumentField = {
-            id: uid(),
-            fieldname,
-            fieldtype,
-            label,
-            hidden: false,
-            read_only: false,
-            mandatory: false,
-            indexed: false,
-            in_list_view: false,
-            virtual: fieldtype === 'JSONTable' || fieldtype === 'Table' || fieldtype === 'Html',
-            unique: false
-        };
+        const label = defaultFieldLabel(fieldtype);
+        const field = newField(uid(), fieldtype, label, this.createUniqueFieldname(label));
         const marker = this.customMarker();
         if (marker) field.custom = marker;
 
-        this.document.update(doc => {
-            const updateSections = (sects: DocumentSection[]) => sects.map(s => {
-                if (s.id !== sectionId) return s;
-                return {
-                    ...s,
-                    columns: s.columns.map(c => {
-                        if (c.id !== colId) return c;
-                        const fields = [...c.fields];
-                        if (index !== undefined) fields.splice(index, 0, field);
-                        else fields.push(field);
-                        return { ...c, fields };
-                    })
-                };
-            });
-
-            if (doc.is_stepper && doc.steps) {
-                return { ...doc, steps: doc.steps.map(st => ({ ...st, sections: updateSections(st.sections) })) };
-            }
-            return { ...doc, sections: updateSections(doc.sections) };
-        });
+        this.document.update(doc => mapColumn(doc, sectionId, colId, column => {
+            const fields = [...column.fields];
+            if (index !== undefined) fields.splice(index, 0, field);
+            else fields.push(field);
+            return { ...column, fields };
+        }));
         this.autoFieldnameFieldIds.add(field.id);
         this.selectField(field.id);
         return field;
@@ -563,20 +351,7 @@ export class VfBuilderState {
         if (!this.canEditField(fieldId)) return;
         if (this.selectedFieldId() === fieldId) this.selectedFieldId.set(null);
         this.autoFieldnameFieldIds.delete(fieldId);
-        this.document.update(doc => {
-            const updateSections = (sects: DocumentSection[]) => sects.map(s => ({
-                ...s,
-                columns: s.columns.map(c => ({
-                    ...c,
-                    fields: c.fields.filter(f => f.id !== fieldId)
-                }))
-            }));
-
-            if (doc.is_stepper && doc.steps) {
-                return { ...doc, steps: doc.steps.map(st => ({ ...st, sections: updateSections(st.sections) })) };
-            }
-            return { ...doc, sections: updateSections(doc.sections) };
-        });
+        this.document.update(doc => mapFieldLists(doc, fields => fields.filter(field => field.id !== fieldId)));
     }
 
     updateField(fieldId: string, patch: Partial<DocumentField>) {
@@ -586,20 +361,7 @@ export class VfBuilderState {
             patch = rest;
             if (this.isFieldnameFixed(fieldId)) delete patch.fieldname;
         }
-        this.document.update(doc => {
-            const updateSections = (sects: DocumentSection[]) => sects.map(s => ({
-                ...s,
-                columns: s.columns.map(c => ({
-                    ...c,
-                    fields: c.fields.map(f => f.id === fieldId ? { ...f, ...patch } : f)
-                }))
-            }));
-
-            if (doc.is_stepper && doc.steps) {
-                return { ...doc, steps: doc.steps.map(st => ({ ...st, sections: updateSections(st.sections) })) };
-            }
-            return { ...doc, sections: updateSections(doc.sections) };
-        });
+        this.document.update(doc => mapField(doc, fieldId, field => ({ ...field, ...patch })));
     }
 
     shouldAutoSyncFieldname(fieldId: string) {
@@ -612,7 +374,7 @@ export class VfBuilderState {
 
     createUniqueFieldname(source: string, excludeFieldId?: string) {
         const prefix = this.customize()?.fieldnamePrefix ?? '';
-        let base = this.sanitizeFieldname(source);
+        let base = toFieldname(source);
         if (prefix && base.startsWith(prefix)) base = base.slice(prefix.length);
         return this.getNextAvailableFieldname(`${prefix}${base || 'field'}`, excludeFieldId);
     }
@@ -628,53 +390,21 @@ export class VfBuilderState {
         toSectionId: string, toColId: string, toIndex: number
     ) {
         if (this.isCustomizing()) {
-            const moving = this.allSections(this.document())
+            const moving = allSections(this.document())
                 .find(section => section.id === fromSectionId)?.columns
                 .find(column => column.id === fromColId)?.fields[fromIndex];
             if (!moving || !this.canEditField(moving.id)) return;
         }
-        let field!: DocumentField;
         this.document.update(doc => {
-            const updateSects = (sects: DocumentSection[]) => sects.map((s: DocumentSection) => ({
-                ...s,
-                columns: s.columns.map((c: DocumentColumn) => {
-                    if (s.id === fromSectionId && c.id === fromColId) {
-                        const fields = [...c.fields];
-                        [field] = fields.splice(fromIndex, 1);
-                        return { ...c, fields };
-                    }
-                    return c;
-                })
-            }));
-
-            let nextDoc = { ...doc };
-            if (doc.is_stepper && doc.steps) {
-                nextDoc.steps = doc.steps.map(st => ({ ...st, sections: updateSects(st.sections) }));
-            } else {
-                nextDoc.sections = updateSects(doc.sections);
-            }
-
+            const field = allSections(doc).find(section => section.id === fromSectionId)?.columns
+                .find(column => column.id === fromColId)?.fields[fromIndex];
             if (!field) return doc;
-
-            const injectSects = (sects: DocumentSection[]) => sects.map((s: DocumentSection) => ({
-                ...s,
-                columns: s.columns.map((c: DocumentColumn) => {
-                    if (s.id === toSectionId && c.id === toColId) {
-                        const fields = [...c.fields];
-                        fields.splice(toIndex, 0, field);
-                        return { ...c, fields };
-                    }
-                    return c;
-                })
-            }));
-
-            if (nextDoc.is_stepper && nextDoc.steps) {
-                nextDoc.steps = nextDoc.steps.map(st => ({ ...st, sections: injectSects(st.sections) }));
-            } else {
-                nextDoc.sections = injectSects(nextDoc.sections);
-            }
-
-            return nextDoc;
+            const removed = mapColumn(doc, fromSectionId, fromColId, column => ({ ...column, fields: column.fields.filter((_, index) => index !== fromIndex) }));
+            return mapColumn(removed, toSectionId, toColId, column => {
+                const fields = [...column.fields];
+                fields.splice(toIndex, 0, field);
+                return { ...column, fields };
+            });
         });
     }
 
@@ -686,21 +416,9 @@ export class VfBuilderState {
         }
         this.document.update(doc => {
             if (doc.is_stepper && stepId && doc.steps) {
-                return {
-                    ...doc,
-                    steps: doc.steps.map(s => {
-                        if (s.id !== stepId) return s;
-                        const sections = [...s.sections];
-                        const [moved] = sections.splice(fromIndex, 1);
-                        sections.splice(toIndex, 0, moved);
-                        return { ...s, sections };
-                    })
-                };
+                return { ...doc, steps: doc.steps.map(step => step.id === stepId ? { ...step, sections: moveItem(step.sections, fromIndex, toIndex) } : step) };
             }
-            const sections = [...doc.sections];
-            const [moved] = sections.splice(fromIndex, 1);
-            sections.splice(toIndex, 0, moved);
-            return { ...doc, sections };
+            return { ...doc, sections: moveItem(doc.sections, fromIndex, toIndex) };
         });
     }
 
@@ -716,32 +434,21 @@ export class VfBuilderState {
         this.selectedFieldId.set(null);
         this.showFormSettings.set(false);
         this.selectedSectionId.set(id);
-
-        // Auto-select parent step in stepper mode
-        const doc = this.document();
-        if (doc.is_stepper && doc.steps) {
-            const parentStep = doc.steps.find(s => s.sections.some(sec => sec.id === id));
-            if (parentStep) this.selectedStepId.set(parentStep.id);
-        }
+        this.selectParentStep(step => step.sections.some(section => section.id === id));
     }
 
     selectField(id: string) {
         this.selectedSectionId.set(null);
         this.showFormSettings.set(false);
         this.selectedFieldId.set(id);
+        this.selectParentStep(step => step.sections.some(section => section.columns.some(column => column.fields.some(field => field.id === id))));
+    }
 
-        // Auto-select parent step in stepper mode
+    /** In a guided form, selects the step holding the selected item. */
+    private selectParentStep(holds: (step: DocumentStep) => boolean) {
         const doc = this.document();
-        if (doc.is_stepper && doc.steps) {
-            const parentStep = doc.steps.find(s =>
-                s.sections.some(sec =>
-                    sec.columns.some(col =>
-                        col.fields.some(f => f.id === id)
-                    )
-                )
-            );
-            if (parentStep) this.selectedStepId.set(parentStep.id);
-        }
+        const parent = doc.is_stepper ? doc.steps?.find(holds) : undefined;
+        if (parent) this.selectedStepId.set(parent.id);
     }
 
     selectStep(id: string) {
@@ -761,87 +468,21 @@ export class VfBuilderState {
             label: 'Column',
             fieldtype: 'Data',
         };
-        this.document.update(doc => {
-            const updateSections = (sects: DocumentSection[]) => sects.map(s => ({
-                ...s,
-                columns: s.columns.map(c => ({
-                    ...c,
-                    fields: c.fields.map(f => f.id === fieldId ? { ...f, table_fields: [...(f.table_fields ?? []), col] } : f)
-                }))
-            }));
-            if (doc.is_stepper && doc.steps) {
-                return { ...doc, steps: doc.steps.map(st => ({ ...st, sections: updateSections(st.sections) })) };
-            }
-            return { ...doc, sections: updateSections(doc.sections) };
-        });
+        this.document.update(doc => mapField(doc, fieldId, f => ({ ...f, table_fields: [...(f.table_fields ?? []), col] })));
     }
 
     removeTableColumn(fieldId: string, colId: string) {
         if (!this.canEditField(fieldId)) return;
-        this.document.update(doc => {
-            const updateSections = (sects: DocumentSection[]) => sects.map(s => ({
-                ...s,
-                columns: s.columns.map(c => ({
-                    ...c,
-                    fields: c.fields.map(f => f.id === fieldId ? { ...f, table_fields: (f.table_fields ?? []).filter(tc => tc.id !== colId) } : f)
-                }))
-            }));
-            if (doc.is_stepper && doc.steps) {
-                return { ...doc, steps: doc.steps.map(st => ({ ...st, sections: updateSections(st.sections) })) };
-            }
-            return { ...doc, sections: updateSections(doc.sections) };
-        });
+        this.document.update(doc => mapField(doc, fieldId, f => ({ ...f, table_fields: (f.table_fields ?? []).filter(tc => tc.id !== colId) })));
     }
 
     updateTableColumn(fieldId: string, colId: string, patch: Partial<TableColumnDef>) {
         if (!this.canEditField(fieldId)) return;
-        this.document.update(doc => {
-            const updateSections = (sects: DocumentSection[]) => sects.map(s => ({
-                ...s,
-                columns: s.columns.map(c => ({
-                    ...c,
-                    fields: c.fields.map(f => f.id === fieldId ? { ...f, table_fields: (f.table_fields ?? []).map(tc => tc.id === colId ? { ...tc, ...patch } : tc) } : f)
-                }))
-            }));
-            if (doc.is_stepper && doc.steps) {
-                return { ...doc, steps: doc.steps.map(st => ({ ...st, sections: updateSections(st.sections) })) };
-            }
-            return { ...doc, sections: updateSections(doc.sections) };
-        });
-    }
-
-    private sanitizeFieldname(value: string) {
-        return String(value ?? '')
-            .toLowerCase()
-            .replace(/[^\w\s-]/g, '')
-            .replace(/[\s_-]+/g, '_')
-            .replace(/^_+|_+$/g, '');
+        this.document.update(doc => mapField(doc, fieldId, f => ({ ...f, table_fields: (f.table_fields ?? []).map(tc => tc.id === colId ? { ...tc, ...patch } : tc) })));
     }
 
     private getNextAvailableFieldname(base: string, excludeFieldId?: string) {
-        const existing = new Set<string>();
-        const doc = this.document();
-        const sections = doc.is_stepper ? (doc.steps?.flatMap(s => s.sections) || []) : doc.sections;
-
-        sections.forEach(section => {
-            section.columns.forEach(column => {
-                column.fields.forEach(field => {
-                    if (field.id !== excludeFieldId) {
-                        existing.add(field.fieldname);
-                    }
-                });
-            });
-        });
-
-        if (!existing.has(base)) {
-            return base;
-        }
-
-        let suffix = 2;
-        while (existing.has(`${base}_${suffix}`)) {
-            suffix++;
-        }
-
-        return `${base}_${suffix}`;
+        const existing = new Set(allFields(this.document()).filter(field => field.id !== excludeFieldId).map(field => field.fieldname));
+        return uniqueName(base, existing);
     }
 }

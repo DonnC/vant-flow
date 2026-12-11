@@ -1,0 +1,90 @@
+<fieldset class="flex-1 min-w-0 m-0 border-0 overflow-y-auto px-4 py-4 space-y-4 animate-in fade-in duration-300" [disabled]="!state.canEditSection(section()!.id)" data-vf-section-properties>
+  <div class="flex items-center gap-2">
+    <vf-eyebrow label="Section Settings" tone="amber"></vf-eyebrow>
+    @if (!state.canEditSection(section()!.id)) {
+      <svg class="text-vf-neutral-400" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" role="img" aria-label="Locked"><title>Locked</title><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+    }
+  </div>
+
+  <!-- Label -->
+  <div>
+    <label class="vf-label">Section Label (Optional)</label>
+    <input class="vf-control" [ngModel]="section()!.label" (ngModelChange)="state.updateSectionLabel(section()!.id, $event)" placeholder="e.g. Basic Details">
+  </div>
+
+  <!-- Description -->
+  <div>
+    <label class="vf-label">Section Description (Optional)</label>
+    <textarea class="vf-control text-xs" rows="2" [ngModel]="section()!.description" (ngModelChange)="state.updateSectionDescription(section()!.id, $event)" placeholder="Help help for this section..."></textarea>
+  </div>
+
+  <!-- Depends On -->
+  <div>
+    <label class="vf-label">Depends On <span class="text-vf-neutral-400">(JS expression)</span></label>
+    <input class="vf-control font-mono text-xs" 
+      [ngModel]="section()!.depends_on" 
+      (ngModelChange)="state.updateSectionDependsOn(section()!.id, $event)"
+      placeholder="doc.status === 'Active'">
+    <p class="text-[11px] text-vf-neutral-400 mt-1">Section is visible when this expression is truthy</p>
+  </div>
+
+  <!-- Columns -->
+  <div>
+    <label class="vf-label text-vf-neutral-400">Layout Columns</label>
+    <div class="flex bg-vf-neutral-100 p-1 rounded-lg gap-1">
+      <button (click)="updateSectionColumns(1)" 
+        class="flex-1 py-1.5 text-xs font-medium rounded-md transition-all flex items-center justify-center gap-1.5"
+        [class.bg-vf-surface]="section()!.columns_count === 1"
+        [class.shadow-sm]="section()!.columns_count === 1"
+        [class.text-vf-primary-600]="section()!.columns_count === 1"
+        [class.text-vf-neutral-500]="section()!.columns_count !== 1"
+      >
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" /></svg>
+        Single
+      </button>
+      <button (click)="updateSectionColumns(2)" 
+        class="flex-1 py-1.5 text-xs font-medium rounded-md transition-all flex items-center justify-center gap-1.5"
+        [class.bg-vf-surface]="section()!.columns_count !== 1"
+        [class.shadow-sm]="section()!.columns_count !== 1"
+        [class.text-vf-primary-600]="section()!.columns_count !== 1"
+        [class.text-vf-neutral-500]="section()!.columns_count === 1"
+      >
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="8" height="18" rx="1" /><rect x="13" y="3" width="8" height="18" rx="1" /></svg>
+        Double
+      </button>
+    </div>
+  </div>
+
+  <!-- Section Toggles -->
+  <div class="space-y-3 pt-2">
+    <vf-toggle-card
+      title="Collapsible"
+      description="Allow users to toggle section visibility"
+      [checked]="!!section()!.collapsible"
+      activeClass="border-vf-neutral-100 bg-vf-neutral-50/50 hover:bg-vf-neutral-50"
+      inactiveClass="border-vf-neutral-100 bg-vf-neutral-50/50 hover:bg-vf-neutral-50"
+      (checkedChange)="state.updateSectionProperty(section()!.id, 'collapsible', $event)">
+    </vf-toggle-card>
+
+    @if (section()!.collapsible) {
+      <vf-toggle-card
+        class="animate-in slide-in-from-top-1 duration-200"
+        title="Default Collapsed"
+        description="Start with section minimized"
+        [checked]="!!section()!.collapsed"
+        activeClass="border-vf-neutral-100 bg-vf-neutral-50/50 hover:bg-vf-neutral-50"
+        inactiveClass="border-vf-neutral-100 bg-vf-neutral-50/50 hover:bg-vf-neutral-50"
+        (checkedChange)="state.updateSectionProperty(section()!.id, 'collapsed', $event)">
+      </vf-toggle-card>
+    }
+  </div>
+
+  <div class="vf-separator"></div>
+
+  <!-- Delete -->
+  @if (state.canEditSection(section()!.id)) {
+  <button (click)="deleteSection()" class="vf-btn vf-btn--danger w-full justify-center">
+    Remove Section
+  </button>
+  }
+</fieldset>

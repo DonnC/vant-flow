@@ -1,0 +1,262 @@
+import { ChangeDetectorRef, Component, DoCheck, ElementRef, HostListener, OnInit, ViewChild, inject } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { HttpClient } from '@angular/common/http';
+import { VfLinkFieldConfig } from '../../models/document.model';
+import { VF_LINK_HREF } from '../../link-href';
+import { VfIconButton } from '../shared/icon-button.component';
+import { VF_FIELD_HOST } from './field-host';
+import { fetchLinkOptions, humanizeKey, linkCacheKey, linkResultsCache, linkSelectionCache, valueByPath } from './link-options';
+
+type LinkRequestStatus = 'idle' | 'loading' | 'success' | 'error';
+
+/**
+ * Url and Link fields. With a `link_config.data_source` they search as you type and show the chosen option's title;
+ * without one they are plain text inputs. A Link stores the option's id, a Url the whole option.
+ */
+@Component({
+  selector: 'vf-link-field',
+  standalone: true,
+  imports: [CommonModule, FormsModule, VfIconButton],
+  templateUrl: './link-field.component.html'
+})
+export class VfLinkField implements OnInit, DoCheck {
+  readonly host = inject(VF_FIELD_HOST);
+  private readonly cdr = inject(ChangeDetectorRef);
+  private readonly http = inject(HttpClient);
+  private readonly linkHref = inject(VF_LINK_HREF, { optional: true });
+  @ViewChild('linkInputEl') inputRef?: ElementRef<HTMLInputElement>;
+
+  showDropdown = false;
+  loading = false;
+  error = '';
+  results: any[] = [];
+  inputValue = '';
+  private blurTimer?: ReturnType<typeof setTimeout>;
+  private activeRequestId = 0;
+  private lastRefreshTick = 0;
+
+  get isLink() {
+    return this.host.field.fieldtype === 'Link';
+  }
+
+  get config(): VfLinkFieldConfig | undefined {
+    return this.host.ctx?.getFieldSignal(this.host.field.fieldname, 'link_config')() ?? this.host.field.link_config;
+  }
+
+  get hasDataSource() {
+    return !!this.config?.data_source;
+  }
+
+  private get referenceLabel() {
+    const target = this.host.field.options;
+    return target ? `Reference ${target}` : 'Reference document';
+  }
+
+  get placeholder() {
+    return this.host.placeholder || (this.isLink ? this.referenceLabel : '');
+  }
+
+  get searchPlaceholder() {
+    return this.host.placeholder || (this.isLink ? this.referenceLabel : 'Search and select...');
+  }
+
+  get filterSummary() {
+    if (this.isLink) return '';
+    return Object.entries(this.config?.filters || {})
+      .filter(([, value]) => value !== undefined && value !== null && value !== '')
+      .map(([key, value]) => `${humanizeKey(key)} equals "${value}"`)
+      .join(', ');
+  }
+
+  get dropdownStyles() {
+    const rect = this.inputRef?.nativeElement?.getBoundingClientRect();
+    if (!rect) return { position: 'fixed', top: '0px', left: '0px', width: '0px' };
+    return {
+      position: 'fixed',
+      top: `${rect.bottom + 6}px`,
+      left: `${rect.left}px`,
+      width: `${rect.width}px`,
+      maxHeight: `min(288px, calc(100vh - ${rect.bottom + 24}px))`
+    };
+  }
+
+  ngOnInit() {
+    this.syncInput();
+    const value = this.host.value;
+    if (this.hasDataSource && (typeof value === 'string' || typeof value === 'number')) {
+      void this.load(String(value), true);
+    }
+  }
+
+  ngDoCheck() {
+    if (!this.showDropdown) this.syncInput();
+    const ctx = this.host.ctx;
+    if (!ctx) return;
+    const tick = ctx.getLinkRefreshSignal(this.host.field.fieldname)();
+    if (tick !== this.lastRefreshTick) {
+      this.lastRefreshTick = tick;
+      if (this.showDropdown) void this.load(this.inputValue);
+      this.syncInput();
+    }
+  }
+
+  @HostListener('window:resize')
+  @HostListener('window:scroll')
+  onViewportChange() {
+    if (this.showDropdown) this.cdr.markForCheck();
+  }
+
+  onSearchChange(value: string) {
+    this.inputValue = value;
+    this.showDropdown = true;
+    if (!value.trim() && this.host.value) this.host.onValueChange(null);
+    void this.load(value);
+    this.cdr.markForCheck();
+  }
+
+  openDropdown() {
+    if (this.host.disabled || !this.hasDataSource) return;
+    if (this.blurTimer) clearTimeout(this.blurTimer);
+    this.showDropdown = true;
+    void this.load(this.host.value ? '' : this.inputValue, true);
+    this.cdr.markForCheck();
+  }
+
+  onBlur() {
+    this.blurTimer = setTimeout(() => {
+      this.showDropdown = false;
+      this.syncInput();
+      this.cdr.markForCheck();
+    }, 180);
+  }
+
+  clearSelection() {
+    this.host.onValueChange(null);
+    this.inputValue = '';
+    this.results = [];
+    this.error = '';
+    this.cdr.markForCheck();
+  }
+
+  select(item: any) {
+    this.remember(item);
+    this.host.onValueChange(this.isLink ? valueByPath(item, this.config?.mapping?.id) ?? this.title(item) : item);
+    this.inputValue = this.title(item);
+    this.showDropdown = false;
+    this.cdr.markForCheck();
+  }
+
+  displayValue(value: any) {
+    if (!value) return '';
+    if (typeof value === 'string' || typeof value === 'number') {
+      const cached = this.cached(value);
+      return cached ? this.title(cached) : String(value);
+    }
+    return this.config?.mapping ? this.title(value) : '';
+  }
+
+  title(item: any) {
+    return String(valueByPath(item, this.config?.mapping?.title) ?? '');
+  }
+
+  description(item: any) {
+    const path = this.config?.mapping?.description;
+    const value = path ? valueByPath(item, path) : undefined;
+    return value === undefined || value === null ? '' : String(value);
+  }
+
+  track(item: any) {
+    return String(valueByPath(item, this.config?.mapping?.id) ?? this.title(item));
+  }
+
+  linkedDocumentHref() {
+    const target = typeof this.host.field.options === 'string' ? this.host.field.options.trim() : '';
+    const value = this.host.value;
+    if (!this.linkHref || !this.isLink || !value || !target) return null;
+    return this.linkHref({ document: target, value, option: this.cached(value) });
+  }
+
+  openLinkedDocument(event: MouseEvent) {
+    event.preventDefault();
+    event.stopPropagation();
+    const href = this.linkedDocumentHref();
+    if (href) window.location.assign(href);
+  }
+
+  private syncInput() {
+    if (!this.hasDataSource) return;
+    this.inputValue = this.displayValue(this.host.value);
+    this.cdr.markForCheck();
+  }
+
+  private async load(query: string, preloadOnEmpty = false) {
+    const config = this.config;
+    if (!config?.data_source) return;
+    const normalized = (query || '').trim();
+    if (!(preloadOnEmpty && !normalized) && normalized.length < (config.min_query_length ?? 0)) {
+      this.results = [];
+      this.error = '';
+      this.report(query, 'idle');
+      this.cdr.markForCheck();
+      return;
+    }
+
+    const filters = { ...(config.filters || {}) };
+    const requestId = ++this.activeRequestId;
+    const cacheKey = linkCacheKey(config, query, filters);
+    if (config.cache !== false && linkResultsCache.has(cacheKey)) {
+      this.results = linkResultsCache.get(cacheKey) || [];
+      this.error = '';
+      this.report(query, 'success', this.results.length);
+      this.cdr.markForCheck();
+      return;
+    }
+
+    this.loading = true;
+    this.error = '';
+    this.report(query, 'loading');
+    const { field, ctx, formMetadata, linkDataSource } = this.host;
+    try {
+      const results = linkDataSource
+        ? await linkDataSource({ field, query, filters, config, formMetadata: formMetadata ?? ctx?.metadata, frm: ctx! })
+        : await fetchLinkOptions(this.http, field, query, filters, config);
+      if (requestId !== this.activeRequestId) return;
+      this.results = Array.isArray(results) ? results : [];
+      this.results.forEach(item => this.remember(item));
+      if (config.cache !== false) linkResultsCache.set(cacheKey, this.results);
+      this.report(query, 'success', this.results.length);
+    } catch (error) {
+      if (requestId !== this.activeRequestId) return;
+      this.results = [];
+      this.error = error instanceof Error ? error.message : 'Failed to load link options.';
+      this.report(query, 'error', 0, this.error);
+    } finally {
+      if (requestId === this.activeRequestId) this.loading = false;
+      this.cdr.markForCheck();
+    }
+  }
+
+  private selectionKey(rawValue: any) {
+    const target = typeof this.host.field.options === 'string' ? this.host.field.options.trim() : '';
+    if (!target || rawValue === undefined || rawValue === null || rawValue === '') return null;
+    return `${target}::${String(rawValue)}`;
+  }
+
+  private remember(item: any) {
+    const key = this.selectionKey(valueByPath(item, this.config?.mapping?.id) ?? item?.id ?? item?.name);
+    if (key) linkSelectionCache.set(key, item);
+  }
+
+  private cached(rawValue: any) {
+    const key = this.selectionKey(rawValue);
+    return key ? linkSelectionCache.get(key) ?? null : null;
+  }
+
+  private report(query: string, status: LinkRequestStatus, resultCount?: number, error?: string) {
+    const { field, ctx, linkRequestObserver } = this.host;
+    const state = { fieldname: field.fieldname, query, filters: { ...(this.config?.filters || {}) }, status, resultCount, error, frm: ctx! };
+    linkRequestObserver?.(state);
+    ctx?.linkRequestObserver?.(state);
+  }
+}

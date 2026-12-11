@@ -22,6 +22,26 @@ export interface CallResponse<T = any> {
 
 let _toastId = 0;
 
+/** What {@link VfUtilityService.call} and `frm.call` accept. */
+export interface VfCallOptions {
+  method: string;
+  args?: any;
+  type?: 'GET' | 'POST';
+  freeze?: boolean;
+  freeze_message?: string;
+}
+
+/** Query parameters from plain values; objects are sent as JSON and null or undefined are left out. */
+function queryParams(args: unknown): Record<string, string> {
+  const params: Record<string, string> = {};
+  if (!args || typeof args !== 'object') return params;
+  for (const [key, value] of Object.entries(args as Record<string, unknown>)) {
+    if (value === null || value === undefined) continue;
+    params[key] = typeof value === 'object' ? JSON.stringify(value) : String(value);
+  }
+  return params;
+}
+
 @Injectable({ providedIn: 'root' })
 export class VfUtilityService {
   readonly toasts = signal<Toast[]>([]);
@@ -150,15 +170,19 @@ export class VfUtilityService {
    * General purpose API caller.
    * Calls a remote method (endpoint) with provided arguments.
    * Standardizes response to avoid throwing in client scripts.
+   *
+   * `method` is a method name (posted to `/api/method/<name>`), a host path starting with `/` or a full URL.
+   * `type: 'GET'` sends `args` as query parameters; the default is a POST with `args` as the JSON body.
    */
-  async call({ method, args, freeze, freeze_message }: { method: string; args?: any; freeze?: boolean; freeze_message?: string }): Promise<CallResponse> {
+  async call({ method, args, type, freeze, freeze_message }: VfCallOptions): Promise<CallResponse> {
     if (freeze) this.freeze(freeze_message);
 
     try {
-      const url = method.startsWith('http') ? method : `/api/method/${method}`;
+      const url = method.startsWith('http') || method.startsWith('/') ? method : `/api/method/${method}`;
 
-      const response = await firstValueFrom(
-        this.http.post<any>(url, args || {})
+      const response = await firstValueFrom(type === 'GET'
+        ? this.http.get<any>(url, { params: queryParams(args) })
+        : this.http.post<any>(url, args || {})
       );
 
       return {

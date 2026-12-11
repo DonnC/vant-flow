@@ -53,6 +53,14 @@ export const EXAMPLE_DOCUMENT: DocumentDefinition = {
                             "default": "Morning"
                         },
                         {
+                            "id": "f_checks",
+                            "fieldname": "check_types",
+                            "fieldtype": "MultiSelect",
+                            "label": "Checks Performed",
+                            "options": "visual | Visual\ndimensional | Dimensional\nelectrical | Electrical\npressure | Pressure",
+                            "default": ["visual"]
+                        },
+                        {
                             "id": "f_lab_key",
                             "fieldname": "lab_access_key",
                             "fieldtype": "Password",
@@ -70,6 +78,14 @@ export const EXAMPLE_DOCUMENT: DocumentDefinition = {
                 {
                     "id": "c31",
                     "fields": [
+                        {
+                            "id": "f_readings",
+                            "fieldname": "sensor_readings",
+                            "fieldtype": "Code",
+                            "label": "Sensor Readings",
+                            "options": "json",
+                            "placeholder": "{ \"temperature\": 21.5, \"humidity\": 40 }"
+                        },
                         {
                             "id": "f_visual",
                             "fieldname": "visual_check",

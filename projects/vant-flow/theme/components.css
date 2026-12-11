@@ -78,11 +78,19 @@ select.vf-control {
   cursor: not-allowed;
 }
 
-/* Invalid: red border, red ring on focus. */
+/* Invalid: red border and a light red fill, red ring on focus. */
 .vf-invalid .vf-control,
 .vf-control.vf-invalid,
 .vf-control[aria-invalid="true"] {
   border-color: rgb(var(--vf-danger-500));
+  background-color: rgb(var(--vf-danger-50));
+}
+.vf-invalid .ql-container,
+.vf-invalid .ql-toolbar {
+  border-color: rgb(var(--vf-danger-500)) !important;
+}
+.vf-invalid .ql-container {
+  background-color: rgb(var(--vf-danger-50));
 }
 .vf-invalid .vf-control:focus,
 .vf-control.vf-invalid:focus,

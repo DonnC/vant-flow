@@ -62,9 +62,9 @@ describe('VfBuilder', () => {
     fixture.detectChanges();
     const originalDocument = component.state.document();
 
-    component.onPreviewMetadataInput('{"currentUser":{"name":"Alice"}}');
+    component.previewDraft.read('{"currentUser":{"name":"Alice"}}');
 
-    expect(component.previewMetadataValue).toEqual({ currentUser: { name: 'Alice' } });
+    expect(component.previewDraft.value).toEqual({ currentUser: { name: 'Alice' } });
     expect(component.state.document()).toEqual(originalDocument);
     expect(component.state.document().metadata).toBeUndefined();
   });
@@ -72,13 +72,13 @@ describe('VfBuilder', () => {
   it('keeps the last valid preview metadata when JSON becomes invalid', () => {
     fixture.detectChanges();
 
-    component.onPreviewMetadataInput('{"currentUser":{"role":"Manager"}}');
-    expect(component.previewMetadataValue).toEqual({ currentUser: { role: 'Manager' } });
+    component.previewDraft.read('{"currentUser":{"role":"Manager"}}');
+    expect(component.previewDraft.value).toEqual({ currentUser: { role: 'Manager' } });
 
-    component.onPreviewMetadataInput('{bad json');
+    component.previewDraft.read('{bad json');
 
-    expect(component.previewMetadataError).toContain('Invalid JSON');
-    expect(component.previewMetadataValue).toEqual({ currentUser: { role: 'Manager' } });
+    expect(component.previewDraft.error).toContain('Invalid JSON');
+    expect(component.previewDraft.value).toEqual({ currentUser: { role: 'Manager' } });
   });
   it('starts with the preview metadata editor collapsed and expands on click', () => {
     fixture.detectChanges();

@@ -44,6 +44,15 @@ export const DEFAULT_QUILL_CONFIG: QuillConfig = {
 };
 
 /**
+ * Monaco's language workers (JSON, CSS, HTML, TypeScript) cannot resolve a relative base URL, so formatting and
+ * validation fail with "Failed to parse URL". Resolve it against the page once, keeping absolute URLs as they are.
+ */
+export function withAbsoluteMonacoBase(config: NgxMonacoEditorConfig): NgxMonacoEditorConfig {
+    if (!config.baseUrl || typeof document === 'undefined' || /^[a-z]+:\/\//i.test(config.baseUrl)) return config;
+    return { ...config, baseUrl: new URL(config.baseUrl, document.baseURI).href.replace(/\/$/, '') };
+}
+
+/**
  * Configuration options for Vant Flow.
  */
 export interface VfFlowConfig {
@@ -68,7 +77,7 @@ export interface VfFlowConfig {
  */
 export function provideVfFlow(config?: VfFlowConfig): EnvironmentProviders {
     return makeEnvironmentProviders([
-        provideMonacoEditor(config?.monaco || DEFAULT_MONACO_CONFIG),
+        provideMonacoEditor(withAbsoluteMonacoBase(config?.monaco || DEFAULT_MONACO_CONFIG)),
         provideQuillConfig(config?.quill || DEFAULT_QUILL_CONFIG),
         ...(config?.linkHref ? [{ provide: VF_LINK_HREF, useValue: config.linkHref }] : []),
         ...(config?.injectTheme === false ? [] : [provideEnvironmentInitializer(() => installVfTheme())])

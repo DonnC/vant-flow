@@ -1,0 +1,22 @@
+.vf-value-action { display:inline-flex; align-items:center; justify-content:center; width:22px; height:22px; border-radius:5px; color:rgb(var(--vf-neutral-400)); transition:color .15s, background-color .15s; }
+.vf-value-action:hover { color:rgb(var(--vf-primary-600)); background:rgb(var(--vf-primary-50)); }
+.vf-value-action:focus-visible { outline:2px solid rgb(var(--vf-primary-400)); outline-offset:1px; }
+.vf-value-actions { margin-top:-4px; margin-bottom:-4px; }
+/* Compact mode (for tables) */
+.field-group.compact .vf-control {
+  @apply bg-transparent border-0 focus:ring-0 focus:bg-vf-surface rounded hover:bg-vf-neutral-100/50 text-xs;
+  min-height: 2.1rem;
+  box-shadow: none;
+  padding: 0.35rem 0.5rem;
+  line-height: 1.1rem;
+}
+
+.field-group.compact select.vf-control {
+  padding-right: 1.65rem;
+  background-position: right 0.45rem center;
+}
+
+.field-group.compact textarea.vf-control {
+  min-height: 2.1rem;
+  resize: none;
+}

@@ -14,7 +14,7 @@ Use this skill for changes that happen after a schema is already authored and be
 3. Inspect:
    - `projects/vant-flow/src/lib/components/form-renderer/form-renderer.component.ts`
    - `projects/vant-flow/src/lib/services/form-context.ts`
-   - `projects/vant-flow/src/lib/components/form-field.component.ts`
+   - `projects/vant-flow/src/lib/components/form-field.component.ts` and `components/fields/*`
 
 ## Runtime Design Rules
 

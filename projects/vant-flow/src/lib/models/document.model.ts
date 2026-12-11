@@ -1,6 +1,6 @@
 import type { VfFormContext } from '../services/form-context';
 
-export type FieldType = 'Data' | 'Select' | 'Url' | 'Link' | 'Check' | 'Int' | 'Text' | 'Html' | 'Date' | 'Float' | 'Password' | 'Button' | 'Text Editor' | 'Table' | 'JSONTable' | 'ChildTable' | 'Datetime' | 'Time' | 'Signature' | 'Attach';
+export type FieldType = 'Data' | 'Select' | 'MultiSelect' | 'Url' | 'Link' | 'Check' | 'Int' | 'Text' | 'Html' | 'Date' | 'Float' | 'Password' | 'Button' | 'Text Editor' | 'Table' | 'JSONTable' | 'ChildTable' | 'Datetime' | 'Time' | 'Signature' | 'Attach' | 'Code' | 'Color';
 
 
 export interface VfStoredMedia {
@@ -155,7 +155,7 @@ export interface DocumentField {
   in_list_view?: boolean;
   unique?: boolean;
   virtual?: boolean;
-  options?: string; // Newline-separated for Select, target document for Link/ChildTable, button style for Button, content for Markdown
+  options?: string; // Newline-separated `value` or `value | Label` for Select/MultiSelect, language for Code, target document for Link/ChildTable, button style for Button, content for Markdown
   hidden?: boolean;
   read_only?: boolean;
   depends_on?: string; // Visible if expression is truthy
@@ -282,7 +282,7 @@ export interface DocumentDefinition {
   is_stepper?: boolean;
   show_section_navigator?: boolean;
   intro_text?: string;
-  intro_color?: 'blue' | 'orange' | 'red' | 'gray';
+  intro_color?: 'blue' | 'orange' | 'red' | 'green' | 'yellow' | 'gray';
   sections: DocumentSection[]; // Sections for legacy/flat forms
   steps?: DocumentStep[]; // Steps for multi-step forms
   client_script?: string;
@@ -301,16 +301,19 @@ export interface PaletteItem {
 export const PALETTE_ITEMS: PaletteItem[] = [
   { fieldtype: 'Data', label: 'Data', icon: 'M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7', desc: 'Single line text input' },
   { fieldtype: 'Select', label: 'Select', icon: 'M19 9l-7 7-7-7', desc: 'Dropdown list of options' },
+  { fieldtype: 'MultiSelect', label: 'Multi Select', icon: 'M9 11l3 3 8-8M20 12v6a2 2 0 01-2 2H6a2 2 0 01-2-2V6a2 2 0 012-2h9', desc: 'Pick several options' },
   { fieldtype: 'Url', label: 'Url', icon: 'M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101', desc: 'Remote lookup field with autocomplete' },
   { fieldtype: 'Link', label: 'Link', icon: 'M14 3h7v7M10 14L21 3M5 5h6M5 12h4M5 19h14', desc: 'Relationship to another document' },
   { fieldtype: 'Check', label: 'Check', icon: 'M5 13l4 4L19 7', desc: 'Boolean toggle / checkbox' },
   { fieldtype: 'Int', label: 'Integer', icon: 'M7 20l4-16m2 16l4-16M6 9h14M4 15h14', desc: 'Whole number input' },
   { fieldtype: 'Float', label: 'Float', icon: 'M9 15l3 3m0 0l3-3m-3 3V10m0 0l3 3m-3-3l-3 3', desc: 'Decimal number input' },
   { fieldtype: 'Text', label: 'Text', icon: 'M4 6h16M4 12h16M4 18h7', desc: 'Multi-line text area' },
-  { fieldtype: 'Html', label: 'HTML', icon: 'M8 6L3 12l5 6M16 6l5 6-5 6M14 4l-4 16', desc: 'Safe rendered HTML injected by scripts' },
+  { fieldtype: 'Html', label: 'HTML', icon: 'M8 6L3 12l5 6M16 6l5 6-5 6M14 4l-4 16', desc: 'Static help or HTML set by scripts' },
   { fieldtype: 'Text Editor', label: 'Text Editor', icon: 'M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z', desc: 'Rich text with formatting' },
+  { fieldtype: 'Code', label: 'Code', icon: 'M16 18l6-6-6-6M8 6l-6 6 6 6', desc: 'Code editor with highlighting' },
   { fieldtype: 'JSONTable', label: 'JSON Table', icon: 'M3 10h18M3 14h18m-9-4v8m-7 0h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z', desc: 'Inline table stored as flexible JSON' },
   { fieldtype: 'ChildTable', label: 'Child Table', icon: 'M4 6h16M4 12h16M4 18h16M8 4v16M16 4v16', desc: 'Relational child document table' },
+  { fieldtype: 'Color', label: 'Color', icon: 'M12 21a9 9 0 1 1 0-18c4.97 0 9 3.58 9 8a4 4 0 0 1-4 4h-1.5a1.5 1.5 0 0 0-1.06 2.56A1.5 1.5 0 0 1 12 21zM7.5 11.5h.01M10.5 7.5h.01M15.5 8.5h.01', desc: 'Hex colour with a picker' },
   { fieldtype: 'Date', label: 'Date', icon: 'M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z', desc: 'Calendar date picker' },
   { fieldtype: 'Datetime', label: 'Datetime', icon: 'M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z', desc: 'Date and time selector' },
   { fieldtype: 'Time', label: 'Time', icon: 'M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z', desc: 'Time selection only' },

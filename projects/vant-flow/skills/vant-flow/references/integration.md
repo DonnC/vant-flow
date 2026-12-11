@@ -1,6 +1,6 @@
 # Application integration
 
-Use the Angular version supported by the installed package's peer dependencies; 1.6.1 declares Angular core/common ^20.3.0 and CDK ^20.2.14. Do not rely on older marketing prerequisites when configuring an application.
+Use the Angular version supported by the installed package's peer dependencies; 1.7.0 declares Angular core/common ^20.3.0 and CDK ^20.2.14. Do not rely on older marketing prerequisites when configuring an application.
 
 Import `VfRenderer`, `VfBuilder`, `DocumentDefinition`, and `provideVfFlow` from `vant-flow`. Configure `provideVfFlow()` at application bootstrap; arrange Monaco assets and application styles as described in the package README. Do not add a second Angular runtime to work around rendering failures.
 
@@ -11,8 +11,9 @@ Every document needs a name and sections array. Each section contains columns, e
 Field groups:
 
 - Scalar entry: Data, Text, Password, Int, Float, Check, Date, Datetime, Time.
-- Choices and relations: Select, Url, Link. Select options are newline-separated. Link options identify the target document; lookup mapping/search configuration uses `link_config`.
+- Choices and relations: Select, MultiSelect, Url, Link. Select and MultiSelect options are one per line, either `value` or `value | Label` (stored value, shown label; only the first `|` splits). MultiSelect values are string lists; the renderer also accepts comma/newline text or a JSON list and normalizes it, and `frm.set_value` does the same. Link options identify the target document; lookup mapping/search configuration uses `link_config`.
 - Rich content: Text Editor and Html. Html is script-driven display content; check renderer behavior before making security guarantees.
+- Code: `options` is a Monaco language id (`json`, `python`, `sql`, `javascript`, `yaml`...; default `plaintext`). JSON values are syntax-checked during validation, json/javascript/typescript/html/css get a Format button, and the field is a monospace text area when the host has no `provideVfFlow()` Monaco setup. Code stores a string. Use `placeholder` to show an example value instead of a description. Code is not offered as a table column.
 - Collections: JSONTable, ChildTable, and legacy Table. Table columns use `table_fields`; do not nest table/button columns against the type contract. Resolve relational child schemas through the host contract rather than fabricating columns.
 - Media: Attach and Signature. Camera capture is configured by `attach_config` on attachments.
 - Actions: Button and document-level `actions`.
