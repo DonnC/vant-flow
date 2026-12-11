@@ -1,0 +1,142 @@
+@if (ctx.getFieldSignal(field.fieldname, 'label')() || field.label; as tableLabel) {
+  <div class="vf-label">
+    {{ tableLabel }}
+    @if (ctx.getFieldSignal(field.fieldname, 'mandatory')() || field.mandatory || field.reqd) {
+      <span class="vf-required">*</span>
+    }
+  </div>
+}
+<div class="border border-vf-neutral-200 rounded-vf overflow-hidden bg-vf-surface shadow-vf-xs">
+  <div class="overflow-x-auto">
+    <!-- Table -->
+    <table class="min-w-full text-left border-collapse child-grid-table">
+      <thead>
+      <tr class="bg-vf-neutral-50/80 border-b border-vf-neutral-200">
+        <th
+          class="px-2 py-2 text-xs font-medium text-vf-neutral-400 w-10 text-center">
+          #
+        </th>
+        @for (col of columns; track col.id) {
+          @if (!col.hidden) {
+            <th class="px-2 py-2 text-xs font-medium text-vf-neutral-500 min-w-28">
+              {{ col.label }}
+              @if (col.mandatory) {
+                <span class="text-vf-danger-500">*</span>
+              }
+            </th>
+          }
+        }
+        @if (hiddenCount > 0) {
+          <th
+            class="px-2 py-2 text-[10px] font-bold text-vf-neutral-400 uppercase tracking-widest italic">
+            +{{ hiddenCount }} more
+          </th>
+        }
+        <th class="px-2 py-2 w-16"></th>
+      </tr>
+      </thead>
+      <tbody class="divide-y divide-vf-neutral-100">
+        @for (row of rows; track $index) {
+          <tr class="hover:bg-vf-neutral-50/50 transition-colors group/row">
+            <td
+              class="px-2 py-1.5 text-center text-[11px] font-mono text-vf-neutral-400">{{ $index + 1 }}
+            </td>
+            @for (col of columns; track col.id) {
+              @if (!col.hidden) {
+                <td class="px-1.5 py-1.5 relative group/cell align-middle" 
+                    [class.cursor-pointer]="opensRow(col)"
+                    (click)="opensRow(col) ? edit.emit($index) : null">
+                  <vf-field
+                    [field]="col"
+                    [(value)]="row[col.fieldname]"
+                    (valueChange)="changed.emit()"
+                    [mediaHandler]="mediaHandler"
+                    [mediaResolver]="mediaResolver"
+                    [secretHandler]="secretHandler"
+                    [secretTable]="{ fieldname: field.fieldname, rowIndex: $index }"
+                    [linkDataSource]="linkDataSource"
+                    [linkRequestObserver]="linkRequestObserver"
+                    [formMetadata]="metadata"
+                    [compact]="true"
+                    [hideLabel]="true"
+                    [preferFieldDefinition]="true">
+                  </vf-field>
+                  @if (!editsInline(col)) {
+                    <vf-icon-button (pressed)="$event.stopPropagation(); edit.emit($index)"
+                            class="absolute right-1 top-1/2 -translate-y-1/2 opacity-0 group-hover/cell:opacity-100 transition-all bg-vf-surface/80 backdrop-blur-sm shadow-sm border border-vf-neutral-100 rounded-md"
+                            tone="brand" [soft]="true">
+                      <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+                    </vf-icon-button>
+                  }
+                </td>
+              }
+            }
+            @if (hiddenCount > 0) {
+              <td class="px-2 py-1.5 text-vf-neutral-300 text-[10px] italic">...</td>
+            }
+            <td class="px-1.5 py-1.5 text-right">
+              <div class="flex items-center justify-end gap-1">
+              <vf-icon-button (pressed)="edit.emit($index)" tone="brand">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none"
+                     stroke="currentColor" stroke-width="2">
+                  @if (!ctx.isReadOnly()) {
+                    <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/>
+                    <path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/>
+                  } @else {
+                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                    <circle cx="12" cy="12" r="3"/>
+                  }
+                </svg>
+              </vf-icon-button>
+              @if (!ctx.isReadOnly()) {
+                <vf-icon-button (pressed)="remove($index)"
+                        [disabled]="ctx.isReadOnly()"
+                        class="disabled:opacity-0 opacity-0 group-hover/row:opacity-100 transition-all"
+                        tone="danger" [soft]="true">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none"
+                       stroke="currentColor" stroke-width="2.5">
+                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                  </svg>
+                </vf-icon-button>
+              }
+              </div>
+            </td>
+          </tr>
+        }
+        @if (!rows?.length) {
+          <tr>
+            <td
+              [attr.colspan]="emptyColspan"
+              class="px-4 py-6 text-center">
+              <div class="flex flex-col items-center gap-1.5">
+                <div
+                  class="w-8 h-8 rounded-full bg-vf-neutral-50 flex items-center justify-center text-vf-neutral-300">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
+                       stroke="currentColor" stroke-width="2">
+                    <path d="M12 5v14M5 12h14"/>
+                  </svg>
+                </div>
+                <p class="text-[12px] text-vf-neutral-400 font-medium">No rows added
+                  yet</p>
+              </div>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+  @if (!ctx.isReadOnly()) {
+    <div class="px-2 py-2 bg-vf-neutral-50/50 border-t border-vf-neutral-200">
+      <button type="button"
+        class="inline-flex h-8 w-8 items-center justify-center rounded-full border border-dashed border-vf-neutral-300 bg-vf-surface text-vf-neutral-500 transition-colors hover:border-vf-success-300 hover:bg-vf-success-50 hover:text-vf-success-600"
+        title="Add row"
+        (click)="add()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none"
+          stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+          <path d="M12 5v14M5 12h14"/>
+        </svg>
+      </button>
+    </div>
+  }
+</div>

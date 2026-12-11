@@ -1,0 +1,233 @@
+<div class="vf-renderer-container w-full py-6 px-4 sm:px-6">
+  <div class="vf-form-card vf-card w-full min-w-0">
+    <div class="vf-card__header">
+      <div class="flex min-w-0 flex-col">
+        <div class="flex items-center gap-3">
+          <h2 class="vf-card__title">{{ document.name }}</h2>
+          @if (ctx.isReadOnly()) {
+            <span
+              class="flex items-center gap-1 h-[22px] px-2 rounded-full bg-vf-warning-50 text-vf-warning-700 text-xs font-medium">
+              <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><rect
+                x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+              Read only
+            </span>
+          }
+          @if (showVersion) {
+            <span data-vf-version
+              class="px-2 py-0.5 rounded border border-vf-neutral-200 bg-vf-neutral-50 text-vf-neutral-500 font-mono text-[10px] tracking-widest uppercase">
+              {{ document.version || 'v1.0.0' }}
+            </span>
+          }
+        </div>
+        @if (headerSubtitle) {
+          <div class="vf-card__subtitle max-w-2xl">{{ headerSubtitle }}</div>
+        }
+      </div>
+      <div class="flex flex-wrap items-center justify-end gap-2">
+        <!-- Custom Buttons -->
+        @for (btn of ctx.customButtons(); track btn.id) {
+          <button (click)="onCustomButtonClick(btn)"
+                  [disabled]="disabled || (ctx.isReadOnly() && btn.disable_on_readonly !== false)"
+                  [class]="'shrink-0 ' + getButtonClass(btn.type)">
+            {{ btn.label }}
+          </button>
+        }
+
+        <!-- Default Actions (shown unless showActions=false) -->
+        @if (showActions && !document.is_stepper) {
+          @if (getSubmitActionConfig().visible !== false) {
+            <button (click)="onAction('submit')"
+                    [disabled]="disabled || (ctx.isReadOnly() && getSubmitActionConfig().disable_on_readonly !== false)"
+                    [class]="'shrink-0 ' + getButtonClass(submitButtonType())">
+              {{ submitLabel || getSubmitActionConfig().label || 'Submit' }}
+            </button>
+          }
+        }
+
+      </div>
+    </div>
+
+
+    <div class="vf-flow-navigation" [hidden]="!document.is_stepper && !sectionNavigationEnabled">
+      @if (document.is_stepper && visibleSteps.length) {
+        <nav class="vf-step-track" aria-label="Form progress">
+          @for (item of visibleSteps; track item.step.id; let ordinal = $index) {
+            <div class="vf-step" [class.vf-step-current]="item.index === ctx.currentStepIndex()" [class.vf-step-done]="item.index < ctx.currentStepIndex()">
+              <button type="button" (click)="ctx.go_to_step(item.index)"
+                [disabled]="disabled || item.index >= ctx.currentStepIndex()"
+                [attr.aria-current]="item.index === ctx.currentStepIndex() ? 'step' : null">
+                <span class="vf-step-number" aria-hidden="true">{{ item.index < ctx.currentStepIndex() ? '✓' : ordinal + 1 }}</span>
+                <span>{{ item.step.title }}</span>
+              </button>
+            </div>
+          }
+        </nav>
+      }
+      @if (sectionNavigationEnabled) {
+        <vf-section-navigation class="vf-section-navigator" [sections]="visibleSections"
+          [activeId]="activeSectionId" [targetPrefix]="sectionPrefix" (navigate)="scrollToSection($event)">
+        </vf-section-navigation>
+      }
+    </div>
+
+    <div class="vf-card__body">
+      @if (validationErrors.length > 0) {
+        <vf-alert-box
+          class="mt-4 block"
+          tone="error"
+          title="Please review the highlighted fields."
+          message="Some required values are missing or invalid."
+          dismissLabel="Dismiss"
+          (dismiss)="clearValidationErrors()">
+          <div class="mt-3 flex flex-wrap gap-2">
+            @for (field of validationErrors; track field) {
+              <span class="rounded-full border border-vf-danger-200 bg-vf-surface px-3 py-1.5 text-[11px] font-semibold text-vf-danger-900">
+                {{ describeFieldError(field) }}
+              </span>
+            }
+          </div>
+        </vf-alert-box>
+      }
+
+      <!-- System Intro (Static) -->
+      @if (document.intro_text && !ctx.dynamicIntro()) {
+        <div class="mt-4 px-4 py-3 rounded-vf border animate-in fade-in slide-in-from-top-2 duration-500"
+             [ngClass]="getIntroClass(document.intro_color || 'gray')">
+          <div class="flex gap-3">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                 class="shrink-0 mt-0.5">
+              <circle cx="12" cy="12" r="10"/>
+              <line x1="12" y1="16" x2="12" y2="12"/>
+              <line x1="12" y1="8" x2="12.01" y2="8"/>
+            </svg>
+            <div class="text-[13px] leading-relaxed" [innerHTML]="document.intro_text"></div>
+          </div>
+        </div>
+      }
+
+      <!-- Dynamic Intro (Scripted) -->
+      @if (ctx.dynamicIntro()) {
+        <div class="mt-4 px-4 py-3 rounded-vf border animate-in zoom-in-95 duration-300"
+             [ngClass]="getIntroClass(ctx.dynamicIntro()!.color)">
+          <div class="flex gap-3">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                 class="shrink-0 mt-0.5">
+              <path d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+            <div class="text-[13px] font-medium leading-relaxed" [innerHTML]="ctx.dynamicIntro()!.message"></div>
+          </div>
+        </div>
+      }
+
+      @if (document.is_stepper && document.steps?.length) {
+        <!-- Stepper UI -->
+        <div class="vf-step-content">
+          <!-- Current Step Content -->
+          <div class="vf-sections animate-in fade-in slide-in-from-right-4 duration-500">
+            <div>
+              <h3 class="vf-current-step-title" tabindex="-1">{{ document.steps![ctx.currentStepIndex()].title }}</h3>
+              @if (document.steps![ctx.currentStepIndex()].description) {
+                <p class="text-xs text-vf-neutral-500 mt-1">{{ document.steps![ctx.currentStepIndex()].description }}</p>
+              }
+            </div>
+
+            @for (section of document.steps![ctx.currentStepIndex()].sections; track section.id) {
+               <ng-container *ngTemplateOutlet="sectionTemplate; context: { $implicit: section }"></ng-container>
+            }
+          </div>
+
+        </div>
+      } @else {
+        <!-- Flat Sections (Original) -->
+        <div class="vf-sections">
+          @for (section of document.sections; track section.id) {
+            <ng-container *ngTemplateOutlet="sectionTemplate; context: { $implicit: section }"></ng-container>
+          }
+        </div>
+      }
+
+    </div>
+
+    @if (document.is_stepper && document.steps?.length) {
+      <div class="vf-step-footer">
+        <div class="vf-step-footer-start">
+          <button type="button" class="vf-btn vf-btn--ghost" (click)="ctx.prev_step()" [disabled]="disabled || isFirstStep">← Back</button>
+          <span class="vf-step-count">Step {{ currentStepOrdinal }} of {{ visibleSteps.length }}</span>
+        </div>
+        @if (!isLastStep) {
+          <button type="button" class="vf-btn vf-btn--primary" [disabled]="disabled" (click)="nextStepWithValidation()">Continue →</button>
+        } @else if (showActions && getSubmitActionConfig().visible !== false) {
+          <button type="button" (click)="onAction('submit')"
+            [disabled]="disabled || (ctx.isReadOnly() && getSubmitActionConfig().disable_on_readonly !== false)"
+            [class]="getButtonClass(submitButtonType())">{{ submitLabel || getSubmitActionConfig().label || 'Submit' }}</button>
+        }
+      </div>
+    }
+
+    <ng-template #sectionTemplate let-section>
+      @if (!ctx.getSectionSignal(section.id, 'hidden')()) {
+        <vf-section-shell
+          [id]="sectionPrefix + section.id"
+          class="section-anchor vf-section-anchor"
+          [variant]="sectionStyle"
+          [title]="section.label || ''"
+          [description]="section.description || ''"
+          [collapsible]="ctx.getSectionSignal(section.id, 'collapsible')()"
+          [collapsed]="ctx.getSectionSignal(section.id, 'collapsed')()"
+          (toggled)="toggleSection(section.id)">
+          <div>
+                    <div class="flex flex-wrap -mx-2.5">
+                      @for (col of section.columns; track col.id) {
+                        <div class="vf-form-column px-2.5" [ngClass]="getColumnClass(section)">
+                          <div class="vf-field-stack">
+                            @for (field of col.fields; track field.id) {
+                              @if (!ctx.getFieldSignal(field.fieldname, 'hidden')()) {
+                                <div class="field-group transition-all duration-200" [attr.data-vf-field]="field.fieldname">
+                                  <div class="relative group/input"
+                                       [class.regex-error]="field.regex && formData[field.fieldname] && !isValidRegex(field.fieldname, field.regex)">
+                                    @if (isTableField(field.fieldtype)) {
+                                      <vf-table-grid
+                                        [field]="field"
+                                        [rows]="formData[field.fieldname]"
+                                        [metadata]="metadata"
+                                        [mediaHandler]="mediaHandler"
+                                        [mediaResolver]="mediaResolver"
+                                        [secretHandler]="secretHandler"
+                                        [linkDataSource]="linkDataSource"
+                                        [linkRequestObserver]="linkRequestObserver"
+                                        (changed)="onFieldChange(field.fieldname)"
+                                        (edit)="editTableRow(field, $event)">
+                                      </vf-table-grid>
+                                    } @else {
+                                      <vf-field
+                                        [field]="field"
+                                        [(value)]="formData[field.fieldname]"
+                                        [mediaHandler]="mediaHandler"
+                                                          [mediaResolver]="mediaResolver"
+                                        [secretHandler]="secretHandler"
+                                        [linkDataSource]="linkDataSource"
+                                        [linkRequestObserver]="linkRequestObserver"
+                                        [formMetadata]="metadata"
+                                        (valueChange)="onFieldChange(field.fieldname)">
+                                      </vf-field>
+                                    }
+
+                                    <!-- Read Only Overlay if needed -->
+                                    @if (shouldShowReadonlyOverlay(field)) {
+                                      <div class="absolute inset-0 bg-transparent cursor-not-allowed"></div>
+                                    }
+                                  </div>
+                                </div>
+                              }
+                            }
+                          </div>
+                        </div>
+                      }
+                    </div>
+          </div>
+        </vf-section-shell>
+          }
+    </ng-template>
+
+  </div>
+</div>

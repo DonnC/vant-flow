@@ -12,22 +12,22 @@
 
 ## 2. Builder Authoring
 
-- Add the field to `FIELD_TYPES` in `projects/vant-flow/src/lib/components/builder/property-editor.component.ts`.
-- If table support is valid, add it to `tableChildTypes`.
-- Add property editor controls for any new props.
-- If the builder should supply a better default label, update `addField()` in `projects/vant-flow/src/lib/services/builder-state.service.ts`.
+- Add the field to `FIELD_TYPES` in `projects/vant-flow/src/lib/components/builder/properties/field-edits.ts`.
+- If table support is valid, add it to `TABLE_CHILD_TYPES` there.
+- Add property controls for any new props: type-specific ones in `properties/field-type-options.component.html`, general ones in `properties/field-panel.component.html`.
+- If the builder should supply a better default label, update `DEFAULT_LABELS` in `projects/vant-flow/src/lib/utils/document-tree.ts`.
 - If new props need authoring affordances beyond the property panel, update the relevant builder component.
 
 ## 3. Runtime Rendering
 
-- Add or update the field switch in `projects/vant-flow/src/lib/components/form-field.component.ts`.
+- Simple inputs go in the switch in `projects/vant-flow/src/lib/components/form-field.component.html`. A field with its own state or behavior gets a component in `components/fields/` that injects `VF_FIELD_HOST`.
 - Handle compact rendering for table cells and row summaries if needed.
 - Add field-specific parsing, display formatting, or async behavior there when the field owns it.
 - If the field changes section-level or action-level behavior, coordinate with `VfRenderer` or `VfFormContext` instead of overloading the field component.
 
 ## 4. Renderer Lifecycle
 
-- Review `initForm()` in `projects/vant-flow/src/lib/components/form-renderer/form-renderer.component.ts` for default normalization.
+- Review `initialFormData()` in `projects/vant-flow/src/lib/components/form-renderer/renderer-support.ts` and `defaultFieldValue()` in `utils/field-options.ts` for default normalization.
 - Review `collectValidationErrors()` for mandatory or regex behavior.
 - Review `packData()` only if the field affects how submission payloads are shaped.
 - Review table row editing behavior if the field appears in `Table`.

@@ -542,6 +542,34 @@ describe('VfRenderer', () => {
         });
     });
 
+    describe('MultiSelect and Code fields', () => {
+        const doc = (fields: any[]) => ({ name: 'Test', sections: [{ id: 's1', columns: [{ id: 'c1', fields }] }] });
+
+        it('loads MultiSelect values as lists from text or defaults', () => {
+            component.document = doc([
+                { id: 'a', fieldtype: 'MultiSelect', fieldname: 'channels', label: 'Channels', options: 'email\nsms' },
+                { id: 'b', fieldtype: 'MultiSelect', fieldname: 'tags', label: 'Tags', options: 'x\ny', default: 'x' }
+            ]);
+            component.initialData = { channels: 'email, sms' };
+            fixture.detectChanges();
+            expect(component.formData['channels']).toEqual(['email', 'sms']);
+            expect(component.formData['tags']).toEqual(['x']);
+        });
+
+        it('rejects an empty mandatory MultiSelect and invalid JSON in a Code field', () => {
+            component.document = doc([
+                { id: 'a', fieldtype: 'MultiSelect', fieldname: 'channels', label: 'Channels', options: 'email', mandatory: true },
+                { id: 'b', fieldtype: 'Code', fieldname: 'conditions', label: 'Conditions', options: 'json' }
+            ]);
+            mockFormContext.getFieldSignal.and.callFake((fn: string, prop: string) => signal(prop === 'mandatory' ? fn === 'channels' : false));
+            fixture.detectChanges();
+            component.formData = { channels: [], conditions: '[1,' };
+            expect(component.validateForm()).toBeFalse();
+            component.formData = { channels: ['email'], conditions: '[1]' };
+            expect(component.validateForm()).toBeTrue();
+        });
+    });
+
     describe('isValidRegex()', () => {
         it('should return true for empty value', () => {
             expect(component.isValidRegex('f', '[0-9]+', '')).toBeTrue();

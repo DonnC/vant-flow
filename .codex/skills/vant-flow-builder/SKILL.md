@@ -13,7 +13,7 @@ Use this skill for the schema-authoring side of the platform.
 2. Inspect the active files:
    - `projects/vant-flow/src/lib/services/builder-state.service.ts`
    - `projects/vant-flow/src/lib/components/builder/builder-container.component.ts`
-   - `projects/vant-flow/src/lib/components/builder/property-editor.component.ts`
+   - `projects/vant-flow/src/lib/components/builder/property-editor.component.ts` and `builder/properties/*`
    - `projects/vant-flow/src/lib/components/builder/script-editor.component.ts`
 3. If preview behavior is affected, also inspect `VfRenderer`.
 

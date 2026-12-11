@@ -1,0 +1,140 @@
+<div class="flex-1 overflow-y-auto px-4 py-4 space-y-5 animate-in fade-in duration-300">
+  <div class="flex items-center gap-2">
+    <vf-eyebrow label="Form Settings" tone="indigo"></vf-eyebrow>
+  </div>
+
+  <!-- Document Name -->
+  <div class="space-y-1.5">
+    <label class="vf-label font-bold text-vf-neutral-600">Document / Form Name</label>
+    <input class="vf-control" [ngModel]="state.document().name" (ngModelChange)="state.setDocumentMetadata({ name: $event })" placeholder="e.g. Lead, Customer">
+  </div>
+
+  <!-- Module -->
+  <div class="space-y-1.5">
+    <label class="vf-label font-bold text-vf-neutral-600">Module / Package</label>
+    <input class="vf-control" [ngModel]="state.document().module" (ngModelChange)="state.setDocumentMetadata({ module: $event })" placeholder="e.g. Core System">
+  </div>
+
+  <!-- Version -->
+  <div class="space-y-1.5">
+    <label class="vf-label font-bold text-vf-neutral-600">Version</label>
+    <input class="vf-control" [ngModel]="state.document().version" (ngModelChange)="state.setDocumentMetadata({ version: $event })" placeholder="e.g. 1.0.0">
+  </div>
+
+  <!-- Description -->
+  <div class="space-y-1.5">
+    <label class="vf-label font-bold text-vf-neutral-600">Description</label>
+    <textarea class="vf-control text-xs" rows="2" [ngModel]="state.document().description" (ngModelChange)="state.setDocumentMetadata({ description: $event })" placeholder="Overview of this Document..."></textarea>
+  </div>
+  <!-- Form Toggles -->
+  <div class="flex flex-col gap-4 pt-2">
+    <div class="space-y-2">
+      <label class="vf-label">Form flow</label>
+      <vf-choice-group [options]="formFlowOptions" [selected]="state.document().is_stepper ? 'stepper' : 'continuous'"
+        [columns]="2" (selectedChange)="state.setFormFlow($event === 'stepper')"></vf-choice-group>
+    </div>
+
+    <vf-toggle-card
+      title="Section Navigator"
+      description="Jump between sections in this form or the current step"
+      [checked]="!!state.document().show_section_navigator"
+      (checkedChange)="state.setDocumentMetadata({ show_section_navigator: $event })">
+    </vf-toggle-card>
+  </div>
+
+  <div class="vf-separator"></div>
+
+  <!-- Intro Section -->
+  <div class="space-y-3">
+    <div class="flex items-center gap-2">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-vf-primary-500"><path d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+      <h4 class="text-[10px] font-bold uppercase tracking-wider text-vf-neutral-400">Intro Banner</h4>
+    </div>
+
+    <div class="space-y-1.5">
+      <label class="vf-label font-bold text-vf-neutral-600">Intro Message (HTML supported)</label>
+      <textarea class="vf-control text-xs leading-relaxed" rows="5" 
+        [ngModel]="state.document().intro_text" 
+        (ngModelChange)="state.setDocumentMetadata({ intro_text: $event })"
+        placeholder="Helpful documentation or instructions for users shown at the top of this form..."></textarea>
+    </div>
+
+    <div class="space-y-1.5">
+      <label class="vf-label font-bold text-vf-neutral-600">Banner Theme</label>
+      <div class="grid grid-cols-6 gap-1.5">
+        @for (c of introColors; track c) {
+          <button (click)="state.setDocumentMetadata({ intro_color: c })" 
+            class="h-8 rounded-md border-2 transition-all flex items-center justify-center relative group overflow-hidden"
+            [title]="c | titlecase"
+            [class.border-vf-primary-600]="state.document().intro_color === c"
+            [class.border-vf-neutral-200]="state.document().intro_color !== c"
+            [ngClass]="getIntroPreviewClass(c)"
+          >
+            @if (state.document().intro_color === c) {
+              <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4"><polyline points="20 6 9 17 4 12" /></svg>
+            }
+          </button>
+        }
+      </div>
+    </div>
+  </div>
+
+  <div class="vf-separator"></div>
+
+  <!-- Action Buttons Section -->
+  <div class="space-y-4">
+    <div class="flex items-center gap-2">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-vf-primary-500"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+      <h4 class="text-[10px] font-bold uppercase tracking-wider text-vf-neutral-400">Action Header Buttons</h4>
+    </div>
+
+    @for (btnId of actionButtonIds; track btnId) {
+      @if (getActionConfig(btnId); as btn) {
+        <div class="p-3 bg-vf-neutral-50 border border-vf-neutral-100 rounded-lg space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-[10px] font-bold uppercase text-vf-neutral-500 tracking-tighter">{{ btnId }}</span>
+            <label class="flex items-center gap-2 cursor-pointer select-none">
+              <input type="checkbox" 
+                class="w-3.5 h-3.5 rounded border-vf-neutral-300 text-vf-primary-600 focus:ring-vf-primary-500" 
+                [ngModel]="btn.visible" 
+                (ngModelChange)="state.updateAction(btnId, { visible: $event })">
+              <span class="text-[10px] font-bold text-vf-neutral-400 uppercase">Visible</span>
+            </label>
+          </div>
+
+          @if (btn.visible) {
+            <div class="space-y-2 animate-in slide-in-from-top-1 duration-200">
+              <div class="space-y-1">
+                <label class="text-[9px] font-bold text-vf-neutral-400 uppercase">Label</label>
+                <input class="vf-control !p-1.5 !text-[11px]" 
+                  [ngModel]="btn.label" 
+                  (ngModelChange)="state.updateAction(btnId, { label: $event })"
+                  placeholder="Button Label">
+              </div>
+
+              <div class="space-y-1">
+                <label class="text-[9px] font-bold text-vf-neutral-400 uppercase">Style / Type</label>
+                <vf-choice-group
+                  [options]="buttonStyleOptions"
+                  [selected]="btn.type || 'primary'"
+                  [columns]="4"
+                  size="sm"
+                  (selectedChange)="state.updateAction(btnId, { type: $event })">
+                </vf-choice-group>
+              </div>
+            </div>
+          }
+        </div>
+      }
+    }
+  </div>
+
+  <div class="vf-separator"></div>
+
+  <div class="p-3 rounded-lg bg-vf-neutral-50 border border-vf-neutral-100">
+    <p class="text-[11px] text-vf-neutral-500 font-medium leading-relaxed">
+      <span class="font-bold text-vf-neutral-700 uppercase tracking-tighter mr-1 text-[9px]">Designer Tip:</span> 
+      Global settings apply to the whole Form. The Intro banner is often used for warnings or reminders.
+    </p>
+  </div>
+</div>

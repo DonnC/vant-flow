@@ -1,0 +1,55 @@
+import { HttpClient, HttpParams } from '@angular/common/http';
+import { firstValueFrom } from 'rxjs';
+import { DocumentField, VfLinkFieldConfig } from '../../models/document.model';
+
+/** Search results by data source, query and filters, shared by every field on the page. */
+export const linkResultsCache = new Map<string, any[]>();
+/** Options people picked or were offered, by linked document and value, so a saved value shows its title. */
+export const linkSelectionCache = new Map<string, any>();
+
+export function valueByPath(obj: any, path?: string): any {
+  if (!obj || !path) return undefined;
+  return path.split('.').reduce((prev, curr) => prev != null ? prev[curr] : undefined, obj);
+}
+
+export function humanizeKey(key: string): string {
+  return key.replace(/[_.]+/g, ' ').replace(/\b\w/g, ch => ch.toUpperCase());
+}
+
+export function linkCacheKey(config: VfLinkFieldConfig, query: string, filters: Record<string, any>): string {
+  return JSON.stringify({ data_source: config.data_source, query, filters });
+}
+
+/** Asks the field's `data_source` endpoint for options, by GET with query parameters or by POST with a body. */
+export async function fetchLinkOptions(http: HttpClient, field: DocumentField, query: string,
+                                       filters: Record<string, any>, config: VfLinkFieldConfig): Promise<any[]> {
+  const searchParam = config.search_param || 'q';
+  const limitParam = config.limit_param || 'limit';
+  const pageSize = config.page_size ?? 20;
+
+  let response: any;
+  if ((config.method || 'GET') === 'POST') {
+    response = await firstValueFrom(http.post<any>(config.data_source, {
+      [searchParam]: query,
+      filters,
+      fieldname: field.fieldname,
+      fieldtype: field.fieldtype,
+      [limitParam]: pageSize
+    }));
+  } else {
+    let params = new HttpParams()
+      .set(searchParam, query)
+      .set(limitParam, String(pageSize))
+      .set('fieldname', field.fieldname)
+      .set('fieldtype', field.fieldtype);
+    Object.entries(filters).forEach(([key, value]) => {
+      if (value !== undefined && value !== null && value !== '') params = params.set(`filters.${key}`, String(value));
+    });
+    response = await firstValueFrom(http.get<any>(config.data_source, { params }));
+  }
+
+  const extracted = config.results_path
+    ? valueByPath(response, config.results_path)
+    : (Array.isArray(response) ? response : response?.results || response?.items || response?.data || []);
+  return Array.isArray(extracted) ? extracted : [];
+}

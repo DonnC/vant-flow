@@ -14,6 +14,8 @@ For application integration, start with the portable [vant-flow skill](projects/
 
 ## Project Rules
 
+- Reuse first: before adding a component, prop, helper or field type, check what vant-flow already offers (field types, `placeholder`, `depends_on`, `frm.set_df_property`, scripts, `field-options.ts` helpers, theme tokens) and extend it. A new avenue is a last resort, and the change says why the existing feature could not do it.
+- Keep files small: source files stay at or under 500 lines and specs under 800 (`npm run size:check`, run before every build). Split by responsibility before a file reaches the limit: a component per panel or field family with `templateUrl`/`styleUrl` files, pure rules in plain helper modules (`renderer-support.ts`, `document-tree.ts`), shared state through an injection token or a small injectable. Never split a file into numbered parts or move code only to pass the check.
 - Preserve the schema-driven architecture around `DocumentDefinition`.
 - Keep builder authoring and runtime execution in sync.
 - Keep host-owned concerns in host-controlled surfaces instead of hardcoding them into the library.

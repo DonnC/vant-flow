@@ -1,0 +1,74 @@
+<div class="flex-1 overflow-y-auto bg-vf-neutral-50 flex flex-col items-center">
+  <div class="w-full px-4 py-3 bg-vf-warning-50 border-b border-vf-warning-200 flex items-center gap-2">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-vf-warning-600"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+    <span class="text-xs font-medium text-vf-warning-700">Preview Mode — Client scripts are active. Changes made here won't affect the builder.</span>
+  </div>
+
+  <div class="w-full max-w-6xl px-4 pt-6">
+    <div class="rounded-2xl border border-vf-info-200 bg-vf-surface shadow-sm overflow-hidden">
+      <button
+        type="button"
+        class="w-full px-5 py-4 bg-vf-info-50/80 flex items-start justify-between gap-4 text-left transition-colors hover:bg-vf-info-50"
+        aria-controls="preview-metadata-panel"
+        [attr.aria-expanded]="metadata.expanded()"
+        (click)="metadata.expanded.set(!metadata.expanded())"
+      >
+        <div>
+          <div class="flex items-center gap-3 flex-wrap">
+            <vf-eyebrow label="Test frm.metadata" tone="sky"></vf-eyebrow>
+            <vf-eyebrow label="Preview Only" tone="sky"></vf-eyebrow>
+          </div>
+          <p class="text-xs text-vf-info-900/80 mt-2">This JSON feeds <code>frm.metadata</code> in preview so scripts that depend on host metadata can run correctly. It is not saved to the schema or included in export.</p>
+        </div>
+        <div class="flex items-center gap-2 text-vf-info-700 pt-0.5 shrink-0">
+          <span class="text-[11px] font-semibold uppercase tracking-[0.18em]">{{ metadata.expanded() ? 'Collapse' : 'Expand' }}</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="transition-transform" [class.rotate-180]="metadata.expanded()"><path d="m6 9 6 6 6-6"/></svg>
+        </div>
+      </button>
+
+      @if (metadata.expanded()) {
+        <div id="preview-metadata-panel" class="p-5 space-y-3 border-t border-vf-info-100">
+          <textarea
+            class="w-full min-h-44 rounded-xl border bg-vf-neutral-950 text-vf-success-300 font-mono text-[11px] leading-relaxed p-4 outline-none transition-all"
+            [class.border-vf-danger-300]="metadata.error"
+            [class.focus:border-vf-danger-400]="metadata.error"
+            [class.border-vf-neutral-800]="!metadata.error"
+            [class.focus:border-vf-info-400]="!metadata.error"
+            [ngModel]="metadata.input"
+            (ngModelChange)="metadata.read($event)"
+            placeholder="{&#10;  &quot;currentUser&quot;: { &quot;role&quot;: &quot;Manager&quot; }&#10;}">
+          </textarea>
+
+          @if (metadata.error) {
+            <div class="rounded-xl border border-vf-danger-200 bg-vf-danger-50 px-4 py-3 text-xs text-vf-danger-700">
+              {{ metadata.error }}
+            </div>
+          } @else {
+            <div class="rounded-xl border border-vf-success-200 bg-vf-success-50 px-4 py-3 text-xs text-vf-success-700">
+              Preview is using the JSON above as the current runtime metadata object.
+            </div>
+          }
+        </div>
+      }
+    </div>
+  </div>
+  <vf-renderer
+    class="w-full"
+    [document]="state.document()"
+    [metadata]="metadata.value"
+    [clientScript]="state.activeClientScript()"
+    (formAction)="onFormAction($event)"></vf-renderer>
+
+  @if (lastSubmittedData) {
+    <div class="w-full max-w-3xl px-4 py-8 border-t border-vf-neutral-200 mt-auto bg-vf-surface shadow-inner animate-in slide-in-from-bottom-4 duration-300">
+      <div class="flex items-center justify-between mb-4">
+        <div class="flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-vf-success-500"></span>
+          <h4 class="text-xs font-bold uppercase tracking-widest text-vf-neutral-400">Submission Payload (Live Simulation)</h4>
+        </div>
+        <button (click)="lastSubmittedData = null" class="text-[10px] text-vf-neutral-400 hover:text-vf-neutral-600 underline">Clear</button>
+      </div>
+      <pre class="w-full text-[11px] text-vf-success-600 font-mono bg-vf-neutral-50 p-4 rounded-lg border border-vf-neutral-200 overflow-auto max-h-64">{{ lastSubmittedData | json }}</pre>
+    </div>
+  }
+</div>

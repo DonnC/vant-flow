@@ -5,9 +5,9 @@
 - `projects/vant-flow/src/lib/services/builder-state.service.ts`
   Central schema mutation logic.
 - `projects/vant-flow/src/lib/components/builder/builder-container.component.ts`
-  Builder shell, tabs, mode switching, schema loading, preview metadata editor, and schemaChange emission.
+  Builder shell, tabs, mode switching, schema loading, and schemaChange emission. Preview mode is `builder-preview.component.ts`; preview metadata parsing is `preview-metadata.ts`.
 - `projects/vant-flow/src/lib/components/builder/property-editor.component.ts`
-  Document, section, step, field, and table-column authoring UI.
+  Shell that shows one panel from `builder/properties/`: form settings, field (with `field-type-options` for type-specific settings), section, or step. Field edits shared by the panels are in `properties/field-edits.ts`.
 - `projects/vant-flow/src/lib/components/builder/field-palette.component.ts`
   Entry point for what authors can add.
 - `projects/vant-flow/src/lib/components/builder/script-editor.component.ts`
@@ -29,10 +29,10 @@
 ## Common Change Routes
 
 - Need a new authorable property:
-  update `property-editor.component.ts` and `builder-state.service.ts`
+  update the panel in `builder/properties/` (and `field-edits.ts` for field logic) and `builder-state.service.ts`
 - Need a new default field label or naming behavior:
   update `builder-state.service.ts`
 - Need a palette change:
   update model palette metadata and any builder palette UI
 - Need preview-only changes:
-  update `builder-container.component.ts` and verify `VfRenderer`
+  update `builder-preview.component.ts` and verify `VfRenderer`

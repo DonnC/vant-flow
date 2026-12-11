@@ -10,7 +10,7 @@ const files = new Map();
 const read = file => fs.readFileSync(path.join(root, file), 'utf8').replace(/\r\n/g, '\n');
 const sources = [
   'src/lib/models/document.model.ts', 'src/lib/config.ts', 'src/lib/link-href.ts',
-  'src/lib/utils/script-editor-support.ts', 'src/lib/services/form-context.ts',
+  'src/lib/utils/script-editor-support.ts', 'src/lib/utils/field-options.ts', 'src/lib/services/form-context.ts',
   'src/lib/components/form-renderer/form-renderer.component.ts',
   'src/lib/components/builder/builder-container.component.ts',
   'src/public-api.ts', 'baobab/src/public-api.ts',

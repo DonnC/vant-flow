@@ -30,9 +30,14 @@ export class VantMockGenerator {
                 return new Date().toISOString();
             case 'Time':
                 return "14:30";
+            case 'Color':
+                return '#16895A';
             case 'Select':
-                const options = field.options?.split('\n') || ['Option 1'];
-                return options[0].trim();
+                return this.optionValues(field.options)[0] ?? 'Option 1';
+            case 'MultiSelect':
+                return this.optionValues(field.options).slice(0, 2);
+            case 'Code':
+                return String(field.options || '').trim().toLowerCase() === 'json' ? '{"sample": true}' : `Sample ${field.label}`;
             case 'Table':
                 return [this.generateTableRow(field.table_fields || [])];
             case 'Attach':
@@ -54,6 +59,11 @@ export class VantMockGenerator {
             default:
                 return null;
         }
+    }
+
+    /** Option values from `value` or `value | Label` lines. */
+    private optionValues(options?: string): string[] {
+        return (options || '').split('\n').map(line => line.split('|')[0].trim()).filter(Boolean);
     }
 
     private generateTableRow(columns: any[]): any {

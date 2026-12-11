@@ -66,7 +66,7 @@ const FRM_METHOD_COMPLETIONS = [
       <!-- Editor Body -->
       <div class="flex-1 relative overflow-hidden">
         <ngx-monaco-editor
-          class="h-full w-full"
+          class="block w-full" style="height: 100%"
           [options]="editorOptions"
           [(ngModel)]="clientScript"
           (onInit)="onInitEditor($event)"

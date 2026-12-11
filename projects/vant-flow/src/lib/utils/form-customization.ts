@@ -1,4 +1,5 @@
 import { DocumentColumn, DocumentDefinition, DocumentField, DocumentSection, DocumentStep, VfCustomMarker } from '../models/document.model';
+import { allSections as layoutSections, toFieldname, uniqueName } from './document-tree';
 
 /**
  * Where a customization element goes in the original form.
@@ -377,4 +378,36 @@ function collectIds(document: DocumentDefinition): Set<string> {
 
 function clone<T>(value: T): T {
   return JSON.parse(JSON.stringify(value)) as T;
+}
+
+/** Composes `base` with every owner's customization, using `customization` as this owner's latest. */
+export function composeForOwner(base: DocumentDefinition, config: VfCustomizeConfig, customization?: VfFormCustomization | null) {
+  const own: VfFormCustomization = { ...(customization ?? { fields: [] }), owner: config.owner, label: config.label ?? customization?.label };
+  const all = config.customizations ?? [];
+  const ordered = all.some(entry => entry.owner === config.owner)
+    ? all.map(entry => (entry.owner === config.owner ? own : entry))
+    : [...all, own];
+  return composeForm(base, ordered, { baseRevision: config.baseRevision });
+}
+
+/** This owner's customization of `current`. New sections get readable ids and custom field ids become their fieldnames. */
+export function ownerCustomization(current: DocumentDefinition, config: VfCustomizeConfig): VfFormCustomization {
+  const document = JSON.parse(JSON.stringify(current)) as DocumentDefinition;
+  const sectionIds = new Set<string>();
+  for (const section of layoutSections(document)) {
+    if (vfIsOwnedBy(section, config.owner) && /^id_\d+_/.test(section.id)) {
+      section.id = uniqueName(`${config.fieldnamePrefix ?? ''}section_${toFieldname(section.label ?? '') || 'new'}`, sectionIds);
+      section.columns = section.columns.map((column, index) => ({ ...column, id: `${section.id}_column_${index + 1}` }));
+    }
+    sectionIds.add(section.id);
+    for (const column of section.columns) {
+      for (const field of column.fields) {
+        if (vfIsOwnedBy(field, config.owner)) field.id = field.fieldname;
+      }
+    }
+  }
+  const owners = (config.customizations ?? []).map(entry => entry.owner);
+  const position = owners.indexOf(config.owner);
+  const appliedBefore = position < 0 ? owners : owners.slice(0, position);
+  return extractCustomization(document, config.owner, { label: config.label, baseRevision: config.baseRevision, appliedBefore });
 }

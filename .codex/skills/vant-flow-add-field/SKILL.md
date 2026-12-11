@@ -13,8 +13,8 @@ Use this skill when the task adds a field, expands field props, or changes a fie
 2. Read `references/field-capability-matrix.md` to see where the current field already participates.
 3. Inspect the existing field implementation in:
    - `projects/vant-flow/src/lib/models/document.model.ts`
-   - `projects/vant-flow/src/lib/components/form-field.component.ts`
-   - `projects/vant-flow/src/lib/components/builder/property-editor.component.ts`
+   - `projects/vant-flow/src/lib/components/form-field.component.ts` and `components/fields/*`
+   - `projects/vant-flow/src/lib/components/builder/properties/*` (`field-edits.ts` holds `FIELD_TYPES`)
    - `projects/vant-flow/src/lib/services/builder-state.service.ts`
    - `projects/vant-flow/src/lib/components/form-renderer/form-renderer.component.ts`
 4. Update tests and examples before finishing.

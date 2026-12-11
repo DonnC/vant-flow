@@ -2,9 +2,11 @@
 
 ## Scripts and lifecycle
 
-Register handlers with `frm.on('refresh', (_value, frm) => { ... })` or `frm.on('fieldname', (value, frm) => { ... })`. Use `get_value`, `set_value`, `has_field`, `set_df_property`, and `set_section_property`; inspect generated signatures for overloads and return types. Event handlers may perform asynchronous work, but do not assume every lifecycle dispatch awaits promises: inspect the dispatcher before depending on ordering.
+Register handlers with `frm.on('refresh', (_value, frm) => { ... })` or `frm.on('fieldname', (value, frm) => { ... })`. Use `get_value`, `set_value`, `has_field`, `set_df_property`, and `set_section_property`; `set_df_property` reaches label, placeholder, options (Select/MultiSelect choices, the Code language), hidden, read_only and mandatory at runtime; inspect generated signatures for overloads and return types. Event handlers may perform asynchronous work, but do not assume every lifecycle dispatch awaits promises: inspect the dispatcher before depending on ordering.
 
 `frm.is_new()` currently checks `metadata.document_id` and `metadata.document_name`; loading field data alone does not identify a saved record. Hosts must pass the identity. `frm.set_readonly(true)` controls form interaction. Server permissions must still protect writes.
+
+`frm.call({ method, args, type })` reaches the host: a method name posts to `/api/method/<name>`; a path starting with `/` or a full URL is used as given; `type: 'GET'` sends `args` as query parameters. It never throws: it resolves `{ success, message, error }`. Prefer it to raw `fetch` in scripts, since the host's HTTP interceptors apply.
 
 `frm.metadata` is runtime host context, distinct from `document.metadata`. Possible host-defined values include user, tenant, permissions, lifecycle, and application helpers; none are automatically authenticated by Vant. Handle missing metadata in scripts.
 
@@ -39,7 +41,7 @@ Unresolvable references and failed image previews show amber warnings. Preview f
 
 ## HTML content policy
 
-In 1.6.1, Html uses Angular innerHTML with `bypassSecurityTrustHtml`; it is not a sanitizer or a sandbox. The host owns the trust policy for supplied markup. Inserting a script tag with innerHTML also does not establish a supported JavaScript execution lifecycle. Keep behavior in form scripts or host components instead of promising that arbitrary embedded scripts will execute.
+In 1.7.0, Html uses Angular innerHTML with `bypassSecurityTrustHtml`; it is not a sanitizer or a sandbox. The host owns the trust policy for supplied markup. Inserting a script tag with innerHTML also does not establish a supported JavaScript execution lifecycle. Keep behavior in form scripts or host components instead of promising that arbitrary embedded scripts will execute.
 
 ## Monaco and API discovery
 

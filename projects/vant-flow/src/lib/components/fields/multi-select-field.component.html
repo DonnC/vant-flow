@@ -1,0 +1,82 @@
+@if (host.compact) {
+  <div class="vf-control truncate" [attr.title]="summary">{{ summary || host.placeholder }}</div>
+} @else {
+  <div class="vf-multiselect relative" data-vf-multiselect>
+    <div #multiSelectEl
+      class="vf-control flex items-center gap-1 overflow-hidden pr-7"
+      [class.cursor-pointer]="!host.disabled"
+      role="combobox"
+      [attr.tabindex]="host.disabled ? -1 : 0"
+      [attr.aria-expanded]="open"
+      [attr.aria-label]="host.label"
+      [attr.aria-disabled]="host.disabled"
+      [attr.title]="summary || null"
+      (click)="toggleMenu()"
+      (keydown)="onKeydown($event)">
+      @for (opt of visible; track opt.value) {
+        <span class="vf-token inline-flex h-5 max-w-[10rem] shrink-0 items-center gap-0.5 rounded border border-vf-primary-200 bg-vf-primary-50 pl-1.5 text-[11px] font-medium leading-none text-vf-primary-700"
+          [class.pr-1.5]="host.disabled" [attr.data-vf-token]="opt.value">
+          <span class="truncate">{{ opt.label }}</span>
+          @if (!host.disabled) {
+            <button type="button" class="flex h-4 w-4 items-center justify-center rounded-sm text-vf-primary-500 hover:bg-vf-primary-100 hover:text-vf-primary-700"
+              [attr.aria-label]="'Remove ' + opt.label"
+              (mousedown)="$event.preventDefault()"
+              (click)="$event.stopPropagation(); toggle(opt.value)">
+              <svg width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+            </button>
+          }
+        </span>
+      } @empty {
+        <span class="truncate text-vf-neutral-400">{{ host.placeholder || (host.disabled ? '—' : 'Select…') }}</span>
+      }
+      @if (hidden > 0) {
+        <span class="shrink-0 rounded px-1 text-[11px] font-medium text-vf-neutral-500" data-vf-more>+{{ hidden }}</span>
+      }
+    </div>
+    <svg class="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-vf-neutral-400 transition-transform" [class.rotate-180]="open"
+      width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+
+    @if (open) {
+      <div class="z-30 flex flex-col overflow-hidden rounded-xl border border-vf-neutral-200 bg-vf-surface shadow-xl"
+        role="listbox" aria-multiselectable="true" [ngStyle]="menuStyles" data-vf-multiselect-menu>
+        @if (searchable) {
+          <div class="border-b border-vf-neutral-100 p-1.5">
+            <input #multiSelectSearchEl type="text" class="w-full rounded-md bg-vf-neutral-50 px-2 py-1 text-vf-sm outline-none placeholder:text-vf-neutral-400"
+              placeholder="Filter…" aria-label="Filter options"
+              [ngModel]="query" (ngModelChange)="onQuery($event)"
+              (keydown)="onKeydown($event)" data-vf-multiselect-search>
+          </div>
+        }
+        <div class="min-h-0 flex-1 overflow-y-auto py-1">
+          @for (opt of filtered; track opt.value; let i = $index) {
+            <button type="button" role="option"
+              class="flex w-full items-center gap-2 px-2.5 py-1.5 text-left text-vf-sm text-vf-neutral-700 hover:bg-vf-neutral-50"
+              [class.bg-vf-neutral-50]="i === active"
+              [attr.aria-selected]="opt.selected"
+              [attr.data-vf-option]="opt.value"
+              (mousedown)="$event.preventDefault()"
+              (mouseenter)="active = i"
+              (click)="toggle(opt.value)">
+              <span class="flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-[3px] border"
+                [class.border-vf-primary-600]="opt.selected" [class.bg-vf-primary-600]="opt.selected"
+                [class.border-vf-neutral-300]="!opt.selected">
+                @if (opt.selected) {
+                  <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="4" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                }
+              </span>
+              <span class="truncate">{{ opt.label }}</span>
+            </button>
+          } @empty {
+            <div class="px-2.5 py-1.5 text-vf-sm text-vf-neutral-400">No matches</div>
+          }
+        </div>
+        @if (host.hasValue) {
+          <div class="flex justify-end border-t border-vf-neutral-100 px-2 py-1">
+            <button type="button" class="rounded px-1.5 py-0.5 text-[11px] font-medium text-vf-neutral-500 hover:bg-vf-neutral-50 hover:text-vf-neutral-700"
+              (mousedown)="$event.preventDefault()" (click)="clear()" data-vf-multiselect-clear>Clear</button>
+          </div>
+        }
+      </div>
+    }
+  </div>
+}

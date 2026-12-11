@@ -2,8 +2,10 @@ import { FormGroup, Validators } from '@angular/forms';
 import { WritableSignal, signal, Injectable } from '@angular/core';
 import { DEFAULT_FORM_ACTIONS, DocumentField, DocumentSection, DocumentDefinition, FormActionButton, FormActionsConfig, VfButtonActionContext, VfLinkDataSource, VfLinkRequestObserver, VfMediaHandler, VfSecretHandler, VfMediaResolver } from '../models/document.model';
 import { toSecretFormValue } from '../secret-field';
-import { VfUtilityService } from './app-utility.service';
+import { VfCallOptions, VfUtilityService } from './app-utility.service';
 import { VfBuilderState } from './builder-state.service';
+import { defaultFieldValue, isTableField, toMultiSelectValue } from '../utils/field-options';
+import { allFields } from '../utils/document-tree';
 
 @Injectable()
 export class VfFormContext {
@@ -67,33 +69,19 @@ export class VfFormContext {
         });
         this.currentStepIndex.set(0);
 
-        // Process flat sections
-        this.document.sections?.forEach(section => {
-            this.initSection(section);
-        });
-
-        // Process steps
+        this.document.sections?.forEach(section => this.initSection(section));
         this.document.steps?.forEach(step => {
-            this.stepSignals.set(step.id, signal({
-                id: step.id,
-                title: step.title,
-                description: step.description,
-                hidden: false
-            }));
-            step.sections.forEach(section => {
-                this.initSection(section);
-            });
+            this.stepSignals.set(step.id, signal({ id: step.id, title: step.title, description: step.description, hidden: false }));
+            step.sections.forEach(section => this.initSection(section));
         });
     }
 
     private initSection(section: DocumentSection) {
         this.sectionSignals.set(section.id, signal({ ...section }));
-        section.columns.forEach(col => {
-            col.fields.forEach(field => {
-                this.fieldSignals.set(field.fieldname, signal({ ...field }));
-                this.linkRefreshSignals.set(field.fieldname, signal(0));
-            });
-        });
+        for (const field of section.columns.flatMap(column => column.fields)) {
+            this.fieldSignals.set(field.fieldname, signal({ ...field }));
+            this.linkRefreshSignals.set(field.fieldname, signal(0));
+        }
     }
 
     destroy() {
@@ -151,33 +139,22 @@ export class VfFormContext {
     }
 
     set_df_property(fieldname: string | string[], prop: keyof DocumentField | 'reqd', val: any, child_fieldname?: string) {
-        const normalizedProp = prop === 'reqd' ? 'mandatory' : prop;
-        const fieldnames = Array.isArray(fieldname) ? fieldname : [fieldname];
-
-        fieldnames.forEach(name => {
-            const s = this.fieldSignals.get(name);
-            if (!s) {
-                console.warn(`[frm] Unknown field: ${name}`);
-                return;
-            }
-
-            if (child_fieldname) {
+        const key = prop === 'reqd' ? 'mandatory' : prop;
+        for (const name of Array.isArray(fieldname) ? fieldname : [fieldname]) {
+            this.knownField(name)?.update(current => {
+                if (!child_fieldname) return { ...current, [key]: val };
                 // Target a column within a table
-                s.update(current => {
-                    if (!this.isTableField(current.fieldtype) || !current.table_fields) return current;
-                    const updatedCols = current.table_fields.map(col => {
-                        if (col.fieldname === child_fieldname) {
-                            return { ...col, [normalizedProp]: val };
-                        }
-                        return col;
-                    });
-                    return { ...current, table_fields: updatedCols };
-                });
-            } else {
-                // Target the field itself
-                s.update(current => ({ ...current, [normalizedProp]: val }));
-            }
-        });
+                if (!isTableField(current.fieldtype) || !current.table_fields) return current;
+                return { ...current, table_fields: current.table_fields.map(col => col.fieldname === child_fieldname ? { ...col, [key]: val } : col) };
+            });
+        }
+    }
+
+    /** The field's runtime signal, or a console warning naming an unknown field. */
+    private knownField(fieldname: string): WritableSignal<DocumentField> | undefined {
+        const field = this.fieldSignals.get(fieldname);
+        if (!field) console.warn(`[frm] Unknown field: ${fieldname}`);
+        return field;
     }
 
     set_section_property(sectionId: string, prop: keyof DocumentSection, val: any) {
@@ -208,12 +185,7 @@ export class VfFormContext {
             console.warn('[frm] Validation handler is not available yet.');
             return false;
         }
-
-        if (this.validationHookDepth > 0) {
-            return this.validateBaseHandler ? this.validateBaseHandler() : this.validateHandler();
-        }
-
-        return this.validateHandler();
+        return this.validationHookDepth > 0 && this.validateBaseHandler ? this.validateBaseHandler() : this.validateHandler();
     }
 
     validate_step() {
@@ -230,13 +202,9 @@ export class VfFormContext {
     }
 
     set_filter(fieldname: string, filters: Record<string, any>) {
-        const s = this.fieldSignals.get(fieldname);
-        if (!s) {
-            console.warn(`[frm] Unknown field: ${fieldname}`);
-            return;
-        }
-
-        s.update(current => ({
+        const field = this.knownField(fieldname);
+        if (!field) return;
+        field.update(current => ({
             ...current,
             link_config: {
                 ...(current.link_config || { data_source: '', mapping: { id: 'id', title: 'title' } }),
@@ -264,84 +232,49 @@ export class VfFormContext {
     }
 
     next_step() {
-        const doc = this.document;
-        if (!doc.is_stepper || !doc.steps) return;
-
-        const currentIndex = this.currentStepIndex();
-        if (currentIndex < doc.steps.length - 1) {
-            // Trigger before change hook - can stop if returns false
-            if (this.trigger('before_step_change', { from: currentIndex, to: currentIndex + 1 }) === false) {
-                return;
-            }
-
-            // Find next visible step
-            let nextIndex = currentIndex + 1;
-            while (nextIndex < doc.steps.length) {
-                const stepId = doc.steps[nextIndex].id;
-                const isHidden = this.getStepSignal(stepId, 'hidden')();
-                if (!isHidden) break;
-                nextIndex++;
-            }
-
-            if (nextIndex < doc.steps.length) {
-                this.currentStepIndex.set(nextIndex);
-                this.trigger('after_step_change', { from: currentIndex, to: nextIndex });
-                this.appUtility.scrollToTop();
-            }
-        }
+        const steps = this.document.is_stepper ? this.document.steps : undefined;
+        const from = this.currentStepIndex();
+        if (!steps || from >= steps.length - 1) return;
+        if (this.trigger('before_step_change', { from, to: from + 1 }) === false) return;
+        const to = this.visibleStepFrom(from + 1, 1);
+        if (to >= 0) this.enterStep(from, to);
     }
 
     prev_step() {
-        const doc = this.document;
-        if (!doc.is_stepper || !doc.steps) return;
-
-        const currentIndex = this.currentStepIndex();
-        if (currentIndex > 0) {
-            // Find prev visible step
-            let prevIndex = currentIndex - 1;
-            while (prevIndex >= 0) {
-                const stepId = doc.steps[prevIndex].id;
-                const isHidden = this.getStepSignal(stepId, 'hidden')();
-                if (!isHidden) break;
-                prevIndex--;
-            }
-
-            if (prevIndex >= 0) {
-                this.currentStepIndex.set(prevIndex);
-                this.trigger('after_step_change', { from: currentIndex, to: prevIndex });
-                this.appUtility.scrollToTop();
-            }
-        }
+        const steps = this.document.is_stepper ? this.document.steps : undefined;
+        const from = this.currentStepIndex();
+        if (!steps || from <= 0) return;
+        const to = this.visibleStepFrom(from - 1, -1);
+        if (to >= 0) this.enterStep(from, to);
     }
 
     go_to_step(indexOrId: number | string) {
-        const doc = this.document;
-        if (!doc.is_stepper || !doc.steps) return;
-
-        const currentIndex = this.currentStepIndex();
-        let targetIndex = -1;
-
-        if (typeof indexOrId === 'number') {
-            targetIndex = indexOrId;
-        } else {
-            targetIndex = doc.steps.findIndex(s => s.id === indexOrId);
+        const steps = this.document.is_stepper ? this.document.steps : undefined;
+        if (!steps) return;
+        const from = this.currentStepIndex();
+        const to = typeof indexOrId === 'number' ? indexOrId : steps.findIndex(step => step.id === indexOrId);
+        if (to < 0 || to >= steps.length || to === from) return;
+        if (this.getStepSignal(steps[to].id, 'hidden')()) {
+            console.warn(`[frm] cannot jump to hidden step: ${indexOrId}`);
+            return;
         }
+        if (this.trigger('before_step_change', { from, to }) === false) return;
+        this.enterStep(from, to);
+    }
 
-        if (targetIndex >= 0 && targetIndex < doc.steps.length && targetIndex !== currentIndex) {
-            const stepId = doc.steps[targetIndex].id;
-            if (this.getStepSignal(stepId, 'hidden')()) {
-                console.warn(`[frm] cannot jump to hidden step: ${indexOrId}`);
-                return;
-            }
-
-            if (this.trigger('before_step_change', { from: currentIndex, to: targetIndex }) === false) {
-                return;
-            }
-
-            this.currentStepIndex.set(targetIndex);
-            this.trigger('after_step_change', { from: currentIndex, to: targetIndex });
-            this.appUtility.scrollToTop();
+    /** The first step at or after `index` (or at or before, going back) that is not hidden; -1 when none. */
+    private visibleStepFrom(index: number, direction: 1 | -1): number {
+        const steps = this.document.steps ?? [];
+        for (let at = index; at >= 0 && at < steps.length; at += direction) {
+            if (!this.getStepSignal(steps[at].id, 'hidden')()) return at;
         }
+        return -1;
+    }
+
+    private enterStep(from: number, to: number) {
+        this.currentStepIndex.set(to);
+        this.trigger('after_step_change', { from, to });
+        this.appUtility.scrollToTop();
     }
 
     set_step_hidden(stepId: string, hidden: boolean) {
@@ -362,15 +295,8 @@ export class VfFormContext {
         disable_on_readonly: boolean = true
     ) {
         const id = label.toLowerCase().replace(/\s+/g, '_');
-        this.customButtons.update(btns => {
-            const existing = btns.findIndex(b => b.id === id);
-            const newBtn = { id, label, action, type, disable_on_readonly };
-            if (existing > -1) {
-                btns[existing] = newBtn;
-                return [...btns];
-            }
-            return [...btns, newBtn];
-        });
+        const button = { id, label, action, type, disable_on_readonly };
+        this.customButtons.update(buttons => buttons.some(b => b.id === id) ? buttons.map(b => b.id === id ? button : b) : [...buttons, button]);
     }
 
     clear_custom_buttons() {
@@ -378,25 +304,10 @@ export class VfFormContext {
     }
 
     reset() {
-        // Reset data to defaults
-        this.document.sections.forEach(s => {
-            s.columns.forEach(c => {
-                c.fields.forEach(f => {
-                    if (this.isTableField(f.fieldtype)) {
-                        this.formData[f.fieldname] = f.default || [];
-                    } else if (f.fieldtype === 'Check') {
-                        this.formData[f.fieldname] = f.default ? 1 : 0;
-                    } else {
-                        this.formData[f.fieldname] = f.default !== undefined ? f.default : '';
-                    }
-
-                    if (f.fieldtype !== 'Button') {
-                        this.trigger(f.fieldname, this.formData[f.fieldname]);
-                    }
-                });
-            });
-        });
-
+        for (const field of allFields(this.document)) {
+            this.formData[field.fieldname] = defaultFieldValue(field);
+            if (field.fieldtype !== 'Button') this.trigger(field.fieldname, this.formData[field.fieldname]);
+        }
         this.dynamicIntro.set(null);
         this.customButtons.set([]);
         this.isReadOnly.set(false);
@@ -424,7 +335,7 @@ export class VfFormContext {
         this.valueUpdateSignal.update(n => n + 1);
     }
 
-    call(opts: { method: string; args?: any; callback?: (r: any) => void; freeze?: boolean; freeze_message?: string }) {
+    call(opts: VfCallOptions & { callback?: (r: any) => void }) {
         return this.appUtility.call(opts).then(r => {
             if (opts.callback) opts.callback(r);
             return r;
@@ -440,17 +351,11 @@ export class VfFormContext {
     }
 
     set_button_action(id: string, action: (frm: VfFormContext, context?: VfButtonActionContext) => boolean | void | Promise<boolean | void>) {
-        const config: FormActionsConfig = { submit: { ...DEFAULT_FORM_ACTIONS.submit! }, ...(this.actionsConfig() || {}) };
-        const key = id.toLowerCase() as keyof FormActionsConfig;
-        config[key] = { ...(config[key] || { label: id, visible: true }), runtimeAction: action };
-        this.actionsConfig.set({ ...config });
+        this.patchButtons([id], { runtimeAction: action });
     }
 
     set_button_label(id: string, label: string) {
-        const config: FormActionsConfig = { submit: { ...DEFAULT_FORM_ACTIONS.submit! }, ...(this.actionsConfig() || {}) };
-        const key = id.toLowerCase() as keyof FormActionsConfig;
-        config[key] = { ...(config[key] || { label: id, visible: true }), label };
-        this.actionsConfig.set({ ...config });
+        this.patchButtons([id], { label });
     }
 
     set_button_property(
@@ -458,17 +363,15 @@ export class VfFormContext {
         prop: keyof Pick<FormActionButton, 'label' | 'visible' | 'type' | 'disable_on_readonly'>,
         value: any
     ) {
+        this.patchButtons(Array.isArray(id) ? id : [id], { [prop]: value });
+    }
+
+    private patchButtons(ids: string[], patch: Partial<FormActionButton>) {
         const config: FormActionsConfig = { submit: { ...DEFAULT_FORM_ACTIONS.submit! }, ...(this.actionsConfig() || {}) };
-        const ids = Array.isArray(id) ? id : [id];
-
-        ids.forEach(buttonId => {
-            const key = buttonId.toLowerCase() as keyof FormActionsConfig;
-            config[key] = {
-                ...(config[key] || { label: buttonId, visible: true }),
-                [prop]: value
-            };
-        });
-
+        for (const id of ids) {
+            const key = id.toLowerCase() as keyof FormActionsConfig;
+            config[key] = { ...(config[key] || { label: id, visible: true }), ...patch };
+        }
         this.actionsConfig.set({ ...config });
     }
 
@@ -488,39 +391,19 @@ export class VfFormContext {
         fieldnameOrFields: string | Array<string | { field: string; child?: string }>,
         childOrOptions?: string | { mode?: 'all' | 'any' }
     ): boolean {
-        if (Array.isArray(fieldnameOrFields)) {
-            const checks = fieldnameOrFields.map(entry => {
-                if (typeof entry === 'string') {
-                    return this.hasSingleField(entry);
-                }
-                return this.hasSingleField(entry.field, entry.child);
-            });
-
-            const mode = childOrOptions && typeof childOrOptions === 'object' ? childOrOptions.mode ?? 'all' : 'all';
-            return mode === 'any'
-                ? checks.some(Boolean)
-                : checks.every(Boolean);
+        if (!Array.isArray(fieldnameOrFields)) {
+            return this.hasSingleField(fieldnameOrFields, typeof childOrOptions === 'string' ? childOrOptions : undefined);
         }
-
-        return this.hasSingleField(fieldnameOrFields, typeof childOrOptions === 'string' ? childOrOptions : undefined);
+        const checks = fieldnameOrFields.map(entry => typeof entry === 'string' ? this.hasSingleField(entry) : this.hasSingleField(entry.field, entry.child));
+        const mode = childOrOptions && typeof childOrOptions === 'object' ? childOrOptions.mode ?? 'all' : 'all';
+        return mode === 'any' ? checks.some(Boolean) : checks.every(Boolean);
     }
 
     private hasSingleField(fieldname: string, child_fieldname?: string): boolean {
-        const fieldSignal = this.fieldSignals.get(fieldname);
-        if (!fieldSignal) {
-            return false;
-        }
-
-        if (!child_fieldname) {
-            return true;
-        }
-
-        const field = fieldSignal();
-        if (!this.isTableField(field.fieldtype) || !field.table_fields?.length) {
-            return false;
-        }
-
-        return field.table_fields.some(column => column.fieldname === child_fieldname);
+        const field = this.fieldSignals.get(fieldname)?.();
+        if (!field) return false;
+        if (!child_fieldname) return true;
+        return isTableField(field.fieldtype) && !!field.table_fields?.some(column => column.fieldname === child_fieldname);
     }
 
     set_value(fieldnameOrObj: string | Record<string, any>, value?: any) {
@@ -541,11 +424,12 @@ export class VfFormContext {
         this.valueSetHandler = handler;
     }
 
-    /** Values set from code are stored the way the form stores typed ones: 1/0 for Check, numbered table rows. */
+    /** Values set from code are stored the way the form stores typed ones: 1/0 for Check, lists for MultiSelect, numbered table rows. */
     private normalizeValue(fieldname: string, value: any) {
         const fieldtype = this.fieldSignals.get(fieldname)?.()?.fieldtype;
         if (fieldtype === 'Check') return value === true || value === 1 || value === '1' || value === 'true' ? 1 : 0;
-        if (this.isTableField(fieldtype) && Array.isArray(value)) {
+        if (fieldtype === 'MultiSelect') return toMultiSelectValue(value);
+        if (isTableField(fieldtype) && Array.isArray(value)) {
             return value.map((row, idx) => ({ ...(row ?? {}), idx }));
         }
         return value;
@@ -610,7 +494,4 @@ export class VfFormContext {
         return true;
     }
 
-    private isTableField(fieldtype: string | undefined): boolean {
-        return fieldtype === 'Table' || fieldtype === 'JSONTable' || fieldtype === 'ChildTable';
-    }
 }

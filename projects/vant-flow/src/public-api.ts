@@ -26,3 +26,4 @@ export * from './lib/secret-field';
 export * from './lib/ui/ui-primitives.module';
 export * from './lib/utils/script-editor-support';
 export * from './lib/utils/form-customization';
+export * from './lib/utils/field-options';

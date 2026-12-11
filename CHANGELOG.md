@@ -1,5 +1,35 @@
 # Changelog
 
+## 1.7.0 - 2026-12-11
+
+### Fixed
+
+- Code fields and the builder's script editor fill their box. The editor was held at 200px inside a taller box, so code looked clipped with empty space below.
+- Text Editor saves single spaces as spaces, not `&nbsp;`, so saved text wraps and `{{ placeholders }}` stay readable to templates. Runs of spaces are kept.
+- `frm.reset()` resets fields inside steps; it only reset the fields of a one-page form.
+- An invalid schema in the builder's Import box shows the library's error toast instead of a browser alert, and preview mode no longer logs every button press to the console.
+- The builder offers green and yellow intro banners, and the schema type and MCP validator now accept them (the renderer already drew them).
+- A Check field whose default is the text `"0"` or `"false"` starts unticked; any non-empty text used to tick it.
+
+### Added
+
+- **MultiSelect** field: an input-sized box of small removable tokens (first three, then "+N") with a checkbox menu that gets a filter box above eight options; keyboard: arrows, Enter, Backspace, Esc. Stores a list of values. Mandatory means at least one. Values saved as comma or new-line text, or as a JSON list, still load. Allowed as a table column.
+- **Code** field: a Monaco editor with syntax highlighting. `options` is the language (`json`, `python`, `sql`, `javascript`, `yaml`, ...). JSON is syntax-checked, JSON/JavaScript/TypeScript/HTML/CSS get a Format button, and the editor grows with its content. Without Monaco set up the field is a monospace text area.
+- `frm.call` accepts a host path (`/api/...`) as well as a method name, and `type: 'GET'` sends `args` as query parameters, so form scripts can reach any host endpoint through the host's HTTP setup.
+- Code fields can be resized by dragging their bottom edge; double-click it to fit the content again.
+- Select and MultiSelect options can carry a label: `value | Label` stores `value` and shows `Label`.
+- `frm.set_df_property(field, 'placeholder', text)` changes a field's placeholder at runtime, for example to show an example that suits another field's choice.
+- `parseSelectOptions`, `selectOptionLabel`, `toMultiSelectValue`, `codeLanguage`, `isValidCode` and `VF_CODE_LANGUAGES` are exported for hosts.
+- `provideVfFlow()` resolves a relative Monaco `baseUrl` against the page, so Monaco's JSON, CSS, HTML and TypeScript workers load (they failed with "Failed to parse URL", which broke formatting and syntax checks).
+- The builder offers both fields, keeps options when switching between Select and MultiSelect, and has a language dropdown for Code fields. The MCP server validates, describes and mocks both.
+- **Color** field: a swatch and a hex box. Stores `#RRGGBB` in upper case and rejects anything else. Allowed as a table column.
+- **Html** fields with `options` are static help: the builder has a Content box for the HTML, the form shows it read-only, and a blank label hides the label row. Without `options` a script fills the field as before.
+
+### Changed
+
+- The library's large files are split by responsibility. The field component is a shell with one component per field family (`components/fields/`), the renderer keeps its pure rules in `renderer-support.ts` with separate table-grid and section-scroll pieces, the property editor shows one panel per selection (`components/builder/properties/`), the builder's preview mode is its own component, and the builder state edits the section tree through `utils/document-tree.ts`. The MCP server's reference text, schema checks and prompt parsing are separate modules. Public APIs and element selectors are unchanged.
+- `npm run size:check` runs before every build and fails when a source file passes 500 lines (specs 800).
+
 ## 1.6.1 - 2026-12-09
 
 ### Fixed

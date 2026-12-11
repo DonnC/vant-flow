@@ -1,11 +1,12 @@
 {
   "skillVersion": "1.0.0",
-  "libraryVersion": "1.6.1",
+  "libraryVersion": "1.7.0",
   "sources": [
     "projects/vant-flow/src/lib/models/document.model.ts",
     "projects/vant-flow/src/lib/config.ts",
     "projects/vant-flow/src/lib/link-href.ts",
     "projects/vant-flow/src/lib/utils/script-editor-support.ts",
+    "projects/vant-flow/src/lib/utils/field-options.ts",
     "projects/vant-flow/src/lib/services/form-context.ts",
     "projects/vant-flow/src/lib/components/form-renderer/form-renderer.component.ts",
     "projects/vant-flow/src/lib/components/builder/builder-container.component.ts",

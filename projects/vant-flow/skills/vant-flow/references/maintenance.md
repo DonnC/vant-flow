@@ -2,7 +2,7 @@
 
 ## Working in the library repository
 
-Read AGENTS.md and the relevant `.codex/skills/vant-flow-*` guide. Schema contracts live in `models/document.model.ts`; builder mutations in `builder-state.service.ts`; authoring controls in `components/builder`; field rendering in `form-field.component.ts`; lifecycle/packing in `components/form-renderer`; scripting in `services/form-context.ts` and `utils/script-editor-support.ts`.
+Read AGENTS.md and the relevant `.codex/skills/vant-flow-*` guide. Schema contracts live in `models/document.model.ts`; builder mutations in `builder-state.service.ts`; authoring controls in `components/builder`; field rendering in `form-field.component.ts` and the family components in `components/fields`; property panels in `components/builder/properties`; lifecycle in `components/form-renderer` with pure rules in `renderer-support.ts`; scripting in `services/form-context.ts` and `utils/script-editor-support.ts`.
 
 For a new field or property, follow it through model, palette, property editor, builder state, runtime field, validation, packing, script typings/completions, public exports, docs/examples, and MCP support where relevant. Avoid wrapping a missing library capability independently in each consuming application.
 
