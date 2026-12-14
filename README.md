@@ -268,6 +268,9 @@ Bind it from your component with `(formReady)="configureForm($event)"`. Other AP
 | Own scripts separately from schemas | `clientScript`, builder `detachedClientScript` |
 | Load remote Link options | `linkDataSource` or field `link_config` |
 | Open a linked record | `provideVfFlow({ linkHref: ... })` |
+| Forget Link lookups on sign-out | `clearVfLinkCaches()` |
+| Page long tables | `provideVfFlow({ tablePagination: true })`, or field `pagination` / `page_size` |
+| Search paged tables | `provideVfFlow({ tableSearch: true })`, or field `searchable` |
 | Upload attachments/signatures | `mediaHandler` |
 | Resolve private media for preview/download | `mediaResolver` |
 | Store Password fields securely | `secretHandler` |

@@ -86,6 +86,9 @@ DocumentField common properties:
 - placeholder?: string
 - regex?: string
 - table_fields?: TableColumnDef[]
+- pagination?: boolean (tables: show rows a page at a time)
+- page_size?: number (tables: rows per page, default 10)
+- searchable?: boolean (paged tables: offer a row search)
 - data_group?: string
 - link_config?: VfLinkFieldConfig
 - attach_config?: VfAttachFieldConfig

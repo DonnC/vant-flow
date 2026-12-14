@@ -164,6 +164,12 @@ export interface DocumentField {
   placeholder?: string;
   regex?: string; // Regex validator superpower
   table_fields?: TableColumnDef[]; // Only used by Table fieldtype
+  /** Table fields: show rows a page at a time. Unset follows `provideVfFlow({ tablePagination })`, off by default. */
+  pagination?: boolean;
+  /** Table fields: rows per page when paginated (default 10). */
+  page_size?: number;
+  /** Paged table fields: offer a search box over the rows. Unset follows `provideVfFlow({ tableSearch })`, off by default. */
+  searchable?: boolean;
   data_group?: string; // Optional: nested object path (e.g. "user.profile")
   link_config?: VfLinkFieldConfig;
   attach_config?: VfAttachFieldConfig;

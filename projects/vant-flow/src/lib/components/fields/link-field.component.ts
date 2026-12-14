@@ -6,7 +6,7 @@ import { VfLinkFieldConfig } from '../../models/document.model';
 import { VF_LINK_HREF } from '../../link-href';
 import { VfIconButton } from '../shared/icon-button.component';
 import { VF_FIELD_HOST } from './field-host';
-import { fetchLinkOptions, humanizeKey, linkCacheKey, linkResultsCache, linkSelectionCache, valueByPath } from './link-options';
+import { currentLinkCacheGeneration, fetchLinkOptions, humanizeKey, linkCacheKey, linkResultsCache, linkSelectionCache, valueByPath } from './link-options';
 
 type LinkRequestStatus = 'idle' | 'loading' | 'success' | 'error';
 
@@ -217,11 +217,13 @@ export class VfLinkField implements OnInit, DoCheck {
     this.error = '';
     this.report(query, 'loading');
     const { field, ctx, formMetadata, linkDataSource } = this.host;
+    const generation = currentLinkCacheGeneration();
     try {
       const results = linkDataSource
         ? await linkDataSource({ field, query, filters, config, formMetadata: formMetadata ?? ctx?.metadata, frm: ctx! })
         : await fetchLinkOptions(this.http, field, query, filters, config);
       if (requestId !== this.activeRequestId) return;
+      if (generation !== currentLinkCacheGeneration()) { this.results = []; this.report(query, 'idle'); return; } // signed out meanwhile
       this.results = Array.isArray(results) ? results : [];
       this.results.forEach(item => this.remember(item));
       if (config.cache !== false) linkResultsCache.set(cacheKey, this.results);

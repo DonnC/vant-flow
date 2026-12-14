@@ -179,6 +179,16 @@ export function rowPromptFields(field: DocumentField, row: Record<string, any>, 
   }));
 }
 
+/** A column's fields, without the tables a multi-column section draws at full width below its columns. */
+export function columnFields(section: DocumentSection, column: DocumentSection['columns'][number]): DocumentField[] {
+  return section.columns.length > 1 ? column.fields.filter(field => !isTableField(field.fieldtype)) : column.fields;
+}
+
+/** Tables in a multi-column section, in column order; they span the whole section. */
+export function wideTables(section: DocumentSection): DocumentField[] {
+  return section.columns.length > 1 ? sectionFields([section]).filter(field => isTableField(field.fieldtype)) : [];
+}
+
 const COLUMN_CLASSES: Record<number, string> = {
   1: 'w-full', 2: 'w-full md:w-1/2', 3: 'w-full md:w-1/3', 4: 'w-full md:w-1/4', 5: 'w-full md:w-1/5', 6: 'w-full md:w-1/6'
 };

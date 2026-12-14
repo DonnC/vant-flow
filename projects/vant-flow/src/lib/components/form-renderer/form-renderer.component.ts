@@ -14,7 +14,7 @@ import { VfTableGrid } from './table-grid.component';
 import { VfSectionScroller } from './section-scroller';
 import {
   actionButtonClass, applyDependsOn, collectValidationErrors, columnClass, describeFieldError, documentSections, initialFormData,
-  introClass, isTableField, matchesPattern, packFormData, printForm, rowPromptFields, syncButtonOverride, syncFieldOverride,
+  columnFields, introClass, isTableField, matchesPattern, packFormData, printForm, rowPromptFields, syncButtonOverride, syncFieldOverride, wideTables,
   headerSubtitle, allowsAction, showsReadonlyOverlay,
 } from './renderer-support';
 import { VfIconButton } from '../shared/icon-button.component';
@@ -352,6 +352,10 @@ export class VfRenderer implements OnInit, OnChanges, OnDestroy, AfterViewInit {
   }
 
   readonly getColumnClass = columnClass;
+
+  readonly columnFields = columnFields;
+
+  readonly wideTables = wideTables;
 
   readonly getIntroClass = introClass;
 
