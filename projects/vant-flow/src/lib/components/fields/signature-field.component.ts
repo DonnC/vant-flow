@@ -46,7 +46,7 @@ import { VfMediaWarning } from './media-warning.component';
           }
           @if (host.value && !drawing && !host.disabled) {
             <div class="absolute top-2 right-2 flex gap-1.5 opacity-0 group-sig:opacity-100 group-hover/sig:opacity-100 transition-opacity">
-              <vf-icon-button (pressed)="clear()" 
+              <vf-icon-button title="Clear signature" (pressed)="clear()" 
                 class="bg-vf-surface shadow-sm border border-vf-neutral-200"
                 size="md" tone="danger">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 6L6 18M6 6l12 12"/></svg>

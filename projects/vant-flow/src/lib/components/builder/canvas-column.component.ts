@@ -26,6 +26,7 @@ import { VfIconButton } from '../shared/icon-button.component';
         </span>
         @if (canRemoveColumn()) {
           <vf-icon-button
+            title="Delete column"
             (pressed)="removeColumn($event)"
             tone="danger"
             [soft]="true"

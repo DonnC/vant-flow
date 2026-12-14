@@ -62,7 +62,7 @@
                     [preferFieldDefinition]="true">
                   </vf-field>
                   @if (!editsInline(col)) {
-                    <vf-icon-button (pressed)="$event.stopPropagation(); edit.emit(entry.index)"
+                    <vf-icon-button title="Open row" (pressed)="$event.stopPropagation(); edit.emit(entry.index)"
                             class="absolute right-1 top-1/2 -translate-y-1/2 opacity-0 group-hover/cell:opacity-100 transition-all bg-vf-surface/80 backdrop-blur-sm shadow-sm border border-vf-neutral-100 rounded-md"
                             tone="brand" [soft]="true">
                       <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
@@ -76,7 +76,7 @@
             }
             <td class="px-1.5 py-1.5 text-right">
               <div class="flex items-center justify-end gap-1">
-              <vf-icon-button (pressed)="edit.emit(entry.index)" tone="brand">
+              <vf-icon-button [title]="ctx.isReadOnly() ? 'View row' : 'Edit row'" (pressed)="edit.emit(entry.index)" tone="brand">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none"
                      stroke="currentColor" stroke-width="2">
                   @if (!ctx.isReadOnly()) {
@@ -89,7 +89,7 @@
                 </svg>
               </vf-icon-button>
               @if (!ctx.isReadOnly()) {
-                <vf-icon-button (pressed)="remove(entry.index)"
+                <vf-icon-button title="Remove row" (pressed)="remove(entry.index)"
                         [disabled]="ctx.isReadOnly()"
                         class="disabled:opacity-0 opacity-0 group-hover/row:opacity-100 transition-all"
                         tone="danger" [soft]="true">

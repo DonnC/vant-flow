@@ -203,7 +203,7 @@
                     <span class="text-xs font-medium truncate" [class.text-vf-primary-600]="state.selectedStepId() === step.id">{{ step.title }}</span>
                   </div>
                   @if (!state.isCustomizing()) {
-                  <vf-icon-button (pressed)="state.removeStep(step.id); $event.stopPropagation()" class="opacity-0 group-hover:opacity-100 transition-opacity" tone="danger">
+                  <vf-icon-button title="Delete step" (pressed)="state.removeStep(step.id); $event.stopPropagation()" class="opacity-0 group-hover:opacity-100 transition-opacity" tone="danger">
                     <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
                   </vf-icon-button>
                   }

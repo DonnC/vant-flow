@@ -9,6 +9,10 @@
 
 - `clearVfLinkCaches()` forgets every Link search result and remembered option on the page, and a search still in flight when it runs keeps nothing. Hosts call it when the signed-in person or tenant changes, so one person's lookups are never shown to the next.
 
+### Fixed
+
+- Screen readers can name every field: each visible label points at its own control (unique ids, also in table rows), controls without a visible label, such as table cells, carry the field label, and controls report required, invalid and their help text. Icon-only buttons (Link open and clear, file download and remove, row edit and remove, signature clear, builder delete) have names.
+
 ### Changed
 
 - Table and ChildTable fields in a multi-column section span the whole section, below its columns, instead of being squeezed into one column.

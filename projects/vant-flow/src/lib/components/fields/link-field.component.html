@@ -6,6 +6,7 @@
   <div class="relative">
     <input
       #linkInputEl
+      [id]="host.controlId" [attr.aria-label]="host.ariaLabel" [attr.aria-describedby]="host.helpId" [attr.aria-invalid]="host.ariaInvalid" [attr.aria-required]="host.isMandatory || null"
       type="text"
       class="vf-control"
       autocomplete="off"
@@ -28,6 +29,7 @@
           <vf-icon-button
             (mousedown)="$event.preventDefault()"
             (click)="openLinkedDocument($event)"
+            title="Open linked record"
             tone="brand"
             [soft]="true">
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25">
@@ -41,6 +43,7 @@
         <vf-icon-button
           (mousedown)="$event.preventDefault()"
           (click)="clearSelection()"
+          title="Clear"
           tone="danger"
           [soft]="true">
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
@@ -91,6 +94,7 @@
   </div>
 } @else {
   <input
+    [id]="host.controlId" [attr.aria-label]="host.ariaLabel" [attr.aria-describedby]="host.helpId" [attr.aria-invalid]="host.ariaInvalid" [attr.aria-required]="host.isMandatory || null"
     type="text"
     class="vf-control"
     (click)="host.onInputClick($event)"

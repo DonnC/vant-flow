@@ -34,6 +34,7 @@ import { VF_FIELD_HOST } from './field-host';
       } @else {
         <div class="flex items-center gap-2" data-vf-secret="edit">
           <input type="password"
+            [id]="host.controlId" [attr.aria-label]="host.ariaLabel" [attr.aria-describedby]="host.helpId" [attr.aria-invalid]="host.ariaInvalid" [attr.aria-required]="host.isMandatory || null"
             class="vf-control flex-1"
             autocomplete="new-password"
             [(ngModel)]="draft"
@@ -52,6 +53,7 @@ import { VF_FIELD_HOST } from './field-host';
       @if (error) { <p class="mt-1 text-xs text-vf-danger-600" role="alert">{{ error }}</p> }
     } @else {
       <input type="password"
+        [id]="host.controlId" [attr.aria-label]="host.ariaLabel" [attr.aria-describedby]="host.helpId" [attr.aria-invalid]="host.ariaInvalid" [attr.aria-required]="host.isMandatory || null"
         class="vf-control"
         [ngModel]="host.value"
         (ngModelChange)="host.onValueChange($event)"

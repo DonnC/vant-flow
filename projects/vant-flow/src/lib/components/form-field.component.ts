@@ -22,6 +22,9 @@ import { VfSignatureField } from './fields/signature-field.component';
  * One field: its label, value actions, validation and read-only state, with the input for its type. Simple inputs
  * live in this template; richer types are components under `fields/` that read this shell through `VF_FIELD_HOST`.
  */
+/** Field types drawn with a native control that takes the field's id; the rest name themselves. */
+const LABELLED_TYPES = new Set(['Data', 'Int', 'Float', 'Text', 'Select', 'Date', 'Datetime', 'Time', 'Link', 'Url', 'Password']);
+
 @Component({
   selector: 'vf-field',
   standalone: true,
@@ -61,6 +64,27 @@ export class VfField implements DoCheck, VfFieldHost {
   /** A runtime override set by a script, unless this field shows its definition as authored. */
   private runtime<T>(property: string): T | undefined {
     return this.preferFieldDefinition ? undefined : this.ctx?.getFieldSignal(this.field.fieldname, property as any)() as T;
+  }
+
+  private static nextId = 0;
+  /** Unique per drawn field, so a label, its control and help text point at each other, also in table rows. */
+  readonly controlId = `vf-field-${++VfField.nextId}`;
+
+  /** Types whose main control carries {@link controlId}, so a visible label can point at it. */
+  get labelFor(): string | null {
+    return LABELLED_TYPES.has(this.field.fieldtype) ? this.controlId : null;
+  }
+
+  get ariaLabel(): string | null {
+    return this.shouldShowLabel ? null : this.label || null;
+  }
+
+  get helpId(): string | null {
+    return this.field.description ? `${this.controlId}-help` : null;
+  }
+
+  get ariaInvalid(): 'true' | null {
+    return !this.validate() && (this.hasValue || this.submitted) ? 'true' : null;
   }
 
   get shouldShowLabel() {

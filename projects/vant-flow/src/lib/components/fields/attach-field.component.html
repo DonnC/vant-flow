@@ -105,11 +105,11 @@
             </div>
             <div class="flex items-center gap-1 transition-opacity" 
                 [ngClass]="{'opacity-0': !host.disabled, 'group-hover/file:opacity-100': !host.disabled}">
-              <vf-icon-button (pressed)="download(file)" tone="brand">
+              <vf-icon-button title="Download" (pressed)="download(file)" tone="brand">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
               </vf-icon-button>
               @if (!host.disabled) {
-                <vf-icon-button (pressed)="remove(i)" tone="danger">
+                <vf-icon-button title="Remove file" (pressed)="remove(i)" tone="danger">
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 6L6 18M6 6l12 12"/></svg>
                 </vf-icon-button>
               }
