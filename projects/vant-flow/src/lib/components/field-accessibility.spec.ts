@@ -58,3 +58,20 @@ describe('Field accessibility', () => {
     buttons.forEach(button => expect(button.getAttribute('aria-label')).toBeTruthy());
   });
 });
+
+describe('Password autofill', () => {
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({ imports: [VfField, HttpClientTestingModule] }).compileComponents();
+  });
+
+  it('asks browsers for a new password unless the field names another purpose', () => {
+    const render = (options?: string) => {
+      const fixture = TestBed.createComponent(VfField);
+      fixture.componentInstance.field = { id: 'p', fieldname: 'pin', fieldtype: 'Password', label: 'PIN', options };
+      fixture.detectChanges();
+      return (fixture.nativeElement.querySelector('input') as HTMLInputElement).getAttribute('autocomplete');
+    };
+    expect(render()).toBe('new-password');
+    expect(render('one-time-code')).toBe('one-time-code');
+  });
+});

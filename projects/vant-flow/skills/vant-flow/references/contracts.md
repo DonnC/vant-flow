@@ -153,7 +153,7 @@ export interface DocumentField {
   in_list_view?: boolean;
   unique?: boolean;
   virtual?: boolean;
-  options?: string; // Newline-separated `value` or `value | Label` for Select/MultiSelect, language for Code, target document for Link/ChildTable, button style for Button, content for Markdown
+  options?: string; // Newline-separated `value` or `value | Label` for Select/MultiSelect, language for Code, autocomplete purpose for Password, target document for Link/ChildTable, button style for Button, content for Markdown
   hidden?: boolean;
   read_only?: boolean;
   depends_on?: string; // Visible if expression is truthy
@@ -471,6 +471,8 @@ export function isValidCode(language: string, value: unknown): boolean;
 export function isChecked(value: unknown): boolean;
 
 export function isTableField(fieldtype: string | undefined): boolean;
+
+export function relativeDefault(fieldtype: string | undefined, value: unknown, now = new Date()): string | undefined;
 
 export function defaultFieldValue(field: { fieldtype?: string; default?: any }): any;
 ```

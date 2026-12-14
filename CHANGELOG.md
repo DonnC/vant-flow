@@ -4,6 +4,8 @@
 
 ### Added
 
+- A Date field defaulting to `Today`, or a Datetime or Time field defaulting to `Now`, fills in the moment the form opens, in the person's time zone (`Today` on a Datetime means midnight). Form prompts do the same.
+- Password fields tell browsers what to autofill: `new-password` by default, so a saved sign-in password is not filled into a business form, or the purpose set in the field's `options` (such as `one-time-code`).
 - Table pagination for Table and ChildTable fields, worked out in the browser over the rows the form already holds. A field turns it on with `pagination: true` (10 rows a page, or `page_size`), and a host can make it the default with `provideVfFlow({ tablePagination: true })`; `pagination: false` opts a field out. The footer shows `‹ 3 / 50 ›` and the row total, and hides itself when everything fits on one page. Adding a row shows the last page, a failed save shows the page of the first invalid row, and row numbers count across pages. The builder has a Paginate Rows switch and Rows Per Page.
 - Search on paged tables. A magnifier beside the pager opens a box that keeps the rows holding every typed word in any visible column, ignoring case and accents. It reads what cells show (Select labels, Link titles) and never searches hidden, Password, Attach or Signature columns. The pager then counts the matches (`8 of 1,250`); row numbers stay those of the whole table. Escape or the clear button ends the search, and adding a row or a failed save clears it. Turn it on with field `searchable: true` or `provideVfFlow({ tableSearch: true })`; the builder has a Search Rows switch.
 

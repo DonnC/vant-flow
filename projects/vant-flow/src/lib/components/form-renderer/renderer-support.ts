@@ -4,7 +4,7 @@ import { isVfSecretState, toSecretFormValue } from '../../secret-field';
 import { VfFormContext } from '../../services/form-context';
 import { VfUtilityService } from '../../services/app-utility.service';
 import { resolveRegexPattern } from '../../utils/regex-presets';
-import { codeLanguage, isChecked, isValidCode, toMultiSelectValue } from '../../utils/field-options';
+import { codeLanguage, defaultFieldValue, isChecked, isValidCode, toMultiSelectValue } from '../../utils/field-options';
 
 /** Pure helpers for the renderer: walking a document's fields, building and checking form data, styling. */
 
@@ -62,7 +62,7 @@ export function initialFormData(document: DocumentDefinition, rawData: Record<st
     } else if (field.fieldtype === 'MultiSelect') {
       formData[field.fieldname] = toMultiSelectValue(value !== undefined ? value : field.default);
     } else {
-      formData[field.fieldname] = value !== undefined ? value : (field.default !== undefined ? field.default : '');
+      formData[field.fieldname] = value !== undefined ? value : defaultFieldValue(field);
     }
   }
   return formData;

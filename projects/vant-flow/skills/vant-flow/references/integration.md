@@ -18,7 +18,7 @@ Field groups:
 - Media: Attach and Signature. Camera capture is configured by `attach_config` on attachments.
 - Actions: Button and document-level `actions`.
 
-Use `mandatory`/`reqd`, `depends_on`, `mandatory_depends_on`, `hidden`, `read_only`, `regex`, defaults, and `data_group` deliberately. `data_group` affects packed data, so test the submitted shape as well as the visual layout. Field storage hints such as indexed/unique/virtual are metadata; Vant does not create database constraints.
+Use `mandatory`/`reqd`, `depends_on`, `mandatory_depends_on`, `hidden`, `read_only`, `regex`, defaults, and `data_group` deliberately. A Date default of `Today`, or a Datetime/Time default of `Now`, fills the moment the form opens in the person's time zone; Password `options` sets the browser autocomplete purpose (default `new-password`). `data_group` affects packed data, so test the submitted shape as well as the visual layout. Field storage hints such as indexed/unique/virtual are metadata; Vant does not create database constraints.
 
 ## Builder and renderer
 
