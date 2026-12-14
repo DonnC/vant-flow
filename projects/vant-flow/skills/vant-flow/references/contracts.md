@@ -475,6 +475,8 @@ export function isTableField(fieldtype: string | undefined): boolean;
 export function relativeDefault(fieldtype: string | undefined, value: unknown, now = new Date()): string | undefined;
 
 export function defaultFieldValue(field: { fieldtype?: string; default?: any }): any;
+
+export function applyRowDefaults(row: Record<string, any>, columns: { fieldname: string; fieldtype?: string; default?: any }[]): void;
 ```
 
 ## projects/vant-flow/src/lib/services/form-context.ts

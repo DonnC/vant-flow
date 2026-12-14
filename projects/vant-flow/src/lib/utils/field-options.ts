@@ -119,3 +119,12 @@ export function defaultFieldValue(field: { fieldtype?: string; default?: any }):
   if (field.fieldtype === 'MultiSelect') return toMultiSelectValue(field.default);
   return field.default !== undefined ? field.default : '';
 }
+
+/** Fills the columns a new table row leaves unset with their defaults. */
+export function applyRowDefaults(row: Record<string, any>, columns: { fieldname: string; fieldtype?: string; default?: any }[]): void {
+  for (const column of columns) {
+    if (row[column.fieldname] === undefined && column.default !== undefined && column.default !== '') {
+      row[column.fieldname] = defaultFieldValue(column);
+    }
+  }
+}

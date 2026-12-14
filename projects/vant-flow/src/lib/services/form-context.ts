@@ -4,7 +4,7 @@ import { DEFAULT_FORM_ACTIONS, DocumentField, DocumentSection, DocumentDefinitio
 import { toSecretFormValue } from '../secret-field';
 import { VfCallOptions, VfUtilityService } from './app-utility.service';
 import { VfBuilderState } from './builder-state.service';
-import { defaultFieldValue, isTableField, toMultiSelectValue } from '../utils/field-options';
+import { applyRowDefaults, defaultFieldValue, isTableField, toMultiSelectValue } from '../utils/field-options';
 import { allFields } from '../utils/document-tree';
 
 @Injectable()
@@ -315,9 +315,11 @@ export class VfFormContext {
         this.trigger('refresh');
     }
 
+    /** Adds a row; columns the row leaves unset take their defaults, with Today and Now filled in. */
     add_row(fieldname: string, row: any = {}) {
-        if (!this.formData[fieldname]) this.formData[fieldname] = [];
-        const table = this.formData[fieldname];
+        const table = this.formData[fieldname] ??= [];
+        const columns = this.getFieldSignal(fieldname, 'table_fields')() || allFields(this.document).find(f => f.fieldname === fieldname)?.table_fields;
+        applyRowDefaults(row, columns || []);
         row.idx = table.length;
         table.push(row);
         const index = table.length - 1;
