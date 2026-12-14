@@ -86,6 +86,9 @@ DocumentField common properties:
 - placeholder?: string
 - regex?: string
 - table_fields?: TableColumnDef[]
+- pagination?: boolean (tables: show rows a page at a time)
+- page_size?: number (tables: rows per page, default 10)
+- searchable?: boolean (paged tables: offer a row search)
 - data_group?: string
 - link_config?: VfLinkFieldConfig
 - attach_config?: VfAttachFieldConfig
@@ -207,10 +210,10 @@ Field types:
 5. Float - decimal number input
 6. Select - dropdown; options one per line as value or "value | Label" (the value is stored, the label shown)
 7. Check - boolean checkbox, renderer stores 1 or 0
-8. Date - date-only picker
-9. Datetime - date + time picker
-10. Time - time-only picker
-11. Password - masked text input
+8. Date - date-only picker; default "Today" fills the date the form opens
+9. Datetime - date + time picker; default "Now" (or "Today" for midnight)
+10. Time - time-only picker; default "Now"
+11. Password - masked text input; options sets the autocomplete purpose (default new-password)
 12. Link - remote autocomplete selector that stores the selected object
 13. Attach - file upload widget; use data_group: "files"
 14. Signature - signature capture; use data_group: "files"

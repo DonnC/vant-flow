@@ -5,12 +5,13 @@ import { VfUiPrimitivesModule } from '../../../ui/ui-primitives.module';
 import { VfChoiceGroup } from '../shared/choice-group.component';
 import { codeLanguages, isChoiceType, TABLE_CHILD_TYPES, VfFieldEdits } from './field-edits';
 import { BUTTON_STYLE_OPTIONS } from './form-settings-panel.component';
+import { VfDefaultValueInput } from './default-value-input.component';
 
 /** Settings that only some field types have: choices, links, files, button style, code, HTML and table columns. */
 @Component({
   selector: 'vf-field-type-options',
   standalone: true,
-  imports: [CommonModule, FormsModule, VfUiPrimitivesModule, VfChoiceGroup],
+  imports: [CommonModule, FormsModule, VfUiPrimitivesModule, VfChoiceGroup, VfDefaultValueInput],
   host: { style: 'display: contents' },
   templateUrl: './field-type-options.component.html'
 })

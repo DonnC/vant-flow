@@ -3,6 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
 import { DocumentField, VfLinkDataSource, VfLinkRequestObserver, VfMediaHandler, VfMediaResolver, VfSecretHandler } from '../models/document.model';
 import { VfFormContext } from './form-context';
+import { relativeDefault } from '../utils/field-options';
 
 export type ToastIndicator = 'success' | 'error' | 'info' | 'warning';
 
@@ -90,7 +91,7 @@ export class VfUtilityService {
     return new Promise(async resolve => {
       const { VfPromptModal } = await import('../components/prompt-modal.component');
       const initialValues: Record<string, any> = {};
-      fields.forEach(f => { initialValues[f.fieldname] = f.default ?? ''; });
+      fields.forEach(f => { initialValues[f.fieldname] = relativeDefault(f.fieldtype, f.default) ?? f.default ?? ''; });
 
       const componentRef = createComponent(VfPromptModal, {
         environmentInjector: this.envInjector

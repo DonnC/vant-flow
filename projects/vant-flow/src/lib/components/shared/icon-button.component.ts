@@ -9,6 +9,7 @@ import { Component, EventEmitter, Input, Output } from '@angular/core';
     <button
       type="button"
       [title]="title"
+      [attr.aria-label]="title || null"
       [disabled]="disabled"
       (click)="pressed.emit($event)"
       class="inline-flex items-center justify-center transition-colors"

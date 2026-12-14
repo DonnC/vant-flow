@@ -99,9 +99,32 @@ export function isTableField(fieldtype: string | undefined): boolean {
 }
 
 /** A field's starting value: its default in the field's own shape (rows, 0/1, a list or text). */
+/** A default of "Today" (Date) or "Now" (Datetime, Time) means the moment the form opens, in the person's time zone. */
+export function relativeDefault(fieldtype: string | undefined, value: unknown, now = new Date()): string | undefined {
+  const word = typeof value === 'string' ? value.trim().toLowerCase() : '';
+  const pad = (n: number) => String(n).padStart(2, '0');
+  const date = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+  const time = `${pad(now.getHours())}:${pad(now.getMinutes())}`;
+  if (fieldtype === 'Date' && word === 'today') return date;
+  if (fieldtype === 'Datetime' && (word === 'now' || word === 'today')) return word === 'now' ? `${date}T${time}` : `${date}T00:00`;
+  if (fieldtype === 'Time' && word === 'now') return time;
+  return undefined;
+}
+
 export function defaultFieldValue(field: { fieldtype?: string; default?: any }): any {
   if (isTableField(field.fieldtype)) return field.default || [];
+  const relative = relativeDefault(field.fieldtype, field.default);
+  if (relative !== undefined) return relative;
   if (field.fieldtype === 'Check') return isChecked(field.default) ? 1 : 0;
   if (field.fieldtype === 'MultiSelect') return toMultiSelectValue(field.default);
   return field.default !== undefined ? field.default : '';
+}
+
+/** Fills the columns a new table row leaves unset with their defaults. */
+export function applyRowDefaults(row: Record<string, any>, columns: { fieldname: string; fieldtype?: string; default?: any }[]): void {
+  for (const column of columns) {
+    if (row[column.fieldname] === undefined && column.default !== undefined && column.default !== '') {
+      row[column.fieldname] = defaultFieldValue(column);
+    }
+  }
 }

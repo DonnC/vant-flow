@@ -1,5 +1,25 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- A Date field defaulting to `Today`, or a Datetime or Time field defaulting to `Now`, fills in the moment the form opens, in the person's time zone (`Today` on a Datetime means midnight). Form prompts do the same. In the builder, Date, Datetime and Time fields and table columns pick their default from a list (No default, Today or Now, or a fixed value with a date or time picker) instead of typing it.
+- Password fields tell browsers what to autofill: `new-password` by default, so a saved sign-in password is not filled into a business form, or the purpose set in the field's `options` (such as `one-time-code`).
+- Table pagination for Table and ChildTable fields, worked out in the browser over the rows the form already holds. A field turns it on with `pagination: true` (10 rows a page, or `page_size`), and a host can make it the default with `provideVfFlow({ tablePagination: true })`; `pagination: false` opts a field out. The footer shows `‹ 3 / 50 ›` and the row total, and hides itself when everything fits on one page. Adding a row shows the last page, a failed save shows the page of the first invalid row, and row numbers count across pages. The builder has a Paginate Rows switch and Rows Per Page.
+- Search on paged tables. A magnifier beside the pager opens a box that keeps the rows holding every typed word in any visible column, ignoring case and accents. It reads what cells show (Select labels, Link titles) and never searches hidden, Password, Attach or Signature columns. The pager then counts the matches (`8 of 1,250`); row numbers stay those of the whole table. Escape or the clear button ends the search, and adding a row or a failed save clears it. Turn it on with field `searchable: true` or `provideVfFlow({ tableSearch: true })`; the builder has a Search Rows switch.
+
+- `clearVfLinkCaches()` forgets every Link search result and remembered option on the page, and a search still in flight when it runs keeps nothing. Hosts call it when the signed-in person or tenant changes, so one person's lookups are never shown to the next.
+
+### Fixed
+
+- New table rows take their columns' defaults (Today and Now included). Column defaults set in the builder were saved but never applied.
+- Screen readers can name every field: each visible label points at its own control (unique ids, also in table rows), controls without a visible label, such as table cells, carry the field label, and controls report required, invalid and their help text. Icon-only buttons (Link open and clear, file download and remove, row edit and remove, signature clear, builder delete) have names.
+
+### Changed
+
+- Table and ChildTable fields in a multi-column section span the whole section, below its columns, instead of being squeezed into one column.
+
 ## 1.7.0 - 2026-12-11
 
 ### Fixed

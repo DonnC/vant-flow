@@ -440,4 +440,27 @@ describe('VfFormContext', () => {
     expect(context.has_field([{ field: 'items', child: 'reason' }, 'comment'])).toBeTrue();
     expect(context.has_field([{ field: 'items', child: 'missing_reason' }, 'missing_comment'], { mode: 'any' })).toBeFalse();
   });
+
+  it('gives new table rows their column defaults, with Today filled in, unless the row sets them', () => {
+    const document: DocumentDefinition = {
+      name: 'Order',
+      sections: [{ id: 's', columns: [{ id: 'c', fields: [{
+        id: 'lines', fieldname: 'lines', fieldtype: 'Table', label: 'Lines',
+        table_fields: [
+          { id: 'q', fieldname: 'qty', fieldtype: 'Int', label: 'Qty', default: 1 },
+          { id: 'd', fieldname: 'due', fieldtype: 'Date', label: 'Due', default: 'Today' },
+          { id: 'n', fieldname: 'note', fieldtype: 'Data', label: 'Note' }
+        ]
+      }] }] }]
+    };
+    context.initialize(document, formData);
+    context.add_row('lines');
+    context.add_row('lines', { qty: 5 });
+    const [first, second] = formData['lines'];
+    expect(first.qty).toBe(1);
+    expect(first.due).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    expect('note' in first).toBeFalse();
+    expect(second.qty).toBe(5);
+  });
 });
+

@@ -67,7 +67,7 @@
   <!-- Default -->
   <div>
     <label class="vf-label">Default Value</label>
-    <input class="vf-control" [ngModel]="field()!.default" (ngModelChange)="edits.update('default', $event)">
+    <vf-default-value-input [fieldtype]="field()!.fieldtype" [value]="field()!.default" (valueChange)="edits.update('default', $event)"></vf-default-value-input>
   </div>
 
   <!-- Description -->
@@ -95,6 +95,27 @@
           </span>
         </button>
       </div>
+    }
+
+    @if (isTable()) {
+      <div class="flex items-center justify-between">
+        <label class="text-sm font-medium text-vf-neutral-700">Paginate Rows</label>
+        <button role="switch" class="vf-switch" [attr.aria-checked]="paginates() ? 'true' : 'false'" (click)="togglePagination()" data-vf-paginate-toggle>
+          <span class="vf-switch__thumb" [class.translate-x-4]="paginates()" [class.translate-x-0]="!paginates()"></span>
+        </button>
+      </div>
+      @if (paginates()) {
+        <div class="flex items-center justify-between gap-3">
+          <label class="text-sm font-medium text-vf-neutral-700" for="vf-page-size">Rows Per Page</label>
+          <input id="vf-page-size" type="number" min="1" class="vf-control !w-20 text-right" [ngModel]="pageSize()" (ngModelChange)="setPageSize($event)" data-vf-page-size>
+        </div>
+        <div class="flex items-center justify-between">
+          <label class="text-sm font-medium text-vf-neutral-700">Search Rows</label>
+          <button role="switch" class="vf-switch" [attr.aria-checked]="searches() ? 'true' : 'false'" (click)="toggleSearch()" data-vf-search-toggle>
+            <span class="vf-switch__thumb" [class.translate-x-4]="searches()" [class.translate-x-0]="!searches()"></span>
+          </button>
+        </div>
+      }
     }
 
     <!-- Regex Validator -->

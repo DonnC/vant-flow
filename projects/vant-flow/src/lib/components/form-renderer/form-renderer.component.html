@@ -180,53 +180,65 @@
                       @for (col of section.columns; track col.id) {
                         <div class="vf-form-column px-2.5" [ngClass]="getColumnClass(section)">
                           <div class="vf-field-stack">
-                            @for (field of col.fields; track field.id) {
+                            @for (field of columnFields(section, col); track field.id) {
                               @if (!ctx.getFieldSignal(field.fieldname, 'hidden')()) {
-                                <div class="field-group transition-all duration-200" [attr.data-vf-field]="field.fieldname">
-                                  <div class="relative group/input"
-                                       [class.regex-error]="field.regex && formData[field.fieldname] && !isValidRegex(field.fieldname, field.regex)">
-                                    @if (isTableField(field.fieldtype)) {
-                                      <vf-table-grid
-                                        [field]="field"
-                                        [rows]="formData[field.fieldname]"
-                                        [metadata]="metadata"
-                                        [mediaHandler]="mediaHandler"
-                                        [mediaResolver]="mediaResolver"
-                                        [secretHandler]="secretHandler"
-                                        [linkDataSource]="linkDataSource"
-                                        [linkRequestObserver]="linkRequestObserver"
-                                        (changed)="onFieldChange(field.fieldname)"
-                                        (edit)="editTableRow(field, $event)">
-                                      </vf-table-grid>
-                                    } @else {
-                                      <vf-field
-                                        [field]="field"
-                                        [(value)]="formData[field.fieldname]"
-                                        [mediaHandler]="mediaHandler"
-                                                          [mediaResolver]="mediaResolver"
-                                        [secretHandler]="secretHandler"
-                                        [linkDataSource]="linkDataSource"
-                                        [linkRequestObserver]="linkRequestObserver"
-                                        [formMetadata]="metadata"
-                                        (valueChange)="onFieldChange(field.fieldname)">
-                                      </vf-field>
-                                    }
-
-                                    <!-- Read Only Overlay if needed -->
-                                    @if (shouldShowReadonlyOverlay(field)) {
-                                      <div class="absolute inset-0 bg-transparent cursor-not-allowed"></div>
-                                    }
-                                  </div>
-                                </div>
+                                <ng-container *ngTemplateOutlet="sectionField; context: { $implicit: field }"></ng-container>
                               }
                             }
                           </div>
                         </div>
                       }
                     </div>
+                    <!-- Tables in a multi-column section span the whole section, below its columns. -->
+                    @for (field of wideTables(section); track field.id) {
+                      @if (!ctx.getFieldSignal(field.fieldname, 'hidden')()) {
+                        <div class="vf-wide-table">
+                          <ng-container *ngTemplateOutlet="sectionField; context: { $implicit: field }"></ng-container>
+                        </div>
+                      }
+                    }
           </div>
         </vf-section-shell>
           }
+    </ng-template>
+
+    <ng-template #sectionField let-field>
+      <div class="field-group transition-all duration-200" [attr.data-vf-field]="field.fieldname">
+        <div class="relative group/input"
+             [class.regex-error]="field.regex && formData[field.fieldname] && !isValidRegex(field.fieldname, field.regex)">
+          @if (isTableField(field.fieldtype)) {
+            <vf-table-grid
+              [field]="field"
+              [rows]="formData[field.fieldname]"
+              [metadata]="metadata"
+              [mediaHandler]="mediaHandler"
+              [mediaResolver]="mediaResolver"
+              [secretHandler]="secretHandler"
+              [linkDataSource]="linkDataSource"
+              [linkRequestObserver]="linkRequestObserver"
+              (changed)="onFieldChange(field.fieldname)"
+              (edit)="editTableRow(field, $event)">
+            </vf-table-grid>
+          } @else {
+            <vf-field
+              [field]="field"
+              [(value)]="formData[field.fieldname]"
+              [mediaHandler]="mediaHandler"
+                                [mediaResolver]="mediaResolver"
+              [secretHandler]="secretHandler"
+              [linkDataSource]="linkDataSource"
+              [linkRequestObserver]="linkRequestObserver"
+              [formMetadata]="metadata"
+              (valueChange)="onFieldChange(field.fieldname)">
+            </vf-field>
+          }
+
+          <!-- Read Only Overlay if needed -->
+          @if (shouldShowReadonlyOverlay(field)) {
+            <div class="absolute inset-0 bg-transparent cursor-not-allowed"></div>
+          }
+        </div>
+      </div>
     </ng-template>
 
   </div>

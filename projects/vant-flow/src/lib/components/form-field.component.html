@@ -1,7 +1,7 @@
 <div class="field-group transition-all duration-200" [class.ui-field-error]="!validate() && (hasValue || submitted)" [class.vf-invalid]="!validate() && (hasValue || submitted)" [class.vf-readonly]="disabled && !isProcessingMedia" [class.compact]="compact">
   @if (shouldShowLabel) {
     <div class="vf-label">
-      <label class="flex min-w-0 items-center gap-1">
+      <label class="flex min-w-0 items-center gap-1" [attr.for]="labelFor">
         {{ label }}
         @if (isMandatory) {
           <span class="vf-required">*</span>
@@ -60,6 +60,7 @@
       @case ('Check') {
         <label class="flex items-center gap-2.5 min-h-vf-control cursor-pointer">
           <input type="checkbox"
+            [id]="controlId" [attr.aria-label]="ariaLabel" [attr.aria-describedby]="helpId" [attr.aria-invalid]="ariaInvalid" [attr.aria-required]="isMandatory || null"
             class="ui-checkbox h-4 w-4 rounded accent-vf-primary-600"
             [ngModel]="value === 1 || value === true"
             (ngModelChange)="onValueChange($event ? 1 : 0)"
@@ -76,6 +77,7 @@
           </div>
         } @else {
           <textarea
+            [id]="controlId" [attr.aria-label]="ariaLabel" [attr.aria-describedby]="helpId" [attr.aria-invalid]="ariaInvalid" [attr.aria-required]="isMandatory || null"
             class="vf-control"
             rows="3"
             [ngModel]="value"
@@ -89,6 +91,7 @@
       }
       @case ('Select') {
         <select
+          [id]="controlId" [attr.aria-label]="ariaLabel" [attr.aria-describedby]="helpId" [attr.aria-invalid]="ariaInvalid" [attr.aria-required]="isMandatory || null"
           class="vf-control"
           (click)="onInputClick($event)"
           [ngModel]="value"
@@ -134,6 +137,7 @@
           </div>
         } @else {
           <input type="date"
+            [id]="controlId" [attr.aria-label]="ariaLabel" [attr.aria-describedby]="helpId" [attr.aria-invalid]="ariaInvalid" [attr.aria-required]="isMandatory || null"
             class="vf-control"
             (click)="onInputClick($event)"
             [ngModel]="value"
@@ -148,6 +152,7 @@
           </div>
         } @else {
           <input type="datetime-local"
+            [id]="controlId" [attr.aria-label]="ariaLabel" [attr.aria-describedby]="helpId" [attr.aria-invalid]="ariaInvalid" [attr.aria-required]="isMandatory || null"
             class="vf-control"
             (click)="onInputClick($event)"
             [ngModel]="value"
@@ -172,6 +177,7 @@
           </div>
         } @else {
           <input type="time"
+            [id]="controlId" [attr.aria-label]="ariaLabel" [attr.aria-describedby]="helpId" [attr.aria-invalid]="ariaInvalid" [attr.aria-required]="isMandatory || null"
             class="vf-control"
             (click)="onInputClick($event)"
             [ngModel]="value"
@@ -196,6 +202,7 @@
             </div>
           } @else {
             <input
+              [id]="controlId" [attr.aria-label]="ariaLabel" [attr.aria-describedby]="helpId" [attr.aria-invalid]="ariaInvalid" [attr.aria-required]="isMandatory || null"
               [type]="resolvedTextInputType"
               class="vf-control"
               (click)="onInputClick($event)"
@@ -210,7 +217,7 @@
     }
 
     @if (field.description) {
-      <div class="vf-help">{{ field.description }}</div>
+      <div class="vf-help" [id]="helpId">{{ field.description }}</div>
     }
 
     @if (disabled && !isEditor && field.fieldtype !== 'Attach' && field.fieldtype !== 'Link' && !showInlineActionLink) {

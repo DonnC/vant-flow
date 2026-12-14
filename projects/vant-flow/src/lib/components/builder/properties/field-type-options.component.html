@@ -201,7 +201,7 @@
               </div>
               <div class="space-y-1">
                 <label class="text-[9px] font-bold text-vf-neutral-400 uppercase">Default</label>
-                <input class="vf-control !p-1.5 !text-[11px]" [ngModel]="col.default" (ngModelChange)="state.updateTableColumn(field()!.id, col.id, { default: $event })">
+                <vf-default-value-input [fieldtype]="col.fieldtype" [value]="col.default" controlClass="!p-1.5 !text-[11px]" (valueChange)="state.updateTableColumn(field()!.id, col.id, { default: $event })"></vf-default-value-input>
               </div>
             </div>
 

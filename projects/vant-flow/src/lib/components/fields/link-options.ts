@@ -6,6 +6,23 @@ import { DocumentField, VfLinkFieldConfig } from '../../models/document.model';
 export const linkResultsCache = new Map<string, any[]>();
 /** Options people picked or were offered, by linked document and value, so a saved value shows its title. */
 export const linkSelectionCache = new Map<string, any>();
+/** Bumped by {@link clearVfLinkCaches}, so a search still in flight when the caches clear keeps nothing it loads. */
+let linkCacheGeneration = 0;
+
+/**
+ * Forgets every Link search result and remembered option on the page, and drops searches still in flight. Hosts call
+ * it when the signed-in person or tenant changes, so what one person loaded is never shown to the next.
+ */
+export function clearVfLinkCaches(): void {
+  linkResultsCache.clear();
+  linkSelectionCache.clear();
+  linkCacheGeneration++;
+}
+
+/** The current cache generation; a load compares it after awaiting to know whether the caches were cleared meanwhile. */
+export function currentLinkCacheGeneration(): number {
+  return linkCacheGeneration;
+}
 
 export function valueByPath(obj: any, path?: string): any {
   if (!obj || !path) return undefined;

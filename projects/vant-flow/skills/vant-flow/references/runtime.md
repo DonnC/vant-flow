@@ -23,7 +23,7 @@ Actions use `set_button_action`, `set_button_property`, `set_button_label`, and 
 
 ## Links and tables
 
-Supply `linkDataSource` to resolve host-backed choices and `linkRequestObserver` for request state. Configure id/title mappings intentionally: persisted identity and readable display are different concerns. `provideVfFlow({ linkHref })` supplies the selected record's open-link destination; return null to hide it. Encode route segments and verify read-only link navigation.
+Supply `linkDataSource` to resolve host-backed choices and `linkRequestObserver` for request state. Configure id/title mappings intentionally: persisted identity and readable display are different concerns. `provideVfFlow({ linkHref })` supplies the selected record's open-link destination; return null to hide it. Encode route segments and verify read-only link navigation. Link results and picked options are cached page-wide; call `clearVfLinkCaches()` when the signed-in person or tenant changes.
 
 Use `set_filter` and `refresh_link` when dependencies change. Investigate pending promises, change detection, clipping, and mappings before introducing host-side DOM workarounds.
 

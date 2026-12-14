@@ -4,7 +4,7 @@ import { isVfSecretState, toSecretFormValue } from '../../secret-field';
 import { VfFormContext } from '../../services/form-context';
 import { VfUtilityService } from '../../services/app-utility.service';
 import { resolveRegexPattern } from '../../utils/regex-presets';
-import { codeLanguage, isChecked, isValidCode, toMultiSelectValue } from '../../utils/field-options';
+import { codeLanguage, defaultFieldValue, isChecked, isValidCode, toMultiSelectValue } from '../../utils/field-options';
 
 /** Pure helpers for the renderer: walking a document's fields, building and checking form data, styling. */
 
@@ -62,7 +62,7 @@ export function initialFormData(document: DocumentDefinition, rawData: Record<st
     } else if (field.fieldtype === 'MultiSelect') {
       formData[field.fieldname] = toMultiSelectValue(value !== undefined ? value : field.default);
     } else {
-      formData[field.fieldname] = value !== undefined ? value : (field.default !== undefined ? field.default : '');
+      formData[field.fieldname] = value !== undefined ? value : defaultFieldValue(field);
     }
   }
   return formData;
@@ -177,6 +177,16 @@ export function rowPromptFields(field: DocumentField, row: Record<string, any>, 
     default: row[column.fieldname],
     read_only: readOnly
   }));
+}
+
+/** A column's fields, without the tables a multi-column section draws at full width below its columns. */
+export function columnFields(section: DocumentSection, column: DocumentSection['columns'][number]): DocumentField[] {
+  return section.columns.length > 1 ? column.fields.filter(field => !isTableField(field.fieldtype)) : column.fields;
+}
+
+/** Tables in a multi-column section, in column order; they span the whole section. */
+export function wideTables(section: DocumentSection): DocumentField[] {
+  return section.columns.length > 1 ? sectionFields([section]).filter(field => isTableField(field.fieldtype)) : [];
 }
 
 const COLUMN_CLASSES: Record<number, string> = {

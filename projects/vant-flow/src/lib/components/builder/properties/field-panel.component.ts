@@ -5,13 +5,17 @@ import { DocumentField, PALETTE_ITEMS } from '../../../models/document.model';
 import { VF_REGEX_PRESET_OPTIONS } from '../../../utils/regex-presets';
 import { VfUiPrimitivesModule } from '../../../ui/ui-primitives.module';
 import { VfFieldEdits } from './field-edits';
+import { isTableField } from '../../../utils/field-options';
+import { VF_TABLE_PAGINATION, tablePageSize, tablePaginates } from '../../../table-pagination';
+import { VF_TABLE_SEARCH, tableSearches } from '../../../table-search';
 import { VfFieldTypeOptions } from './field-type-options.component';
+import { VfDefaultValueInput } from './default-value-input.component';
 
 /** Properties of the selected field: label, type, type options, flags, rules and script help. */
 @Component({
   selector: 'vf-field-panel',
   standalone: true,
-  imports: [CommonModule, FormsModule, VfUiPrimitivesModule, VfFieldTypeOptions],
+  imports: [CommonModule, FormsModule, VfUiPrimitivesModule, VfFieldTypeOptions, VfDefaultValueInput],
   host: { style: 'display: contents' },
   templateUrl: './field-panel.component.html'
 })
@@ -20,6 +24,27 @@ export class VfFieldPanel {
   readonly state = this.edits.state;
   readonly field = this.edits.field;
   readonly regexPresets = VF_REGEX_PRESET_OPTIONS;
+  private readonly paginationDefaults = inject(VF_TABLE_PAGINATION);
+  private readonly searchDefault = inject(VF_TABLE_SEARCH);
+  readonly isTable = computed(() => isTableField(this.field()?.fieldtype));
+  /** The field's own choice, or the host default it follows until switched. */
+  readonly paginates = computed(() => { const f = this.field(); return !!f && tablePaginates(f, this.paginationDefaults); });
+  readonly pageSize = computed(() => { const f = this.field(); return f ? tablePageSize(f, this.paginationDefaults) : 0; });
+
+  readonly searches = computed(() => { const f = this.field(); return !!f && tableSearches(f, this.searchDefault); });
+
+  toggleSearch() {
+    this.edits.update('searchable', !this.searches());
+  }
+
+  togglePagination() {
+    this.edits.update('pagination', !this.paginates());
+  }
+
+  setPageSize(value: unknown) {
+    const size = Math.floor(Number(value));
+    this.edits.update('page_size', Number.isFinite(size) && size >= 1 ? size : undefined);
+  }
   readonly fieldTypeDescription = computed(() => {
     const type = this.field()?.fieldtype;
     return PALETTE_ITEMS.find(item => item.fieldtype === (type === 'Table' ? 'JSONTable' : type))?.desc || '';

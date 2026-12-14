@@ -36,24 +36,24 @@
       </tr>
       </thead>
       <tbody class="divide-y divide-vf-neutral-100">
-        @for (row of rows; track $index) {
+        @for (entry of visibleRows; track entry.index) {
           <tr class="hover:bg-vf-neutral-50/50 transition-colors group/row">
             <td
-              class="px-2 py-1.5 text-center text-[11px] font-mono text-vf-neutral-400">{{ $index + 1 }}
+              class="px-2 py-1.5 text-center text-[11px] font-mono text-vf-neutral-400">{{ entry.index + 1 }}
             </td>
             @for (col of columns; track col.id) {
               @if (!col.hidden) {
                 <td class="px-1.5 py-1.5 relative group/cell align-middle" 
                     [class.cursor-pointer]="opensRow(col)"
-                    (click)="opensRow(col) ? edit.emit($index) : null">
+                    (click)="opensRow(col) ? edit.emit(entry.index) : null">
                   <vf-field
                     [field]="col"
-                    [(value)]="row[col.fieldname]"
+                    [(value)]="entry.row[col.fieldname]"
                     (valueChange)="changed.emit()"
                     [mediaHandler]="mediaHandler"
                     [mediaResolver]="mediaResolver"
                     [secretHandler]="secretHandler"
-                    [secretTable]="{ fieldname: field.fieldname, rowIndex: $index }"
+                    [secretTable]="{ fieldname: field.fieldname, rowIndex: entry.index }"
                     [linkDataSource]="linkDataSource"
                     [linkRequestObserver]="linkRequestObserver"
                     [formMetadata]="metadata"
@@ -62,7 +62,7 @@
                     [preferFieldDefinition]="true">
                   </vf-field>
                   @if (!editsInline(col)) {
-                    <vf-icon-button (pressed)="$event.stopPropagation(); edit.emit($index)"
+                    <vf-icon-button title="Open row" (pressed)="$event.stopPropagation(); edit.emit(entry.index)"
                             class="absolute right-1 top-1/2 -translate-y-1/2 opacity-0 group-hover/cell:opacity-100 transition-all bg-vf-surface/80 backdrop-blur-sm shadow-sm border border-vf-neutral-100 rounded-md"
                             tone="brand" [soft]="true">
                       <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
@@ -76,7 +76,7 @@
             }
             <td class="px-1.5 py-1.5 text-right">
               <div class="flex items-center justify-end gap-1">
-              <vf-icon-button (pressed)="edit.emit($index)" tone="brand">
+              <vf-icon-button [title]="ctx.isReadOnly() ? 'View row' : 'Edit row'" (pressed)="edit.emit(entry.index)" tone="brand">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none"
                      stroke="currentColor" stroke-width="2">
                   @if (!ctx.isReadOnly()) {
@@ -89,7 +89,7 @@
                 </svg>
               </vf-icon-button>
               @if (!ctx.isReadOnly()) {
-                <vf-icon-button (pressed)="remove($index)"
+                <vf-icon-button title="Remove row" (pressed)="remove(entry.index)"
                         [disabled]="ctx.isReadOnly()"
                         class="disabled:opacity-0 opacity-0 group-hover/row:opacity-100 transition-all"
                         tone="danger" [soft]="true">
@@ -102,6 +102,11 @@
               }
               </div>
             </td>
+          </tr>
+        }
+        @if (searching && shownCount === 0) {
+          <tr>
+            <td [attr.colspan]="emptyColspan" class="px-4 py-6 text-center text-[12px] text-vf-neutral-400" data-vf-search-empty>No rows match</td>
           </tr>
         }
         @if (!rows?.length) {
@@ -126,17 +131,51 @@
       </tbody>
     </table>
   </div>
-  @if (!ctx.isReadOnly()) {
-    <div class="px-2 py-2 bg-vf-neutral-50/50 border-t border-vf-neutral-200">
-      <button type="button"
-        class="inline-flex h-8 w-8 items-center justify-center rounded-full border border-dashed border-vf-neutral-300 bg-vf-surface text-vf-neutral-500 transition-colors hover:border-vf-success-300 hover:bg-vf-success-50 hover:text-vf-success-600"
-        title="Add row"
-        (click)="add()">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none"
-          stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
-          <path d="M12 5v14M5 12h14"/>
-        </svg>
-      </button>
+  @if (!ctx.isReadOnly() || paginated) {
+    <div class="flex items-center justify-between gap-3 px-2 py-2 bg-vf-neutral-50/50 border-t border-vf-neutral-200">
+      @if (!ctx.isReadOnly()) {
+        <button type="button"
+          class="inline-flex h-8 w-8 items-center justify-center rounded-full border border-dashed border-vf-neutral-300 bg-vf-surface text-vf-neutral-500 transition-colors hover:border-vf-success-300 hover:bg-vf-success-50 hover:text-vf-success-600"
+          title="Add row"
+          (click)="add()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+            <path d="M12 5v14M5 12h14"/>
+          </svg>
+        </button>
+      } @else {
+        <span></span>
+      }
+      @if (paginated) {
+        <nav class="flex items-center gap-1 text-[12px] text-vf-neutral-500" aria-label="Rows" data-vf-table-pager>
+          @if (searchable) {
+            @if (searchOpen || searching) {
+              <div class="relative mr-2 flex items-center" data-vf-table-search>
+                <svg class="pointer-events-none absolute left-2 text-vf-neutral-400" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+                <input #searchBox type="search" aria-label="Search rows" placeholder="Search rows"
+                  class="h-8 w-48 rounded-vf border border-vf-neutral-200 bg-vf-surface pl-7 pr-7 text-[12px] text-vf-neutral-700 outline-none focus:border-vf-primary-300 [&::-webkit-search-cancel-button]:hidden"
+                  [value]="query" (input)="setQuery($any($event.target).value)" (keydown.escape)="clearSearch()">
+                <button type="button" title="Clear search" (click)="clearSearch()" data-vf-search-clear
+                  class="absolute right-1.5 inline-flex h-5 w-5 items-center justify-center rounded text-vf-neutral-400 hover:text-vf-neutral-700">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>
+                </button>
+              </div>
+            } @else {
+              <vf-icon-button title="Search rows" (pressed)="openSearch()" data-vf-search-open>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+              </vf-icon-button>
+            }
+          }
+          <vf-icon-button title="Previous page" [disabled]="currentPage === 0" (pressed)="goToPage(currentPage - 1)" data-vf-page-prev>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+          </vf-icon-button>
+          <span class="min-w-12 text-center font-medium tabular-nums text-vf-neutral-700" aria-live="polite" data-vf-page-label>{{ currentPage + 1 }} / {{ pageCount }}</span>
+          <vf-icon-button title="Next page" [disabled]="currentPage >= pageCount - 1" (pressed)="goToPage(currentPage + 1)" data-vf-page-next>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>
+          </vf-icon-button>
+          <span class="ml-2 pl-3 border-l border-vf-neutral-200 tabular-nums text-vf-neutral-400" data-vf-page-total>{{ searching ? shownCount.toLocaleString() + ' of ' + rows.length.toLocaleString() : 'Total ' + rows.length.toLocaleString() }}</span>
+        </nav>
+      }
     </div>
   }
 </div>

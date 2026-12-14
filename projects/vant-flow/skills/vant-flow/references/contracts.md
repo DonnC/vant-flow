@@ -153,7 +153,7 @@ export interface DocumentField {
   in_list_view?: boolean;
   unique?: boolean;
   virtual?: boolean;
-  options?: string; // Newline-separated `value` or `value | Label` for Select/MultiSelect, language for Code, target document for Link/ChildTable, button style for Button, content for Markdown
+  options?: string; // Newline-separated `value` or `value | Label` for Select/MultiSelect, language for Code, autocomplete purpose for Password, target document for Link/ChildTable, button style for Button, content for Markdown
   hidden?: boolean;
   read_only?: boolean;
   depends_on?: string; // Visible if expression is truthy
@@ -162,6 +162,12 @@ export interface DocumentField {
   placeholder?: string;
   regex?: string; // Regex validator superpower
   table_fields?: TableColumnDef[]; // Only used by Table fieldtype
+  /** Table fields: show rows a page at a time. Unset follows `provideVfFlow({ tablePagination })`, off by default. */
+  pagination?: boolean;
+  /** Table fields: rows per page when paginated (default 10). */
+  page_size?: number;
+  /** Paged table fields: offer a search box over the rows. Unset follows `provideVfFlow({ tableSearch })`, off by default. */
+  searchable?: boolean;
   data_group?: string; // Optional: nested object path (e.g. "user.profile")
   link_config?: VfLinkFieldConfig;
   attach_config?: VfAttachFieldConfig;
@@ -304,6 +310,13 @@ export interface VfFlowConfig {
      * Vant's templates with `vant-flow/theme/tailwind-preset.cjs` and imports `vant-flow/theme/tokens.css` itself.
      */
     injectTheme?: boolean;
+    /**
+     * Show table rows a page at a time unless a field sets `pagination: false`: `true` for 10 rows per page, or
+     * `{ pageSize }`. Off by default; a field can still turn it on with `pagination: true`.
+     */
+    tablePagination?: boolean | { pageSize?: number };
+    /** Offer a search box on paged tables unless a field sets `searchable: false`. Off by default. */
+    tableSearch?: boolean;
 }
 
 export function provideVfFlow(config?: VfFlowConfig): EnvironmentProviders;
@@ -459,7 +472,11 @@ export function isChecked(value: unknown): boolean;
 
 export function isTableField(fieldtype: string | undefined): boolean;
 
+export function relativeDefault(fieldtype: string | undefined, value: unknown, now = new Date()): string | undefined;
+
 export function defaultFieldValue(field: { fieldtype?: string; default?: any }): any;
+
+export function applyRowDefaults(row: Record<string, any>, columns: { fieldname: string; fieldtype?: string; default?: any }[]): void;
 ```
 
 ## projects/vant-flow/src/lib/services/form-context.ts
@@ -617,6 +634,8 @@ submit();
 isTableField(fieldtype: string | undefined): boolean;
 toggleSection(sectionId: string);
 readonly getColumnClass = columnClass;
+readonly columnFields = columnFields;
+readonly wideTables = wideTables;
 readonly getIntroClass = introClass;
 readonly getButtonClass = actionButtonClass;
 async onCustomButtonClick(btn: { id: string; label: string; action: (frm: VfFormContext, context?: VfButtonActionContext) => boolean | void | Promise<boolean | void> });
@@ -734,6 +753,12 @@ export * from './lib/config';
 export * from './lib/theme/theme';
 
 export * from './lib/link-href';
+
+export * from './lib/table-pagination';
+
+export * from './lib/table-search';
+
+export { clearVfLinkCaches } from './lib/components/fields/link-options';
 
 export * from './lib/secret-field';
 

@@ -169,3 +169,6 @@
 .section-anchor {
   scroll-margin-top: 150px;
 }
+
+/* Tables below a multi-column section's columns keep the field spacing. */
+.vf-wide-table { margin-top: var(--vf-field-gap); }

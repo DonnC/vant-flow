@@ -3,6 +3,8 @@ import { provideMonacoEditor, NgxMonacoEditorConfig } from 'ngx-monaco-editor-v2
 import { provideQuillConfig, QuillConfig } from 'ngx-quill';
 import QuillTableBetter from "quill-table-better";
 import { VF_LINK_HREF, VfLinkHrefResolver } from './link-href';
+import { VF_TABLE_PAGINATION, tablePaginationDefaults } from './table-pagination';
+import { VF_TABLE_SEARCH } from './table-search';
 import { installVfTheme } from './theme/theme';
 
 /**
@@ -67,6 +69,13 @@ export interface VfFlowConfig {
      * Vant's templates with `vant-flow/theme/tailwind-preset.cjs` and imports `vant-flow/theme/tokens.css` itself.
      */
     injectTheme?: boolean;
+    /**
+     * Show table rows a page at a time unless a field sets `pagination: false`: `true` for 10 rows per page, or
+     * `{ pageSize }`. Off by default; a field can still turn it on with `pagination: true`.
+     */
+    tablePagination?: boolean | { pageSize?: number };
+    /** Offer a search box on paged tables unless a field sets `searchable: false`. Off by default. */
+    tableSearch?: boolean;
 }
 
 /**
@@ -80,6 +89,8 @@ export function provideVfFlow(config?: VfFlowConfig): EnvironmentProviders {
         provideMonacoEditor(withAbsoluteMonacoBase(config?.monaco || DEFAULT_MONACO_CONFIG)),
         provideQuillConfig(config?.quill || DEFAULT_QUILL_CONFIG),
         ...(config?.linkHref ? [{ provide: VF_LINK_HREF, useValue: config.linkHref }] : []),
+        ...(config?.tablePagination === undefined ? [] : [{ provide: VF_TABLE_PAGINATION, useValue: tablePaginationDefaults(config.tablePagination) }]),
+        ...(config?.tableSearch === undefined ? [] : [{ provide: VF_TABLE_SEARCH, useValue: config.tableSearch }]),
         ...(config?.injectTheme === false ? [] : [provideEnvironmentInitializer(() => installVfTheme())])
     ]);
 }

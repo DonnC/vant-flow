@@ -16,6 +16,15 @@ export interface VfFieldHost {
   readonly placeholder: string;
   readonly hasValue: boolean;
   readonly shouldShowLabel: boolean;
+  readonly isMandatory: boolean;
+  /** Unique id of the field's main control, which its visible label points at. */
+  readonly controlId: string;
+  /** The control's name when no visible label names it, such as in a table cell; otherwise null. */
+  readonly ariaLabel: string | null;
+  /** Id of the help text under the field, when it has one. */
+  readonly helpId: string | null;
+  /** 'true' while the field shows as invalid. */
+  readonly ariaInvalid: 'true' | null;
   /** The field's options with runtime overrides applied. */
   readonly fieldOptions: string | undefined;
   readonly ctx: VfFormContext | null;
