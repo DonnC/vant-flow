@@ -1,4 +1,4 @@
-import { Component, Input, inject } from '@angular/core';
+import { Component, Input, inject, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { DragDropModule } from '@angular/cdk/drag-drop';
 import { PALETTE_ITEMS, PaletteItem } from '../../models/document.model';
@@ -10,6 +10,7 @@ import { VfEyebrow } from '../shared/eyebrow.component';
   selector: 'vf-palette',
   standalone: true,
   imports: [CommonModule, DragDropModule, VfDashedAction, VfEyebrow],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <div class="flex flex-col h-full bg-vf-surface">
       <div class="flex-1 overflow-y-auto px-3 py-3 custom-scrollbar">

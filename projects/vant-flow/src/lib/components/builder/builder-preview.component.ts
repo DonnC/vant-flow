@@ -1,4 +1,4 @@
-import { Component, inject, Input } from '@angular/core';
+import { Component, inject, Input, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { VfBuilderState } from '../../services/builder-state.service';
@@ -12,6 +12,7 @@ import { VfPreviewMetadataDraft } from './preview-metadata';
   standalone: true,
   imports: [CommonModule, FormsModule, VfRenderer, VfEyebrow],
   host: { style: 'display: contents' },
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './builder-preview.component.html'
 })
 export class VfBuilderPreview {

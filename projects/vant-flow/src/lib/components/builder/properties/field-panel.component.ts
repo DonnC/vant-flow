@@ -1,4 +1,4 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, inject, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { DocumentField, PALETTE_ITEMS } from '../../../models/document.model';
@@ -17,6 +17,7 @@ import { VfDefaultValueInput } from './default-value-input.component';
   standalone: true,
   imports: [CommonModule, FormsModule, VfUiPrimitivesModule, VfFieldTypeOptions, VfDefaultValueInput],
   host: { style: 'display: contents' },
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './field-panel.component.html'
 })
 export class VfFieldPanel {

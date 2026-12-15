@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClient, withXhr } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { DocumentDefinition, VfSecretContext, VfSecretHandler, VfSecretState } from '../../models/document.model';
 import { provideVfFlow } from '../../config';
@@ -40,7 +40,7 @@ describe('Password fields with a host secret handler', () => {
   afterEach(() => document.head.querySelectorAll(`style[${VF_THEME_STYLE_ATTRIBUTE}]`).forEach(style => style.remove()));
 
   beforeEach(async () => {
-    await TestBed.configureTestingModule({ imports: [VfRenderer], providers: [provideHttpClient(), provideHttpClientTesting(), provideVfFlow()] }).compileComponents();
+    await TestBed.configureTestingModule({ imports: [VfRenderer], providers: [provideHttpClient(withXhr()), provideHttpClientTesting(), provideVfFlow()] }).compileComponents();
     fixture = TestBed.createComponent(VfRenderer);
     saved = [];
     handler = {

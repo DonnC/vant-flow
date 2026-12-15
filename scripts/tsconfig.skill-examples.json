@@ -7,8 +7,7 @@
     "strict": true,
     "skipLibCheck": true,
     "noEmit": true,
-    "baseUrl": "..",
-    "paths": { "vant-flow": ["dist/vant-flow/index.d.ts"] },
+    "paths": { "vant-flow": ["../dist/vant-flow/types/vant-flow.d.ts"] },
     "types": []
   },
   "include": ["../projects/vant-flow/skills/vant-flow/examples/*.ts"]

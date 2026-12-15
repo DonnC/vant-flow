@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { VfBuilderState } from '../../../services/builder-state.service';
@@ -24,6 +24,7 @@ const INTRO_PREVIEW_CLASSES: Record<string, string> = {
   standalone: true,
   imports: [CommonModule, FormsModule, VfUiPrimitivesModule, VfChoiceGroup, VfToggleCard, VfEyebrow],
   host: { style: 'display: contents' },
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './form-settings-panel.component.html'
 })
 export class VfFormSettingsPanel {

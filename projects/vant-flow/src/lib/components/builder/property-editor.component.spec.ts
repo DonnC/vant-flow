@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClient, withXhr } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { VfPropertyEditor } from './property-editor.component';
 import { codeLanguages } from './properties/field-edits';
@@ -11,7 +11,7 @@ describe('VfPropertyEditor', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [VfPropertyEditor],
-      providers: [provideHttpClient(), provideHttpClientTesting()]
+      providers: [provideHttpClient(withXhr()), provideHttpClientTesting()]
     }).compileComponents();
 
     fixture = TestBed.createComponent(VfPropertyEditor);

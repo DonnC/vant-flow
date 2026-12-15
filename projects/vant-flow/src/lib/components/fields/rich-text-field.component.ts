@@ -1,4 +1,4 @@
-import { Component, Input, inject } from '@angular/core';
+import { Component, Input, inject, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { QuillModule } from 'ngx-quill';
@@ -17,6 +17,7 @@ Quill.register({ 'modules/table-better': QuillTableBetter }, true);
   standalone: true,
   imports: [FormsModule, QuillModule],
   styleUrl: './rich-text-field.component.css',
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     @if (mode === 'html') {
       <div class="editor-preview vf-html-block rounded-lg overflow-hidden bg-vf-surface transition-all border border-vf-neutral-200">

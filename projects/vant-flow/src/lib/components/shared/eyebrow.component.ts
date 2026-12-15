@@ -1,10 +1,11 @@
 import { CommonModule } from '@angular/common';
-import { Component, Input } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 
 @Component({
   selector: 'vf-eyebrow',
   standalone: true,
   imports: [CommonModule],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <span class="inline-flex items-center rounded px-2 py-1 text-[10px] font-bold uppercase tracking-[0.2em]"
       [ngClass]="toneClass">

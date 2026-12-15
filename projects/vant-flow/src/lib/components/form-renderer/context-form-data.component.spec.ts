@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClient, withXhr } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { SimpleChange } from '@angular/core';
 import { DocumentDefinition } from '../../models/document.model';
@@ -36,7 +36,7 @@ describe('frm.set_value as hosts and scripts use it', () => {
   afterEach(() => document.head.querySelectorAll(`style[${VF_THEME_STYLE_ATTRIBUTE}]`).forEach(style => style.remove()));
 
   beforeEach(async () => {
-    await TestBed.configureTestingModule({ imports: [VfRenderer], providers: [provideHttpClient(), provideHttpClientTesting(), provideVfFlow()] }).compileComponents();
+    await TestBed.configureTestingModule({ imports: [VfRenderer], providers: [provideHttpClient(withXhr()), provideHttpClientTesting(), provideVfFlow()] }).compileComponents();
     fixture = TestBed.createComponent(VfRenderer);
     form = fixture.componentInstance;
     changes = [];

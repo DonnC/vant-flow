@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -9,6 +9,7 @@ import { EXAMPLE_DOCUMENT } from './example-data';
   selector: 'app-builder-demo',
   standalone: true,
   imports: [CommonModule, FormsModule, RouterLink, VfBuilder, VfToastOutlet],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <div class="h-screen flex flex-col overflow-hidden bg-zinc-100">
       <header class="h-14 bg-white border-b border-zinc-200 flex items-center px-6 gap-4 shrink-0 shadow-sm z-50">

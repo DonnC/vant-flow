@@ -6,13 +6,12 @@
     "strict": true,
     "noImplicitOverride": true,
     "noPropertyAccessFromIndexSignature": true,
-    "baseUrl": "./",
     "paths": {
       "vant-flow": [
-        "projects/vant-flow/src/public-api.ts"
+        "./projects/vant-flow/src/public-api.ts"
       ],
       "vant-flow/baobab": [
-        "projects/vant-flow/baobab/src/public-api.ts"
+        "./projects/vant-flow/baobab/src/public-api.ts"
       ]
     },
     "noImplicitReturns": true,
@@ -22,7 +21,7 @@
     "sourceMap": true,
     "declaration": false,
     "experimentalDecorators": true,
-    "moduleResolution": "node",
+    "moduleResolution": "bundler",
     "resolveJsonModule": true,
     "importHelpers": true,
     "target": "ES2022",

@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { DocumentDefinition, VfBuilder, VfFormContext, VfRenderer, VfRendererButtonEvent, VfRendererChangeEvent, VfToastOutlet } from 'vant-flow';
 import { ActivatedRoute } from '@angular/router';
 import definition from '../../../../../data/examples/example-form-layouts.json';
@@ -39,6 +39,7 @@ import definition from '../../../../../data/examples/example-form-layouts.json';
       </main>
     </div><vf-toast-outlet></vf-toast-outlet>
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styles: [`
     :host{display:block;min-height:100vh;background:#f6f7fa;color:#252735;font:13px/1.5 -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}
     button,input{font:inherit}button{cursor:pointer}button:focus-visible,a:focus-visible{outline:2px solid #4f46e5;outline-offset:3px}

@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { VfUiPrimitivesModule } from '../../../ui/ui-primitives.module';
 
@@ -6,6 +6,7 @@ import { VfUiPrimitivesModule } from '../../../ui/ui-primitives.module';
   selector: 'vf-toggle-card',
   standalone: true,
   imports: [CommonModule, VfUiPrimitivesModule],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <label class="flex items-center gap-3 p-3 rounded-xl border cursor-pointer transition-all select-none"
       [ngClass]="checked ? activeClass : inactiveClass">

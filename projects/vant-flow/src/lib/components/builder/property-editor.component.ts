@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { VfBuilderState } from '../../services/builder-state.service';
 import { VfFieldEdits } from './properties/field-edits';
 import { VfFormSettingsPanel } from './properties/form-settings-panel.component';
@@ -12,6 +12,7 @@ import { VfStepPanel } from './properties/step-panel.component';
   standalone: true,
   imports: [VfFormSettingsPanel, VfFieldPanel, VfSectionPanel, VfStepPanel],
   providers: [VfFieldEdits],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <div class="flex flex-col h-full">
       <div class="px-4 py-3 border-b border-vf-neutral-100">

@@ -1,11 +1,12 @@
 import { CommonModule } from '@angular/common';
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy } from '@angular/core';
 import { VfIconButton } from './icon-button.component';
 
 @Component({
   selector: 'vf-top-sheet',
   standalone: true,
   imports: [CommonModule, VfIconButton],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <div class="absolute inset-x-0 top-12 z-50 bg-vf-surface border-b border-vf-neutral-200 shadow-xl animate-in slide-in-from-top-4 duration-300">
       <div class="max-w-4xl mx-auto p-6 flex flex-col gap-4">

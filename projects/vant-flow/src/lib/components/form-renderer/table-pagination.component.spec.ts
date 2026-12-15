@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClient, withXhr } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { DocumentDefinition, DocumentField } from '../../models/document.model';
 import { VfFlowConfig, provideVfFlow } from '../../config';
@@ -29,7 +29,7 @@ describe('Table pagination', () => {
   async function render(field: DocumentField, data: Record<string, any>, config?: VfFlowConfig, beside?: DocumentField) {
     await TestBed.configureTestingModule({
       imports: [VfRenderer],
-      providers: [provideHttpClient(), provideHttpClientTesting(), provideVfFlow(config)]
+      providers: [provideHttpClient(withXhr()), provideHttpClientTesting(), provideVfFlow(config)]
     }).compileComponents();
     fixture = TestBed.createComponent(VfRenderer);
     form = fixture.componentInstance;

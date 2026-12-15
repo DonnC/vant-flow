@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { VfUiPrimitivesModule } from '../../../ui/ui-primitives.module';
@@ -13,6 +13,7 @@ import { VfDefaultValueInput } from './default-value-input.component';
   standalone: true,
   imports: [CommonModule, FormsModule, VfUiPrimitivesModule, VfChoiceGroup, VfDefaultValueInput],
   host: { style: 'display: contents' },
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './field-type-options.component.html'
 })
 export class VfFieldTypeOptions {

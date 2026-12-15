@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { VfBuilderState } from '../../../services/builder-state.service';
@@ -15,6 +15,7 @@ const plural = (count: number, word: string) => `${count} ${word}${count === 1 ?
   standalone: true,
   imports: [CommonModule, FormsModule, VfUiPrimitivesModule, VfToggleCard, VfEyebrow],
   host: { style: 'display: contents' },
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './section-panel.component.html'
 })
 export class VfSectionPanel {

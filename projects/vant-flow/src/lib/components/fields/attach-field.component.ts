@@ -1,4 +1,4 @@
-import { Component, DoCheck, ElementRef, ViewChild, inject } from '@angular/core';
+import { Component, DoCheck, ElementRef, ViewChild, inject, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { VfIconButton } from '../shared/icon-button.component';
 import { VfCameraCapture } from './camera-capture';
@@ -43,6 +43,7 @@ export function parseAttachOptions(options: string | undefined): VfAttachLimits 
   selector: 'vf-attach-field',
   standalone: true,
   imports: [CommonModule, VfIconButton, VfMediaWarning],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './attach-field.component.html'
 })
 export class VfAttachField implements DoCheck {

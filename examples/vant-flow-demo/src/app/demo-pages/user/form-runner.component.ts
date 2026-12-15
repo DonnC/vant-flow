@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, signal, ViewChild } from '@angular/core';
+import { Component, inject, OnInit, signal, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { MockStorageService, FormDesign } from '../../core/services/mock-storage.service';
@@ -13,6 +13,7 @@ import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
   selector: 'app-form-runner',
   standalone: true,
   imports: [CommonModule, RouterLink, VfRenderer, VfToastOutlet, FormsModule],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <div class="h-screen bg-zinc-50 flex flex-col overflow-hidden">
       <header class="h-14 bg-white border-b border-zinc-200 flex items-center px-6 gap-4 shrink-0 shadow-sm z-50">

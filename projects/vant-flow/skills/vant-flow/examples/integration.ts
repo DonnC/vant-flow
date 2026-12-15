@@ -1,10 +1,11 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { DocumentDefinition, VfRenderer, VfRendererButtonEvent, VfRuntimeMetadata } from 'vant-flow';
 
 @Component({
   selector: 'app-vant-example',
   standalone: true,
   imports: [VfRenderer],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `<vf-renderer [document]="schema" [metadata]="metadata" (formAction)="handleAction($event)" />`
 })
 export class VantExample {

@@ -13,5 +13,13 @@
     "baobab/**/*.spec.ts",
     "../../projects/vant-flow/src/**/*.spec.ts",
     "../../projects/vant-flow/src/**/*.d.ts"
-  ]
+  ],
+  "angularCompilerOptions": {
+    "extendedDiagnostics": {
+      "checks": {
+        "nullishCoalescingNotNullable": "suppress",
+        "optionalChainNotNullable": "suppress"
+      }
+    }
+  }
 }

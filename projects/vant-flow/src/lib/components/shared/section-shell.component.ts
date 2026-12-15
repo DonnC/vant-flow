@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy } from '@angular/core';
 
 /** A form section: a heading with optional description and collapse, drawn flat (dividers) or as a card. */
 @Component({
@@ -9,6 +9,7 @@ import { Component, EventEmitter, Input, Output } from '@angular/core';
     class: 'block',
   },
   imports: [CommonModule],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <section class="vf-section" [class.vf-section--card]="variant === 'card'">
       @if (title || description || collapsible) {

@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClient, withXhr } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { VfRenderer } from './form-renderer.component';
 import { VfFormContext } from '../../services/form-context';
@@ -43,7 +43,7 @@ describe('VfRenderer', () => {
 
         await TestBed.configureTestingModule({
             imports: [VfRenderer],
-            providers: [provideHttpClient(), provideHttpClientTesting()]
+            providers: [provideHttpClient(withXhr()), provideHttpClientTesting()]
         })
             .overrideComponent(VfRenderer, {
                 set: {

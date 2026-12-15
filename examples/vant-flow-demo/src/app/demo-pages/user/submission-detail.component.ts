@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, inject, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { MockStorageService, FormSubmission, FormDesign } from '../../core/services/mock-storage.service';
@@ -8,6 +8,7 @@ import { VfRenderer } from 'vant-flow';
    selector: 'app-submission-detail',
    standalone: true,
    imports: [CommonModule, RouterLink, VfRenderer],
+   changeDetection: ChangeDetectionStrategy.Eager,
    template: `
     <div class="min-h-screen bg-zinc-50 flex flex-col">
       <header class="h-14 bg-white border-b border-zinc-200 flex items-center px-6 gap-4 shrink-0 shadow-sm z-50">

@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, DoCheck, ElementRef, HostListener, OnInit, ViewChild, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, DoCheck, ElementRef, HostListener, OnInit, ViewChild, inject, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
@@ -18,6 +18,7 @@ type LinkRequestStatus = 'idle' | 'loading' | 'success' | 'error';
   selector: 'vf-link-field',
   standalone: true,
   imports: [CommonModule, FormsModule, VfIconButton],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './link-field.component.html'
 })
 export class VfLinkField implements OnInit, DoCheck {

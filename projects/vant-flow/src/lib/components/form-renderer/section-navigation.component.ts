@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, ElementRef, EventEmitter, HostListener, inject, Input, NgZone, OnChanges, OnDestroy, Output, signal, ViewChild } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, EventEmitter, HostListener, inject, Input, NgZone, OnChanges, OnDestroy, Output, signal, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 
 /** Internal anchor navigation. Container width, rather than screen width, determines overflow. */
 @Component({
@@ -39,6 +39,7 @@ import { AfterViewInit, Component, ElementRef, EventEmitter, HostListener, injec
       </div>
     </nav>
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styles: [`
     :host{display:block;min-width:0}
     nav{position:relative;display:flex;align-items:center;gap:16px;min-height:46px;padding:0 24px;background:rgb(var(--vf-surface));border-block-end:1px solid rgb(var(--vf-neutral-200));font-size:12px}

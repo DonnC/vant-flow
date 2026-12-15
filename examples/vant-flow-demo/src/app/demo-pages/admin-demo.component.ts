@@ -1,4 +1,4 @@
-import { Component, signal, inject, OnInit } from '@angular/core';
+import { Component, signal, inject, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink, ActivatedRoute, Router } from '@angular/router';
@@ -11,6 +11,7 @@ import { DemoMediaService } from '../core/services/demo-media.service';
   selector: 'app-admin-demo',
   standalone: true,
   imports: [CommonModule, FormsModule, RouterLink, VfBuilder, VfRenderer, VfToastOutlet],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <div class="h-screen flex flex-col bg-zinc-100 overflow-hidden">
       <!-- High-End Header -->

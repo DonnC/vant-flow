@@ -2,8 +2,19 @@
 
 ## Unreleased
 
+## 5.0.0 - 2026-12-15
+
+The version skips 2 to 4, which are older repository tags that were never published to npm.
+
+### Changed
+
+- **Breaking: Angular 22.** The library is built for Angular 22 and needs the matching editors: `ngx-quill` 31, `ngx-monaco-editor-v2` 22 and `monaco-editor` 0.56 to 0.58. Schemas, scripts, inputs and outputs are unchanged. Applications on Angular 20 stay on 1.8.
+
+To upgrade, move the application to Angular 22 with `ng update`, then install `vant-flow@5` with the editor versions above. The Monaco assets stay in `node_modules/monaco-editor/min`.
+
 ### Fixed
 
+- Section navigation marks the section in view when the page around the form uses `OnPush`, which is Angular 22's default for new components. It could keep the earlier section marked and log `NG0100` in development.
 - The row editor of a table keeps a column's `link_config` and `attach_config`: a Link column there searches like it does elsewhere, and an Attach column keeps its file limits. `TableColumnDef` now types `link_config`.
 
 ## 1.8.0 - 2026-12-14

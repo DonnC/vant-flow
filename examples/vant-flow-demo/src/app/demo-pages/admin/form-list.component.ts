@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink, Router } from '@angular/router';
 import { MockStorageService, FormDesign } from '../../core/services/mock-storage.service';
@@ -9,6 +9,7 @@ import { DemoMediaService, DemoUploadedReferenceFile } from '../../core/services
   selector: 'app-admin-form-list',
   standalone: true,
   imports: [CommonModule, RouterLink],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <div class="h-screen flex flex-col bg-zinc-50 overflow-hidden">
       <!-- Minimal Sophisticated Header -->

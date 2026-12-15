@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { By } from '@angular/platform-browser';
@@ -280,6 +280,7 @@ describe('VfBuilder', () => {
 @Component({
   standalone: true,
   imports: [VfBuilder],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `<vf-builder [initialSchema]="schema"><button vfBuilderActions data-host-save>Save</button></vf-builder>`
 })
 class HostWithActions {
