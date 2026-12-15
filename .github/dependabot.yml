@@ -9,7 +9,7 @@ updates:
     ignore:
       - dependency-name: "*"
         update-types: ["version-update:semver-major"]
-      # Angular 20 needs zone.js 0.15 and its own CLI and devkit; these move with a planned Angular upgrade.
+      # zone.js, the CLI and the devkit belong to an Angular version; these move with a planned Angular upgrade.
       - dependency-name: "zone.js"
         update-types: ["version-update:semver-minor"]
       - dependency-name: "@angular/*"

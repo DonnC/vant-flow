@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, DoCheck, EventEmitter, Input, Output, forwardRef, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, DoCheck, EventEmitter, Input, Output, forwardRef, inject, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { DocumentField, VfLinkDataSource, VfLinkRequestObserver, VfMediaHandler, VfMediaResolver, VfSecretHandler } from '../models/document.model';
@@ -35,6 +35,7 @@ const LABELLED_TYPES = new Set(['Data', 'Int', 'Float', 'Text', 'Select', 'Date'
   ],
   providers: [{ provide: VF_FIELD_HOST, useExisting: forwardRef(() => VfField) }],
   templateUrl: './form-field.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './form-field.component.css'
 })
 export class VfField implements DoCheck, VfFieldHost {

@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { VfBuilderState } from '../../../services/builder-state.service';
@@ -11,6 +11,7 @@ import { VfEyebrow } from '../../shared/eyebrow.component';
   standalone: true,
   imports: [CommonModule, FormsModule, VfUiPrimitivesModule, VfEyebrow],
   host: { style: 'display: contents' },
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './step-panel.component.html'
 })
 export class VfStepPanel {

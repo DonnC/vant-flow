@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 
 interface RelativeChoice { value: string; label: string }
@@ -20,6 +20,7 @@ const PICKER_TYPES: Record<string, string> = { Date: 'date', Datetime: 'datetime
   selector: 'vf-default-value-input',
   standalone: true,
   imports: [FormsModule],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     @if (relativeChoices.length) {
       <div class="flex flex-col gap-1.5">

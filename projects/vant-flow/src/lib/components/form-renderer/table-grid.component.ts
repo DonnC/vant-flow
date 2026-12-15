@@ -1,4 +1,4 @@
-import { Component, ElementRef, EventEmitter, Input, OnChanges, Output, QueryList, SimpleChanges, ViewChild, ViewChildren, inject } from '@angular/core';
+import { Component, ElementRef, EventEmitter, Input, OnChanges, Output, QueryList, SimpleChanges, ViewChild, ViewChildren, inject, ChangeDetectionStrategy } from '@angular/core';
 import { DocumentField, TableColumnDef, VfLinkDataSource, VfLinkRequestObserver, VfMediaHandler, VfMediaResolver, VfSecretHandler } from '../../models/document.model';
 import { VfFormContext } from '../../services/form-context';
 import { VfField } from '../form-field.component';
@@ -25,6 +25,7 @@ const DIALOG_TYPES = ['Text', 'Text Editor', 'Attach', 'Signature', 'Datetime', 
   standalone: true,
   imports: [VfField, VfIconButton],
   templateUrl: './table-grid.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styles: [`
     @media print {
       .overflow-x-auto { overflow: visible !important; }

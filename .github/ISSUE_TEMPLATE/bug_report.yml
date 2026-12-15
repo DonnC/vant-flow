@@ -7,7 +7,7 @@ body:
     attributes:
       label: Version
       description: vant-flow and Angular versions.
-      placeholder: "vant-flow 1.2.0, Angular 20.3"
+      placeholder: "vant-flow 5.0.0, Angular 22.3"
     validations:
       required: true
   - type: dropdown

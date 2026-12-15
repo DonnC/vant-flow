@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, effect, ElementRef, EventEmitter, HostBinding, inject, Input, NgZone, OnChanges, OnDestroy, OnInit, Output, QueryList, SimpleChanges, ViewChildren } from '@angular/core';
+import { AfterViewInit, Component, effect, ElementRef, EventEmitter, HostBinding, inject, Input, NgZone, OnChanges, OnDestroy, OnInit, Output, QueryList, SimpleChanges, ViewChildren, ChangeDetectionStrategy, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { DEFAULT_FORM_ACTIONS, DocumentDefinition, DocumentField, DocumentSection, VfButtonActionContext, VfLinkDataSource, VfLinkRequestObserver, VfMediaHandler, VfMediaResolver, VfRendererButtonEvent, VfRendererChangeEvent, VfSecretHandler } from '../../models/document.model';
@@ -17,15 +17,15 @@ import {
   columnFields, introClass, isTableField, matchesPattern, packFormData, printForm, rowPromptFields, syncButtonOverride, syncFieldOverride, wideTables,
   headerSubtitle, allowsAction, showsReadonlyOverlay,
 } from './renderer-support';
-import { VfIconButton } from '../shared/icon-button.component';
 import { VfSectionShell } from '../shared/section-shell.component';
 
 @Component({
   selector: 'vf-renderer',
   standalone: true,
-  imports: [CommonModule, FormsModule, VfField, VfTableGrid, VfUiPrimitivesModule, VfAlertBox, VfSectionNavigation, VfIconButton, VfSectionShell],
+  imports: [CommonModule, FormsModule, VfField, VfTableGrid, VfUiPrimitivesModule, VfAlertBox, VfSectionNavigation, VfSectionShell],
   providers: [VfFormContext],
   templateUrl: './form-renderer.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './form-renderer.component.css'
 })
 export class VfRenderer implements OnInit, OnChanges, OnDestroy, AfterViewInit {
@@ -91,7 +91,10 @@ export class VfRenderer implements OnInit, OnChanges, OnDestroy, AfterViewInit {
   private appliedDisabledActionButtons = new Set<string>();
   private appliedHiddenActionButtons = new Set<string>();
 
-  activeSectionId: string | null = null;
+  /** A signal, because scrolling changes it outside change detection and the host page may be OnPush. */
+  private readonly activeSection = signal<string | null>(null);
+  get activeSectionId() { return this.activeSection(); }
+  set activeSectionId(id: string | null) { this.activeSection.set(id); }
 
   get allSections(): DocumentSection[] {
     if (this.document?.is_stepper && this.document.steps) {

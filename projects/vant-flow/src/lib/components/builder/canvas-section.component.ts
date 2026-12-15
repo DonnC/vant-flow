@@ -1,4 +1,4 @@
-import { Component, Input, computed, inject, signal } from '@angular/core';
+import { Component, Input, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { DragDropModule } from '@angular/cdk/drag-drop';
@@ -13,6 +13,7 @@ import { VfIconButton } from '../shared/icon-button.component';
   selector: 'vf-canvas-section',
   standalone: true,
   imports: [CommonModule, FormsModule, DragDropModule, VfCanvasColumn, VfUiPrimitivesModule, VfIconButton],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <div 
       (click)="selectSection($event)"

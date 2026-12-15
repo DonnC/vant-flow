@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { VfSecretContext, VfSecretState } from '../../models/document.model';
 import { toSecretFormValue } from '../../secret-field';
@@ -13,6 +13,7 @@ import { VF_FIELD_HOST } from './field-host';
   selector: 'vf-secret-field',
   standalone: true,
   imports: [FormsModule, VfIconButton],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     @if (host.secretHandler) {
       @if (state && !editing) {

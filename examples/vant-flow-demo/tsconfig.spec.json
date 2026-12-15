@@ -12,5 +12,13 @@
     "src/**/*.d.ts",
     "../../examples/vant-flow-demo/src/**/*.spec.ts",
     "../../examples/vant-flow-demo/src/**/*.d.ts"
-  ]
+  ],
+  "angularCompilerOptions": {
+    "extendedDiagnostics": {
+      "checks": {
+        "nullishCoalescingNotNullable": "suppress",
+        "optionalChainNotNullable": "suppress"
+      }
+    }
+  }
 }

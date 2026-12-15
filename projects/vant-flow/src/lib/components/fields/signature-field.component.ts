@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, DoCheck, ElementRef, ViewChild, inject } from '@angular/core';
+import { AfterViewInit, Component, DoCheck, ElementRef, ViewChild, inject, ChangeDetectionStrategy } from '@angular/core';
 import { VfIconButton } from '../shared/icon-button.component';
 import { VF_FIELD_HOST } from './field-host';
 import { VfMediaWarning } from './media-warning.component';
@@ -8,6 +8,7 @@ import { VfMediaWarning } from './media-warning.component';
   selector: 'vf-signature-field',
   standalone: true,
   imports: [VfIconButton, VfMediaWarning],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     @if (host.compact) {
       <div class="flex items-center gap-1.5 py-1 px-2 rounded bg-vf-neutral-50 border border-vf-neutral-200 w-fit cursor-pointer"

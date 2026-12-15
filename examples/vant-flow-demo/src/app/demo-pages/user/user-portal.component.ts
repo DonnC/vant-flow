@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink, Router } from '@angular/router';
 import { MockStorageService } from '../../core/services/mock-storage.service';
@@ -8,6 +8,7 @@ import { AiFormService } from '../../core/services/ai-form.service';
   selector: 'app-user-portal',
   standalone: true,
   imports: [CommonModule, RouterLink],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <div class="min-h-screen bg-zinc-50 flex flex-col">
       <!-- Sophisticated Client Header -->

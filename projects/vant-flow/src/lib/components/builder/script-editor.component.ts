@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { MonacoEditorModule } from 'ngx-monaco-editor-v2';
@@ -105,6 +105,7 @@ const FRM_METHOD_COMPLETIONS = [
       </div>
     </div>
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styles: [`
     :host { display: block; height: 100%; }
     ngx-monaco-editor { height: 100%; }
@@ -143,7 +144,7 @@ export class VfScriptEditor {
     automaticLayout: true,
     scrollBeyondLastLine: false,
     padding: { top: 16 },
-    renderLineHighlight: 'all',
+    renderLineHighlight: 'all' as const,
     bracketPairColorization: { enabled: true },
     formatOnPaste: true,
     formatOnType: true,

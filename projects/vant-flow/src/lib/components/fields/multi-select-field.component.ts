@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, ElementRef, HostListener, ViewChild, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, ElementRef, HostListener, ViewChild, inject, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { VfSelectOption, parseSelectOptions, toMultiSelectValue } from '../../utils/field-options';
@@ -11,6 +11,7 @@ type VfMultiSelectOption = VfSelectOption & { selected: boolean };
   selector: 'vf-multi-select-field',
   standalone: true,
   imports: [CommonModule, FormsModule],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './multi-select-field.component.html'
 })
 export class VfMultiSelectField {

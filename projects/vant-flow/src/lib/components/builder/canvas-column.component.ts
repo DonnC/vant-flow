@@ -1,4 +1,4 @@
-import { Component, Input, inject } from '@angular/core';
+import { Component, Input, inject, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { DragDropModule, CdkDropList, CdkDrag, CdkDragDrop, transferArrayItem, moveItemInArray } from '@angular/cdk/drag-drop';
 import { DocumentField, FieldType, DocumentColumn, DocumentSection } from '../../models/document.model';
@@ -10,6 +10,7 @@ import { VfIconButton } from '../shared/icon-button.component';
   selector: 'vf-canvas-column',
   standalone: true,
   imports: [CommonModule, DragDropModule, VfIconButton],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <div
       cdkDropList

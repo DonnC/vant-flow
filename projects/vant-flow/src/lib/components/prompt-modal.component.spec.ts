@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClient, withXhr } from '@angular/common/http';
 import { VfPromptModal } from './prompt-modal.component';
 import { By } from '@angular/platform-browser';
 import { VfFormContext } from '../services/form-context';
@@ -7,7 +7,7 @@ import { VfAttachField } from './fields/attach-field.component';
 
 describe('Prompt media integration', () => {
   it('passes the owning form context to media uploads in a table-row prompt', async () => {
-    await TestBed.configureTestingModule({ imports: [VfPromptModal], providers: [provideHttpClient()] }).compileComponents();
+    await TestBed.configureTestingModule({ imports: [VfPromptModal], providers: [provideHttpClient(withXhr())] }).compileComponents();
     const fixture = TestBed.createComponent(VfPromptModal);
     const frm = {} as VfFormContext;
     const handler = jasmine.createSpy('mediaHandler').and.resolveTo({ name: 'photo.png', fileId: 'stored' });

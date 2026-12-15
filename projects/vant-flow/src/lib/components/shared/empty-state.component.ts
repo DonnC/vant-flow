@@ -1,11 +1,12 @@
 import { CommonModule } from '@angular/common';
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy } from '@angular/core';
 import { VfDashedAction } from './dashed-action.component';
 
 @Component({
   selector: 'vf-empty-state',
   standalone: true,
   imports: [CommonModule, VfDashedAction],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <div class="h-full flex flex-col items-center justify-center text-center">
       <div class="w-20 h-20 rounded-2xl bg-vf-surface border-2 border-dashed border-vf-neutral-200 flex items-center justify-center mb-4 shadow-sm">

@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { VfUtilityService } from '../../services/app-utility.service';
 
@@ -6,6 +6,7 @@ import { VfUtilityService } from '../../services/app-utility.service';
   selector: 'vf-toast-outlet',
   standalone: true,
   imports: [CommonModule],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <div class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 items-end">
       @for (toast of app.toasts(); track toast.id) {

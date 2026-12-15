@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy } from '@angular/core';
 
 export interface VfChoiceOption<T = string> {
   value: T;
@@ -11,6 +11,7 @@ export interface VfChoiceOption<T = string> {
   selector: 'vf-choice-group',
   standalone: true,
   imports: [CommonModule],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <div
       class="grid gap-1.5"

@@ -1,4 +1,4 @@
-import { Component, computed, inject, HostListener, OnInit, OnChanges, OnDestroy, SimpleChanges, signal, effect, untracked, Input, Output, EventEmitter } from '@angular/core';
+import { Component, computed, inject, HostListener, OnInit, OnChanges, OnDestroy, SimpleChanges, signal, effect, untracked, Input, Output, EventEmitter, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { CdkDrag, CdkDropList, DragDropModule } from '@angular/cdk/drag-drop';
@@ -15,7 +15,6 @@ import { VfCustomizationConflict, VfCustomizeConfig, VfFormCustomization } from 
 import { VfUiPrimitivesModule } from '../../ui/ui-primitives.module';
 import { VfDashedAction } from '../shared/dashed-action.component';
 import { VfEmptyState } from '../shared/empty-state.component';
-import { VfEyebrow } from '../shared/eyebrow.component';
 import { VfIconButton } from '../shared/icon-button.component';
 import { VfTopSheet } from '../shared/top-sheet.component';
 
@@ -29,8 +28,9 @@ type RightTab = 'properties' | 'script';
     CommonModule, FormsModule, DragDropModule,
     VfPalette, VfCanvasSection, VfPropertyEditor,
     VfScriptEditor, VfBuilderPreview, VfUiPrimitivesModule,
-    VfDashedAction, VfEmptyState, VfEyebrow, VfIconButton, VfTopSheet
+    VfDashedAction, VfEmptyState, VfIconButton, VfTopSheet
   ],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './builder-container.component.html'
 })
 export class VfBuilder implements OnInit, OnChanges, OnDestroy {

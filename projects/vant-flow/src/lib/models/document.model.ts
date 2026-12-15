@@ -141,6 +141,8 @@ export interface TableColumnDef {
   unique?: boolean;
   virtual?: boolean;
   attach_config?: VfAttachFieldConfig;
+  /** Link columns: where options come from, as on a Link field. */
+  link_config?: VfLinkFieldConfig;
 }
 
 export interface DocumentField {

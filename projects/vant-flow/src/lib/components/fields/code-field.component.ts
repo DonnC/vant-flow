@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MonacoEditorModule, NGX_MONACO_EDITOR_CONFIG } from 'ngx-monaco-editor-v2';
 import { canFormatCode, codeLanguage, isValidCode } from '../../utils/field-options';
@@ -13,6 +13,7 @@ const PADDING = 18;
   selector: 'vf-code-field',
   standalone: true,
   imports: [FormsModule, MonacoEditorModule, VfIconButton],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     @if (host.compact) {
       <div class="vf-control cursor-pointer truncate font-mono text-[11px]" (click)="host.onInputClick($event)">{{ host.value || host.placeholder }}</div>

@@ -1,4 +1,4 @@
-import { Component, computed, signal } from '@angular/core';
+import { Component, computed, signal, ChangeDetectionStrategy } from '@angular/core';
 import { composeForm, DocumentDefinition, VfBuilder, VfCustomizeConfig, VfFormCustomization, VfRenderer, VfToastOutlet } from 'vant-flow';
 import example from '../../../../../data/examples/example-form-customization.json';
 
@@ -41,6 +41,7 @@ const INITIAL = example.customizations as unknown as VfFormCustomization[];
       </main>
     </div><vf-toast-outlet></vf-toast-outlet>
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styles: [`
     :host{display:block;min-height:100vh;background:#f6f7fa;color:#252735;font:13px/1.5 -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}
     button{font:inherit;cursor:pointer}button:focus-visible,a:focus-visible{outline:2px solid #4f46e5;outline-offset:3px}
