@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- The row editor of a table keeps a column's `link_config` and `attach_config`: a Link column there searches like it does elsewhere, and an Attach column keeps its file limits. `TableColumnDef` now types `link_config`.
+
 ## 1.8.0 - 2026-12-14
 
 ### Added
