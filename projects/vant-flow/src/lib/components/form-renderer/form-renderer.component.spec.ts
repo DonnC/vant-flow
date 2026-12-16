@@ -582,6 +582,25 @@ describe('VfRenderer', () => {
             expect(component.formData['tags']).toEqual(['x']);
         });
 
+        it('rejects values the options do not offer, in fields and rows, unless the field is read-only', () => {
+            component.document = doc([
+                { id: 'a', fieldtype: 'Select', fieldname: 'status', label: 'Status', options: 'Todo\nDone' },
+                { id: 'b', fieldtype: 'ChildTable', fieldname: 'parts', label: 'Parts', table_fields: [
+                    { id: 'c', fieldtype: 'Select', fieldname: 'state', label: 'State', options: 'Todo\nDone' }] }
+            ]);
+            let locked = false;
+            mockFormContext.getFieldSignal.mockImplementation((fn: string, prop: string) => signal(prop === 'read_only' && locked));
+            fixture.detectChanges();
+            component.formData = { status: 'Open', parts: [{ state: 'Open' }] };
+            expect(component.validateForm()).toBe(false);
+            expect(component.validationErrors).toEqual(['status', 'parts.state']);
+            locked = true;
+            expect(component.validateForm()).toBe(true);
+            locked = false;
+            component.formData = { status: 'Done', parts: [{ state: 'Todo' }] };
+            expect(component.validateForm()).toBe(true);
+        });
+
         it('rejects an empty mandatory MultiSelect and invalid JSON in a Code field', () => {
             component.document = doc([
                 { id: 'a', fieldtype: 'MultiSelect', fieldname: 'channels', label: 'Channels', options: 'email', mandatory: true },

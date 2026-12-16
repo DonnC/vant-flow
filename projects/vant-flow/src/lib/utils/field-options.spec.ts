@@ -1,6 +1,15 @@
-import { canFormatCode, codeLanguage, isChecked, isValidCode, parseSelectOptions, selectOptionLabel, toMultiSelectValue } from './field-options';
+import { canFormatCode, codeLanguage, hasUnknownChoice, isChecked, isValidCode, parseSelectOptions, selectOptionLabel, toMultiSelectValue } from './field-options';
 
 describe('field options', () => {
+  it('finds values the options do not offer', () => {
+    expect(hasUnknownChoice('Select', 'Todo\nDone', 'Open')).toBe(true);
+    expect(hasUnknownChoice('Select', 'todo | To do', 'todo')).toBe(false);
+    expect(hasUnknownChoice('Select', 'Todo', '')).toBe(false);
+    expect(hasUnknownChoice('Select', '', 'Anything')).toBe(false);
+    expect(hasUnknownChoice('MultiSelect', 'red\nblue', ['red', 'green'])).toBe(true);
+    expect(hasUnknownChoice('Data', 'Todo', 'Open')).toBe(false);
+  });
+
   it('reads plain and labelled options', () => {
     expect(parseSelectOptions('open\nin_review | In review\n\nclosed|Closed | done\nopen | Again')).toEqual([
       { value: 'open', label: 'open' },

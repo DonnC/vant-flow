@@ -4,7 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { DocumentField, VfLinkDataSource, VfLinkRequestObserver, VfMediaHandler, VfMediaResolver, VfSecretHandler } from '../models/document.model';
 import { VfFormContext } from '../services/form-context';
 import { getRegexPresetOption, resolveRegexPattern } from '../utils/regex-presets';
-import { VfSelectOption, codeLanguage, isValidCode, parseSelectOptions, toMultiSelectValue } from '../utils/field-options';
+import { VfSelectOption, codeLanguage, hasUnknownChoice, isValidCode, parseSelectOptions, toMultiSelectValue } from '../utils/field-options';
 import { VfUiPrimitivesModule } from '../ui/ui-primitives.module';
 import { VfAttachField } from './fields/attach-field.component';
 import { VfCodeField } from './fields/code-field.component';
@@ -225,6 +225,7 @@ export class VfField implements DoCheck, VfFieldHost {
       : this.value === undefined || this.value === null || String(this.value).trim() === '';
     if (this.isMandatory && empty) return false;
     if (this.field.fieldtype === 'Code' && !isValidCode(codeLanguage(this.fieldOptions), this.value)) return false;
+    if (!this.disabled && hasUnknownChoice(this.field.fieldtype, this.fieldOptions, this.value)) return false;
     if (this.field.fieldtype === 'Color' && !empty && !VF_COLOR_PATTERN.test(String(this.value))) return false;
     return !this.isInvalidByRegex();
   }

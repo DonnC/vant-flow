@@ -5,6 +5,7 @@
 ### Changed
 
 - **Breaking:** hosts that compile Vant Flow's templates with Tailwind need Tailwind CSS 4. Import `vant-flow/theme/tailwind.css` after `tailwindcss` and use `provideVfFlow({ injectTheme: false })`. It replaces `vant-flow/theme/tailwind-preset.cjs`. Hosts without Tailwind need no change.
+- A form marks a Select or MultiSelect, also in a table row, whose value is not one of its options, and does not submit until it is changed. Fields without options and read-only fields are not checked.
 - Vant Flow no longer uses zones. It works the same in hosts with and without zone.js.
 
 ### Fixed
