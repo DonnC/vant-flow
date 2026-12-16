@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, ElementRef, EventEmitter, HostListener, inject, Input, NgZone, OnChanges, OnDestroy, Output, signal, ViewChild, ChangeDetectionStrategy } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, EventEmitter, HostListener, inject, Input, OnChanges, OnDestroy, Output, signal, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 
 /** Internal anchor navigation. Container width, rather than screen width, determines overflow. */
 @Component({
@@ -77,7 +77,6 @@ export class VfSectionNavigation implements AfterViewInit, OnChanges, OnDestroy 
   private static sequence = 0;
   readonly menuId = `vf-section-links-${++VfSectionNavigation.sequence}`;
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
-  private readonly zone = inject(NgZone);
   private resize?: ResizeObserver;
   private frame = 0;
   private ready = false;
@@ -92,14 +91,12 @@ export class VfSectionNavigation implements AfterViewInit, OnChanges, OnDestroy 
   }
   ngAfterViewInit() {
     this.ready = true;
-    this.zone.runOutsideAngular(() => {
-      if (typeof ResizeObserver !== 'undefined') {
-        this.resize = new ResizeObserver(() => this.scheduleMeasure());
-        this.resize.observe(this.host.nativeElement);
-        const measure = this.host.nativeElement.querySelector('.measure');
-        if (measure) this.resize.observe(measure);
-      }
-    });
+    if (typeof ResizeObserver !== 'undefined') {
+      this.resize = new ResizeObserver(() => this.scheduleMeasure());
+      this.resize.observe(this.host.nativeElement);
+      const measure = this.host.nativeElement.querySelector('.measure');
+      if (measure) this.resize.observe(measure);
+    }
     this.scheduleMeasure();
   }
   ngOnChanges() {
@@ -109,9 +106,7 @@ export class VfSectionNavigation implements AfterViewInit, OnChanges, OnDestroy 
   }
   private scheduleMeasure() {
     if (!this.ready || this.frame) return;
-    this.zone.runOutsideAngular(() => {
-      this.frame = requestAnimationFrame(() => { this.frame = 0; this.measure(); });
-    });
+    this.frame = requestAnimationFrame(() => { this.frame = 0; this.measure(); });
   }
   /** Measures real labels, reserving enough room for the overflow control. */
   measure() {
@@ -136,7 +131,7 @@ export class VfSectionNavigation implements AfterViewInit, OnChanges, OnDestroy 
       }
     }
     if (count !== this.visibleCount() || compact !== this.compact()) {
-      this.zone.run(() => { this.visibleCount.set(count); this.compact.set(compact); this.open.set(false); });
+      this.visibleCount.set(count); this.compact.set(compact); this.open.set(false);
     }
   }
   follow(event: MouseEvent, id: string) {

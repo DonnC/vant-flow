@@ -59,7 +59,7 @@ const FRM_METHOD_COMPLETIONS = [
         </div>
         <div class="flex items-center gap-3">
           <span class="text-[10px] text-vf-neutral-600 font-mono">JS / Monaco</span>
-          <span class="px-1.5 py-0.5 rounded border border-vf-neutral-700 bg-vf-neutral-800 text-vf-neutral-500 font-mono text-[9px]">v1.2.0</span>
+          <span class="px-1.5 py-0.5 rounded-sm border border-vf-neutral-700 bg-vf-neutral-800 text-vf-neutral-500 font-mono text-[9px]">v1.2.0</span>
         </div>
       </div>
 
@@ -87,7 +87,7 @@ const FRM_METHOD_COMPLETIONS = [
           <select 
             #snippetSelect
             (change)="insertSnippet(snippetSelect.value); snippetSelect.value = ''"
-            class="flex-1 bg-vf-neutral-800 border border-vf-neutral-700 text-vf-neutral-300 text-xs rounded-lg px-3 py-2 outline-none focus:border-vf-success-500/50 transition-all cursor-pointer">
+            class="flex-1 bg-vf-neutral-800 border border-vf-neutral-700 text-vf-neutral-300 text-xs rounded-lg px-3 py-2 outline-hidden focus:border-vf-success-500/50 transition-all cursor-pointer">
             <option value="" disabled selected>Search for a method...</option>
             @for (group of snippetGroups; track group.name) {
               <optgroup [label]="group.name">
@@ -109,8 +109,8 @@ const FRM_METHOD_COMPLETIONS = [
   styles: [`
     :host { display: block; height: 100%; }
     ngx-monaco-editor { height: 100%; }
-    select optgroup { @apply bg-vf-neutral-900 text-vf-neutral-500 font-bold uppercase tracking-wider text-[10px]; }
-    select option { @apply bg-vf-neutral-800 text-vf-neutral-300 py-2; }
+    select optgroup { background: rgb(var(--vf-neutral-900)); color: rgb(var(--vf-neutral-500)); font-size: 10px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; }
+    select option { padding-block: 0.5rem; background: rgb(var(--vf-neutral-800)); color: rgb(var(--vf-neutral-300)); }
   `]
 })
 export class VfScriptEditor {

@@ -28,10 +28,12 @@ describe('frm.set_value as hosts and scripts use it', () => {
   let fixture: ComponentFixture<VfRenderer>;
   let form: VfRenderer;
   let frm: VfFormContext;
-  let changes: Array<{ fieldname: string; data: Record<string, unknown> }>;
+  let changes: Array<{
+    fieldname: string;
+    data: Record<string, unknown>;
+  }>;
 
-  const field = (name: string): HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement =>
-    fixture.nativeElement.querySelector(`[data-vf-field="${name}"] input, [data-vf-field="${name}"] select, [data-vf-field="${name}"] textarea`);
+  const field = (name: string): HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement => fixture.nativeElement.querySelector(`[data-vf-field="${name}"] input, [data-vf-field="${name}"] select, [data-vf-field="${name}"] textarea`);
 
   afterEach(() => document.head.querySelectorAll(`style[${VF_THEME_STYLE_ATTRIBUTE}]`).forEach(style => style.remove()));
 
@@ -83,7 +85,7 @@ describe('frm.set_value as hosts and scripts use it', () => {
     expect((field('kickoff_at') as HTMLInputElement).value).toContain('2026-12-14');
     expect((field('head_count') as HTMLInputElement).value).toBe('5');
     expect((field('budget') as HTMLInputElement).value).toBe('1200.5');
-    expect((field('active') as HTMLInputElement).checked).toBeTrue();
+    expect((field('active') as HTMLInputElement).checked).toBe(true);
     expect(form.formData['active']).toBe(1);
     expect((field('status') as HTMLSelectElement).value).toBe('Closed');
     expect((field('notes') as HTMLTextAreaElement).value).toBe('Line one');

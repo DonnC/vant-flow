@@ -35,7 +35,7 @@
       <button (click)="updateSectionColumns(1)" 
         class="flex-1 py-1.5 text-xs font-medium rounded-md transition-all flex items-center justify-center gap-1.5"
         [class.bg-vf-surface]="section()!.columns_count === 1"
-        [class.shadow-sm]="section()!.columns_count === 1"
+        [class.shadow-xs]="section()!.columns_count === 1"
         [class.text-vf-primary-600]="section()!.columns_count === 1"
         [class.text-vf-neutral-500]="section()!.columns_count !== 1"
       >
@@ -45,7 +45,7 @@
       <button (click)="updateSectionColumns(2)" 
         class="flex-1 py-1.5 text-xs font-medium rounded-md transition-all flex items-center justify-center gap-1.5"
         [class.bg-vf-surface]="section()!.columns_count !== 1"
-        [class.shadow-sm]="section()!.columns_count !== 1"
+        [class.shadow-xs]="section()!.columns_count !== 1"
         [class.text-vf-primary-600]="section()!.columns_count !== 1"
         [class.text-vf-neutral-500]="section()!.columns_count === 1"
       >

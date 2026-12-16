@@ -9,12 +9,8 @@ updates:
     ignore:
       - dependency-name: "*"
         update-types: ["version-update:semver-major"]
-      # zone.js, the CLI and the devkit belong to an Angular version; these move with a planned Angular upgrade.
-      - dependency-name: "zone.js"
-        update-types: ["version-update:semver-minor"]
+      # These belong to an Angular version and move with a planned Angular upgrade.
       - dependency-name: "@angular/*"
-        update-types: ["version-update:semver-major"]
-      - dependency-name: "@angular-devkit/*"
         update-types: ["version-update:semver-major"]
       # monaco-editor is pre-1.0, so a minor version can break ngx-monaco-editor-v2.
       - dependency-name: "monaco-editor"

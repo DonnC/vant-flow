@@ -1,3 +1,4 @@
+import type { MockedObject } from "vitest";
 import { VfFormContext } from './form-context';
 import { VfUtilityService } from './app-utility.service';
 import { VfBuilderState } from './builder-state.service';
@@ -5,20 +6,20 @@ import { DocumentDefinition } from '../models/document.model';
 
 describe('VfFormContext', () => {
   let context: VfFormContext;
-  let appUtility: jasmine.SpyObj<VfUtilityService>;
+  let appUtility: MockedObject<VfUtilityService>;
   let state: VfBuilderState;
   let formData: Record<string, any>;
 
   beforeEach(() => {
-    appUtility = jasmine.createSpyObj<VfUtilityService>('VfUtilityService', [
-      'show_alert',
-      'confirm',
-      'prompt',
-      'call',
-      'freeze',
-      'unfreeze',
-      'scrollToTop'
-    ]);
+    appUtility = {
+      show_alert: vi.fn().mockName("VfUtilityService.show_alert"),
+      confirm: vi.fn().mockName("VfUtilityService.confirm"),
+      prompt: vi.fn().mockName("VfUtilityService.prompt"),
+      call: vi.fn().mockName("VfUtilityService.call"),
+      freeze: vi.fn().mockName("VfUtilityService.freeze"),
+      unfreeze: vi.fn().mockName("VfUtilityService.unfreeze"),
+      scrollToTop: vi.fn().mockName("VfUtilityService.scrollToTop")
+    } as unknown as MockedObject<VfUtilityService>;
     state = {} as VfBuilderState;
     context = new VfFormContext(appUtility, state);
     formData = {};
@@ -84,7 +85,7 @@ describe('VfFormContext', () => {
     context.set_df_property('items', 'hidden', true, 'attachment_col');
 
     const table = context.getFieldSignal('items', 'table_fields')();
-    expect(table?.[0].hidden).toBeTrue();
+    expect(table?.[0].hidden).toBe(true);
   });
 
   it('treats reqd as an alias of mandatory in set_df_property', () => {
@@ -104,7 +105,7 @@ describe('VfFormContext', () => {
     context.initialize(document, formData);
     context.set_df_property('restored_at', 'reqd', true);
 
-    expect(context.getFieldSignal('restored_at', 'mandatory')()).toBeTrue();
+    expect(context.getFieldSignal('restored_at', 'mandatory')()).toBe(true);
   });
 
   it('updates multiple fields at once through set_df_property', () => {
@@ -126,9 +127,9 @@ describe('VfFormContext', () => {
     context.initialize(document, formData);
     context.set_df_property(['reviewer_notes', 'finance_notes', 'approve_step'], 'read_only', true);
 
-    expect(context.getFieldSignal('reviewer_notes', 'read_only')()).toBeTrue();
-    expect(context.getFieldSignal('finance_notes', 'read_only')()).toBeTrue();
-    expect(context.getFieldSignal('approve_step', 'read_only')()).toBeTrue();
+    expect(context.getFieldSignal('reviewer_notes', 'read_only')()).toBe(true);
+    expect(context.getFieldSignal('finance_notes', 'read_only')()).toBe(true);
+    expect(context.getFieldSignal('approve_step', 'read_only')()).toBe(true);
   });
 
   it('updates multiple header buttons at once through set_button_property', () => {
@@ -145,28 +146,28 @@ describe('VfFormContext', () => {
     context.set_button_property(['submit', 'approve'], 'visible', false);
     context.set_button_property(['submit', 'approve'], 'disable_on_readonly', true);
 
-    expect(context.actionsConfig()?.submit?.visible).toBeFalse();
-    expect(context.actionsConfig()?.approve?.visible).toBeFalse();
-    expect(context.actionsConfig()?.submit?.disable_on_readonly).toBeTrue();
-    expect(context.actionsConfig()?.approve?.disable_on_readonly).toBeTrue();
+    expect(context.actionsConfig()?.submit?.visible).toBe(false);
+    expect(context.actionsConfig()?.approve?.visible).toBe(false);
+    expect(context.actionsConfig()?.submit?.disable_on_readonly).toBe(true);
+    expect(context.actionsConfig()?.approve?.disable_on_readonly).toBe(true);
   });
 
   it('exposes a validate API that can be delegated by the renderer', () => {
-    const validateSpy = jasmine.createSpy('validateSpy').and.returnValue(true);
-    const validateBaseSpy = jasmine.createSpy('validateBaseSpy').and.returnValue(true);
-    const validateStepSpy = jasmine.createSpy('validateStepSpy').and.returnValue(true);
+    const validateSpy = vi.fn().mockName('validateSpy').mockReturnValue(true);
+    const validateBaseSpy = vi.fn().mockName('validateBaseSpy').mockReturnValue(true);
+    const validateStepSpy = vi.fn().mockName('validateStepSpy').mockReturnValue(true);
 
     context.set_validation_handlers(validateSpy, validateBaseSpy, validateStepSpy);
 
-    expect(context.validate()).toBeTrue();
+    expect(context.validate()).toBe(true);
     expect(validateSpy).toHaveBeenCalledTimes(1);
 
     context.begin_validation_hook();
-    expect(context.validate()).toBeTrue();
+    expect(context.validate()).toBe(true);
     expect(validateBaseSpy).toHaveBeenCalledTimes(1);
     context.end_validation_hook();
 
-    expect(context.validate_step()).toBeTrue();
+    expect(context.validate_step()).toBe(true);
     expect(validateStepSpy).toHaveBeenCalledTimes(1);
   });
 
@@ -212,7 +213,7 @@ describe('VfFormContext', () => {
   });
 
   it('sets multiple values and triggers change handlers for each field', () => {
-    const changeSpy = jasmine.createSpy('changeSpy');
+    const changeSpy = vi.fn().mockName('changeSpy');
     context.initialize({ name: 'Value Form', sections: [] }, formData);
     context.on('first_name', changeSpy);
     context.on('age', changeSpy);
@@ -226,8 +227,8 @@ describe('VfFormContext', () => {
   });
 
   it('resets flat form fields to defaults and triggers refresh', () => {
-    const refreshSpy = jasmine.createSpy('refreshSpy');
-    const fieldSpy = jasmine.createSpy('fieldSpy');
+    const refreshSpy = vi.fn().mockName('refreshSpy');
+    const fieldSpy = vi.fn().mockName('fieldSpy');
     const document: DocumentDefinition = {
       name: 'Reset Form',
       sections: [{
@@ -259,7 +260,7 @@ describe('VfFormContext', () => {
     expect(formData['items']).toEqual([{ item: 'A' }]);
     expect(context.dynamicIntro()).toBeNull();
     expect(context.customButtons()).toEqual([]);
-    expect(context.isReadOnly()).toBeFalse();
+    expect(context.isReadOnly()).toBe(false);
     expect(refreshSpy).toHaveBeenCalled();
     expect(fieldSpy).toHaveBeenCalledTimes(3);
   });
@@ -318,7 +319,7 @@ describe('VfFormContext', () => {
 
     context.set_value('status', 'Approved');
 
-    expect(context.getFieldSignal('remarks', 'hidden')()).toBeTrue();
+    expect(context.getFieldSignal('remarks', 'hidden')()).toBe(true);
   });
 
   it('exposes runtime metadata to scripts during refresh and field events', () => {
@@ -356,7 +357,7 @@ describe('VfFormContext', () => {
     context.set_value('quality_score', 85);
 
     expect(formData['remarks']).toBe('Alice');
-    expect(context.getFieldSignal('remarks', 'hidden')()).toBeTrue();
+    expect(context.getFieldSignal('remarks', 'hidden')()).toBe(true);
   });
 
   it('updates link filters through frm.set_filter and bumps the refresh signal', () => {
@@ -394,7 +395,7 @@ describe('VfFormContext', () => {
   });
 
   it('returns prompt values so button scripts can await user input before continuing', async () => {
-    appUtility.prompt.and.resolveTo({ reason: 'Insufficient documents' });
+    appUtility.prompt.mockResolvedValue({ reason: 'Insufficient documents' });
 
     const values = await context.prompt([
       { id: 'field_1', fieldname: 'reason', fieldtype: 'Data', label: 'Reason' }
@@ -429,16 +430,16 @@ describe('VfFormContext', () => {
 
     context.initialize(document, formData);
 
-    expect(context.has_field('comment')).toBeTrue();
-    expect(context.has_field('missing_comment')).toBeFalse();
-    expect(context.has_field('items', 'reason')).toBeTrue();
-    expect(context.has_field('items', 'missing_reason')).toBeFalse();
-    expect(context.has_field('comment', 'reason')).toBeFalse();
-    expect(context.has_field(['comment', 'items'])).toBeTrue();
-    expect(context.has_field(['comment', 'missing_comment'])).toBeFalse();
-    expect(context.has_field(['comment', 'missing_comment'], { mode: 'any' })).toBeTrue();
-    expect(context.has_field([{ field: 'items', child: 'reason' }, 'comment'])).toBeTrue();
-    expect(context.has_field([{ field: 'items', child: 'missing_reason' }, 'missing_comment'], { mode: 'any' })).toBeFalse();
+    expect(context.has_field('comment')).toBe(true);
+    expect(context.has_field('missing_comment')).toBe(false);
+    expect(context.has_field('items', 'reason')).toBe(true);
+    expect(context.has_field('items', 'missing_reason')).toBe(false);
+    expect(context.has_field('comment', 'reason')).toBe(false);
+    expect(context.has_field(['comment', 'items'])).toBe(true);
+    expect(context.has_field(['comment', 'missing_comment'])).toBe(false);
+    expect(context.has_field(['comment', 'missing_comment'], { mode: 'any' })).toBe(true);
+    expect(context.has_field([{ field: 'items', child: 'reason' }, 'comment'])).toBe(true);
+    expect(context.has_field([{ field: 'items', child: 'missing_reason' }, 'missing_comment'], { mode: 'any' })).toBe(false);
   });
 
   it('gives new table rows their column defaults, with Today filled in, unless the row sets them', () => {
@@ -459,8 +460,7 @@ describe('VfFormContext', () => {
     const [first, second] = formData['lines'];
     expect(first.qty).toBe(1);
     expect(first.due).toMatch(/^\d{4}-\d{2}-\d{2}$/);
-    expect('note' in first).toBeFalse();
+    expect('note' in first).toBe(false);
     expect(second.qty).toBe(5);
   });
 });
-

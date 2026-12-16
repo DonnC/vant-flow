@@ -7,7 +7,7 @@ import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
   imports: [CommonModule],
   changeDetection: ChangeDetectionStrategy.Eager,
   template: `
-    <span class="inline-flex items-center rounded px-2 py-1 text-[10px] font-bold uppercase tracking-[0.2em]"
+    <span class="inline-flex items-center rounded-sm px-2 py-1 text-[10px] font-bold uppercase tracking-[0.2em]"
       [ngClass]="toneClass">
       {{ label }}
     </span>

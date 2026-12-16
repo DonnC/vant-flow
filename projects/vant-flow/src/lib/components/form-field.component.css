@@ -4,12 +4,17 @@
 .vf-value-actions { margin-top:-4px; margin-bottom:-4px; }
 /* Compact mode (for tables) */
 .field-group.compact .vf-control {
-  @apply bg-transparent border-0 focus:ring-0 focus:bg-vf-surface rounded hover:bg-vf-neutral-100/50 text-xs;
   min-height: 2.1rem;
-  box-shadow: none;
   padding: 0.35rem 0.5rem;
+  border-width: 0;
+  border-radius: 0.25rem;
+  background-color: transparent;
+  box-shadow: none;
+  font-size: 0.75rem;
   line-height: 1.1rem;
 }
+.field-group.compact .vf-control:hover { background-color: rgb(var(--vf-neutral-100) / 0.5); }
+.field-group.compact .vf-control:focus { background-color: rgb(var(--vf-surface)); box-shadow: none; }
 
 .field-group.compact select.vf-control {
   padding-right: 1.65rem;

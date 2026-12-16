@@ -240,3 +240,7 @@ select.vf-control {
 .vf-switch__thumb { width: 16px; height: 16px; border-radius: 999px; background-color: rgb(255 255 255); box-shadow: 0 1px 2px rgb(0 0 0 / 0.2); transition: transform 0.15s ease; }
 .vf-switch[aria-checked="true"] .vf-switch__thumb { transform: translateX(16px); }
 .vf-separator { height: 1px; width: 100%; background-color: rgb(var(--vf-neutral-200)); }
+
+/* Read-only forms take the mouse from fields. Long text must still scroll and be copied, and refuses typing itself. */
+.form-readonly .canvas-field :is(textarea, .vf-code) { pointer-events: auto; }
+:is(textarea, :has(textarea, .vf-code)) ~ .absolute.inset-0.bg-transparent.cursor-not-allowed { display: none; }

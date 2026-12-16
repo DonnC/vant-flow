@@ -16,7 +16,7 @@ import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
   changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <div class="h-screen bg-zinc-50 flex flex-col overflow-hidden">
-      <header class="h-14 bg-white border-b border-zinc-200 flex items-center px-6 gap-4 shrink-0 shadow-sm z-50">
+      <header class="h-14 bg-white border-b border-zinc-200 flex items-center px-6 gap-4 shrink-0 shadow-xs z-50">
         <a routerLink="/user" class="p-2 hover:bg-zinc-100 rounded-lg transition-colors">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
         </a>
@@ -91,7 +91,7 @@ import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
              <div #scrollContainer class="flex-1 overflow-y-auto p-6 space-y-6 bg-zinc-50/30 font-sans ui-custom-scrollbar scroll-smooth">
                 @for (msg of chatMessages(); track $index) {
                    <div class="flex gap-4 group" [class.flex-row-reverse]="msg.role === 'user'">
-                      <div class="w-8 h-8 rounded-full shrink-0 flex items-center justify-center shadow-sm" 
+                      <div class="w-8 h-8 rounded-full shrink-0 flex items-center justify-center shadow-xs" 
                            [class.bg-violet-100]="msg.role === 'model'" 
                            [class.bg-zinc-200]="msg.role === 'user'">
                          @if (msg.role === 'model') {
@@ -101,7 +101,7 @@ import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
                          }
                       </div>
                       <div class="max-w-[85%] flex flex-col items-start gap-1" [class.items-end]="msg.role === 'user'">
-                        <div class="rounded-2xl p-4 text-sm shadow-sm relative group/bubble"
+                        <div class="rounded-2xl p-4 text-sm shadow-xs relative group/bubble"
                              [ngClass]="{
                                'bg-white border border-zinc-200 text-zinc-700': msg.role === 'model',
                                'bg-violet-600 text-white': msg.role === 'user'
@@ -117,7 +117,7 @@ import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
                           
                           <!-- Copy Button - Relocated -->
                           <button (click)="copyToClipboard(msg.content)" 
-                                  class="p-1 rounded hover:bg-zinc-200 text-zinc-400 transition-colors"
+                                  class="p-1 rounded-sm hover:bg-zinc-200 text-zinc-400 transition-colors"
                                   [ngClass]="{ 'hover:bg-violet-100 text-violet-300': msg.role === 'user' }"
                                   title="Copy message">
                             <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
@@ -132,7 +132,7 @@ import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
                       <div class="w-8 h-8 rounded-full shrink-0 flex items-center justify-center bg-violet-100 animate-pulse">
                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-violet-600"><path d="M12 2a2 2 0 0 1 2 2c0 1.1-.9 2-2 2s-2-.9-2-2a2 2 0 0 1 2-2"/><path d="M3 8v4c0 1.1.9 2 2 2h3v6c0 1.1.9 2 2 2h4c1.1 0 2-.9 2-2v-6h3c1.1 0 2-.9 2-2V8"/><path d="M9 14v4"/><path d="M15 14v4"/></svg>
                       </div>
-                      <div class="bg-white border border-zinc-200 rounded-2xl p-4 shadow-sm flex items-center gap-1.5 h-[52px]">
+                      <div class="bg-white border border-zinc-200 rounded-2xl p-4 shadow-xs flex items-center gap-1.5 h-[52px]">
                          <div class="w-1.5 h-1.5 bg-violet-400 rounded-full animate-bounce [animation-delay:-0.3s]"></div>
                          <div class="w-1.5 h-1.5 bg-violet-400 rounded-full animate-bounce [animation-delay:-0.15s]"></div>
                          <div class="w-1.5 h-1.5 bg-violet-400 rounded-full animate-bounce"></div>
@@ -147,7 +147,7 @@ import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
                   <textarea [(ngModel)]="chatInput" 
                             (keydown.enter)="handleEnter($event)"
                             (input)="adjustHeight($event)"
-                            class="flex-1 bg-transparent border-none text-sm text-zinc-800 p-2.5 focus:outline-none resize-none min-h-[44px] max-h-[200px] ui-custom-scrollbar leading-relaxed"
+                            class="flex-1 bg-transparent border-none text-sm text-zinc-800 p-2.5 focus:outline-hidden resize-none min-h-[44px] max-h-[200px] ui-custom-scrollbar leading-relaxed"
                             placeholder="Type a message or Shift+Enter for newline..."></textarea>
                   <button (click)="sendMessage()" 
                           [disabled]="!chatInput.trim() || isAiTyping()"

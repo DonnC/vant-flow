@@ -96,6 +96,13 @@ Add Monaco's assets and Quill's stylesheet to your application's existing `angul
 
 `provideVfFlow()` installs the default Vant theme. You do not need Tailwind in the host application for the default styling.
 
+On Tailwind CSS 4, import Vant Flow's theme in your stylesheet and turn the installed one off with `provideVfFlow({ injectTheme: false })`. Vant's colours become utilities such as `bg-vf-primary-600`, and your own classes win over Vant's.
+
+```css
+@import "tailwindcss";
+@import "vant-flow/theme/tailwind.css";
+```
+
 ### 3. Render a form
 
 ```ts

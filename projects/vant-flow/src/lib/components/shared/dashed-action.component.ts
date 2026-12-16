@@ -10,7 +10,7 @@ import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy } from 
     <button
       type="button"
       (click)="pressed.emit()"
-      class="inline-flex items-center justify-center gap-2 rounded-xl border border-dashed transition-all shadow-sm"
+      class="inline-flex items-center justify-center gap-2 rounded-xl border border-dashed transition-all shadow-xs"
       [ngClass]="className">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" [attr.stroke-width]="iconStroke">
         <line x1="12" y1="5" x2="12" y2="19"></line>

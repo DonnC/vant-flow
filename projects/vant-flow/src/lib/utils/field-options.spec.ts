@@ -29,12 +29,12 @@ describe('field options', () => {
   it('checks Code languages', () => {
     expect(codeLanguage(' JSON ')).toBe('json');
     expect(codeLanguage('')).toBe('plaintext');
-    expect(canFormatCode('json')).toBeTrue();
-    expect(canFormatCode('python')).toBeFalse();
-    expect(isValidCode('json', '[["status", "=", "Open"]]')).toBeTrue();
-    expect(isValidCode('json', '[["status", "=" "Open"]]')).toBeFalse();
-    expect(isValidCode('json', '  ')).toBeTrue();
-    expect(isValidCode('python', 'def (')).toBeTrue();
+    expect(canFormatCode('json')).toBe(true);
+    expect(canFormatCode('python')).toBe(false);
+    expect(isValidCode('json', '[["status", "=", "Open"]]')).toBe(true);
+    expect(isValidCode('json', '[["status", "=" "Open"]]')).toBe(false);
+    expect(isValidCode('json', '  ')).toBe(true);
+    expect(isValidCode('python', 'def (')).toBe(true);
   });
 
   it('reads Check values and defaults', () => {

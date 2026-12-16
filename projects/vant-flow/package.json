@@ -53,8 +53,8 @@
     "./theme/components.css": {
       "default": "./theme/components.css"
     },
-    "./theme/tailwind-preset.cjs": {
-      "default": "./theme/tailwind-preset.cjs"
+    "./theme/tailwind.css": {
+      "default": "./theme/tailwind.css"
     }
   },
   "sideEffects": [

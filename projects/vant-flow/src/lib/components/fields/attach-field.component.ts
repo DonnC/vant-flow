@@ -100,6 +100,7 @@ export class VfAttachField implements DoCheck {
     event?.stopPropagation();
     if (this.host.disabled || !this.cameraCaptureEnabled) return;
     const ready = await this.camera.prepare(this.cameraCaptureMode, message => this.host.ctx?.msgprint(message, 'warning'));
+    this.host.markForCheck();
     if (ready) this.cameraInputRef?.nativeElement.click();
   }
 

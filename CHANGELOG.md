@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+### Changed
+
+- **Breaking:** hosts that compile Vant Flow's templates with Tailwind need Tailwind CSS 4. Import `vant-flow/theme/tailwind.css` after `tailwindcss` and use `provideVfFlow({ injectTheme: false })`. It replaces `vant-flow/theme/tailwind-preset.cjs`. Hosts without Tailwind need no change.
+- Vant Flow no longer uses zones. It works the same in hosts with and without zone.js.
+
+### Fixed
+
+- Without zone.js, values set with `frm.set_value` from a timer or a server answer, and errors found by validation started from code, show at once.
+- The camera message of an Attach field appears as soon as the browser refuses or grants access.
+- Long text, Code and JSON in a read-only form can be scrolled and copied.
+
 ## 5.1.0 - 2026-12-16
 
 ### Added

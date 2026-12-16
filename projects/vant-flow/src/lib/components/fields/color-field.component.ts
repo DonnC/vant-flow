@@ -33,7 +33,11 @@ export const VF_COLOR_PATTERN = /^#[0-9A-Fa-f]{6}$/;
   `,
   styles: [`
     .vf-color-swatch {
-      @apply relative shrink-0 cursor-pointer rounded-lg border border-vf-neutral-200;
+      position: relative;
+      flex-shrink: 0;
+      border: 1px solid rgb(var(--vf-neutral-200));
+      border-radius: 0.5rem;
+      cursor: pointer;
       height: var(--vf-control-height);
       width: var(--vf-control-height);
     }

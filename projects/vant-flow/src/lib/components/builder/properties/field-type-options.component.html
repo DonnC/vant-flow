@@ -36,7 +36,7 @@
     <label class="flex items-start gap-3 cursor-pointer">
       <input
         type="checkbox"
-        class="mt-0.5 h-4 w-4 rounded border-vf-neutral-300 text-vf-primary-600 focus:ring-vf-primary-500"
+        class="mt-0.5 h-4 w-4 rounded-sm border-vf-neutral-300 text-vf-primary-600 focus:ring-vf-primary-500"
         [ngModel]="!!field()!.attach_config?.enable_capture"
         (ngModelChange)="edits.updateAttachConfig({ enable_capture: $event })">
       <span class="space-y-1">
@@ -148,27 +148,27 @@
 <!-- Table Column Configurator (only for Table) -->
 @if (['Table', 'JSONTable'].includes(field()!.fieldtype)) {
   <div class="vf-separator"></div>
-  <details class="group/table-main border border-vf-neutral-200 rounded-lg overflow-hidden shadow-sm" open>
+  <details class="group/table-main border border-vf-neutral-200 rounded-lg overflow-hidden shadow-xs" open>
     <summary class="flex items-center justify-between px-3 py-2 bg-vf-neutral-50 cursor-pointer hover:bg-vf-neutral-100 transition-colors list-none">
       <span class="text-xs font-black text-vf-neutral-500 uppercase tracking-tighter">{{ field()!.fieldtype === 'JSONTable' ? 'JSON Table Columns' : 'Table Columns' }} ({{ field()!.table_fields?.length || 0 }})</span>
       <div class="flex items-center gap-2">
         <button (click)="$event.preventDefault(); $event.stopPropagation(); state.addTableColumn(field()!.id)" 
-                class="text-[9px] font-bold text-vf-primary-600 bg-vf-primary-50 px-1.5 py-0.5 rounded hover:bg-vf-primary-100 border border-vf-primary-100/50">+ Add Column</button>
+                class="text-[9px] font-bold text-vf-primary-600 bg-vf-primary-50 px-1.5 py-0.5 rounded-sm hover:bg-vf-primary-100 border border-vf-primary-100/50">+ Add Column</button>
         <svg class="w-3.5 h-3.5 text-vf-neutral-400 group-open/table-main:rotate-180 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path d="M19 9l-7 7-7-7" /></svg>
       </div>
     </summary>
 
     <div class="p-2 bg-vf-surface space-y-1.5">
       @for (col of field()!.table_fields; track col.id) {
-        <details class="group/col border border-vf-neutral-100 rounded-md overflow-hidden shadow-sm">
+        <details class="group/col border border-vf-neutral-100 rounded-md overflow-hidden shadow-xs">
           <summary class="flex items-center justify-between px-2 py-1.5 bg-vf-neutral-50/50 cursor-pointer hover:bg-vf-neutral-100/50 transition-colors list-none">
             <div class="flex items-center gap-2 min-w-0 pr-2">
-               <span class="px-1.5 py-0.5 rounded bg-vf-neutral-100 text-vf-neutral-400 text-[8px] font-bold uppercase shrink-0">{{ col.fieldtype }}</span>
+               <span class="px-1.5 py-0.5 rounded-sm bg-vf-neutral-100 text-vf-neutral-400 text-[8px] font-bold uppercase shrink-0">{{ col.fieldtype }}</span>
                <span class="text-[11px] font-bold text-vf-neutral-600 truncate">{{ col.label || 'Unnamed Column' }}</span>
             </div>
             <div class="flex items-center gap-1.5 opacity-60 group-hover/col:opacity-100">
               <button (click)="$event.preventDefault(); $event.stopPropagation(); state.removeTableColumn(field()!.id, col.id)" 
-                class="p-1 rounded text-vf-neutral-400 hover:text-vf-danger-500 hover:bg-vf-danger-50 transition-colors">
+                class="p-1 rounded-sm text-vf-neutral-400 hover:text-vf-danger-500 hover:bg-vf-danger-50 transition-colors">
                 <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
               </button>
               <svg class="w-3 h-3 text-vf-neutral-300 group-open/col:rotate-180 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path d="M19 9l-7 7-7-7" /></svg>
@@ -223,7 +223,7 @@
               <label class="flex items-center gap-2 cursor-pointer rounded-md border border-vf-neutral-200 bg-vf-neutral-50 px-2 py-1.5">
                 <input
                   type="checkbox"
-                  class="w-3 h-3 rounded"
+                  class="w-3 h-3 rounded-sm"
                   [ngModel]="!!col.attach_config?.enable_capture"
                   (ngModelChange)="edits.updateTableAttachConfig(col, { enable_capture: $event })">
                 <span class="text-[10px] font-medium text-vf-neutral-600">Enable camera capture</span>
@@ -232,11 +232,11 @@
 
             <div class="flex items-center gap-4 pt-1">
               <label class="flex items-center gap-2 cursor-pointer">
-                <input type="checkbox" class="w-3 h-3 rounded" [ngModel]="col.mandatory" (ngModelChange)="state.updateTableColumn(field()!.id, col.id, { mandatory: $event })">
+                <input type="checkbox" class="w-3 h-3 rounded-sm" [ngModel]="col.mandatory" (ngModelChange)="state.updateTableColumn(field()!.id, col.id, { mandatory: $event })">
                 <span class="text-[10px] font-medium text-vf-neutral-600">Mandatory</span>
               </label>
               <label class="flex items-center gap-2 cursor-pointer">
-                <input type="checkbox" class="w-3 h-3 rounded" [ngModel]="col.hidden" (ngModelChange)="state.updateTableColumn(field()!.id, col.id, { hidden: $event })">
+                <input type="checkbox" class="w-3 h-3 rounded-sm" [ngModel]="col.hidden" (ngModelChange)="state.updateTableColumn(field()!.id, col.id, { hidden: $event })">
                 <span class="text-[10px] font-medium text-vf-neutral-600">Hidden</span>
               </label>
             </div>

@@ -7,7 +7,7 @@ import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy } from 
   imports: [CommonModule],
   changeDetection: ChangeDetectionStrategy.Eager,
   template: `
-    <div class="rounded-2xl border px-5 py-4 shadow-sm" [ngClass]="toneClasses.wrapper">
+    <div class="rounded-2xl border px-5 py-4 shadow-xs" [ngClass]="toneClasses.wrapper">
       <div class="flex items-start gap-3">
         <div class="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full" [ngClass]="toneClasses.iconWrap">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" [ngClass]="toneClasses.icon">

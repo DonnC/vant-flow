@@ -27,7 +27,7 @@ const PADDING = 18;
         }
         @if (!editorReady) {
           <textarea
-            class="vf-code-fallback absolute inset-0 h-full w-full resize-none border-0 bg-transparent p-3 font-mono text-[12px] leading-[19px] outline-none"
+            class="vf-code-fallback absolute inset-0 h-full w-full resize-none border-0 bg-transparent p-3 font-mono text-[12px] leading-[19px] outline-hidden"
             spellcheck="false"
             [ngModel]="host.value"
             (ngModelChange)="host.onValueChange($event)"

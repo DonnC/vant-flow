@@ -18,9 +18,11 @@ describe('Form layout combinations', () => {
     await TestBed.configureTestingModule({ imports: [VfRenderer], providers: [provideHttpClient(withXhr()), provideHttpClientTesting(), provideVfFlow()] }).compileComponents();
     fixture = TestBed.createComponent(VfRenderer);
   });
-  for (const stepper of [false, true]) for (const navigation of [false, true]) {
+  for (const stepper of [false, true])
+    for (const navigation of [false, true]) {
     it(`renders ${stepper ? 'guided steps' : 'continuous sections'} with navigation ${navigation ? 'on' : 'off'}`, () => {
-      fixture.componentInstance.document = schema(stepper, navigation); fixture.detectChanges();
+        fixture.componentInstance.document = schema(stepper, navigation);
+        fixture.detectChanges();
       expect(fixture.nativeElement.querySelectorAll('.section-anchor').length).toBe(stepper ? 2 : 4);
       expect(!!fixture.nativeElement.querySelector('vf-section-navigation')).toBe(navigation);
       expect(!!fixture.nativeElement.querySelector('.vf-step-track')).toBe(stepper);
@@ -28,39 +30,59 @@ describe('Form layout combinations', () => {
     });
   }
   it('validates progression, retains edits on Back and returns to earlier invalid data on final submission', async () => {
-    const form = fixture.componentInstance; form.document = schema(true, true); fixture.detectChanges();
-    form.onFieldChange('one', ''); form.nextStepWithValidation();
+    const form = fixture.componentInstance;
+    form.document = schema(true, true);
+    fixture.detectChanges();
+    form.onFieldChange('one', '');
+    form.nextStepWithValidation();
     expect(form.ctx.currentStepIndex()).toBe(0);
-    form.onFieldChange('one', 'Edited'); form.nextStepWithValidation(); fixture.detectChanges();
+    form.onFieldChange('one', 'Edited');
+    form.nextStepWithValidation();
+    fixture.detectChanges();
     expect(form.ctx.currentStepIndex()).toBe(1);
     expect(form.visibleSections.map(section => section.id)).toEqual(['three', 'four']);
-    form.ctx.prev_step(); fixture.detectChanges();
+    form.ctx.prev_step();
+    fixture.detectChanges();
     expect(form.formData['one']).toBe('Edited');
-    form.onFieldChange('one', ''); form.ctx.go_to_step(1); fixture.detectChanges();
-    const submit = spyOn(form.formAction, 'emit');
-    form.onAction('submit'); fixture.detectChanges();
+    form.onFieldChange('one', '');
+    form.ctx.go_to_step(1);
+    fixture.detectChanges();
+    const submit = vi.spyOn(form.formAction, 'emit').mockReturnValue(undefined);
+    form.onAction('submit');
+    fixture.detectChanges();
     expect(submit).not.toHaveBeenCalled();
     expect(form.ctx.currentStepIndex()).toBe(0);
     await new Promise<void>(resolve => requestAnimationFrame(() => resolve()));
-    expect(fixture.nativeElement.querySelector('[data-vf-field="one"]').contains(document.activeElement)).toBeTrue();
+    expect(fixture.nativeElement.querySelector('[data-vf-field="one"]').contains(document.activeElement)).toBe(true);
   });
   it('keeps multiple renderer instances isolated and honours reduced motion when following anchors', () => {
-    fixture.componentInstance.document = schema(false, true); fixture.detectChanges();
-    const second = TestBed.createComponent(VfRenderer); second.componentInstance.document = schema(false, true); second.detectChanges();
+    fixture.componentInstance.document = schema(false, true);
+    fixture.detectChanges();
+    const second = TestBed.createComponent(VfRenderer);
+    second.componentInstance.document = schema(false, true);
+    second.detectChanges();
     const firstSection: HTMLElement = fixture.nativeElement.querySelector('.section-anchor');
     const otherSection: HTMLElement = second.nativeElement.querySelector('.section-anchor');
     expect(firstSection.id).not.toBe(otherSection.id);
-    const firstScroll = spyOn(firstSection, 'scrollIntoView'); const otherScroll = spyOn(otherSection, 'scrollIntoView');
-    spyOn(window, 'matchMedia').and.returnValue({ matches: true } as MediaQueryList);
+    const firstScroll = vi.spyOn(firstSection, 'scrollIntoView').mockReturnValue(undefined);
+    const otherScroll = vi.spyOn(otherSection, 'scrollIntoView').mockReturnValue(undefined);
+    vi.spyOn(window, 'matchMedia').mockReturnValue({ matches: true } as MediaQueryList);
     second.componentInstance.scrollToSection('one');
-    expect(firstScroll).not.toHaveBeenCalled(); expect(otherScroll).toHaveBeenCalledWith({ block: 'start', behavior: 'instant' });
+    expect(firstScroll).not.toHaveBeenCalled();
+    expect(otherScroll).toHaveBeenCalledWith({ block: 'start', behavior: 'instant' });
     second.destroy();
   });
   it('omits hidden steps from progress and can submit at the last visible step', () => {
-    const form = fixture.componentInstance; form.document = schema(true, true); fixture.detectChanges();
-    form.ctx.set_step_hidden('last', true); fixture.detectChanges();
-    expect(form.visibleSteps.length).toBe(1); expect(form.isLastStep).toBeTrue();
+    const form = fixture.componentInstance;
+    form.document = schema(true, true);
+    fixture.detectChanges();
+    form.ctx.set_step_hidden('last', true);
+    fixture.detectChanges();
+    expect(form.visibleSteps.length).toBe(1);
+    expect(form.isLastStep).toBe(true);
     expect(fixture.nativeElement.querySelectorAll('.vf-step').length).toBe(1);
-    const submit = spyOn(form.formAction, 'emit'); form.onAction('submit'); expect(submit).toHaveBeenCalled();
+    const submit = vi.spyOn(form.formAction, 'emit').mockReturnValue(undefined);
+    form.onAction('submit');
+    expect(submit).toHaveBeenCalled();
   });
 });

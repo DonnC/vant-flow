@@ -1,5 +1,5 @@
 @if (host.compact) {
-  <div class="flex items-center gap-1.5 py-1 px-2 rounded bg-vf-neutral-50 border border-vf-neutral-200 w-fit cursor-pointer"
+  <div class="flex items-center gap-1.5 py-1 px-2 rounded-sm bg-vf-neutral-50 border border-vf-neutral-200 w-fit cursor-pointer"
        (click)="host.onInputClick($event)">
     <vf-media-warning [message]="issue"></vf-media-warning>
     @if (attachments.length > 0) {
@@ -38,7 +38,7 @@
         @if (cameraCaptureEnabled) {
           <button
             type="button"
-            class="absolute top-3 right-3 inline-flex h-10 w-10 items-center justify-center rounded-full border border-vf-neutral-200 bg-vf-surface/95 text-vf-neutral-500 shadow-sm transition-all hover:border-vf-primary-200 hover:text-vf-primary-600 hover:shadow-md disabled:cursor-not-allowed disabled:opacity-60"
+            class="absolute top-3 right-3 inline-flex h-10 w-10 items-center justify-center rounded-full border border-vf-neutral-200 bg-vf-surface/95 text-vf-neutral-500 shadow-xs transition-all hover:border-vf-primary-200 hover:text-vf-primary-600 hover:shadow-md disabled:cursor-not-allowed disabled:opacity-60"
             (click)="openCamera($event)"
             [disabled]="cameraDisabled"
             title="Capture image">
@@ -83,7 +83,7 @@
     @if (attachments.length > 0) {
       <div class="space-y-2">
         @for (file of attachments; track file; let i = $index) {
-          <div class="flex items-center justify-between p-2.5 bg-vf-surface border border-vf-neutral-100 rounded-lg group/file hover:border-vf-neutral-200 transition-all shadow-sm">
+          <div class="flex items-center justify-between p-2.5 bg-vf-surface border border-vf-neutral-100 rounded-lg group/file hover:border-vf-neutral-200 transition-all shadow-xs">
             <div class="flex items-center gap-3 min-w-0">
               <!-- Preview Icon -->
               <div class="w-9 h-9 rounded-md bg-vf-neutral-50 flex items-center justify-center shrink-0 overflow-hidden">

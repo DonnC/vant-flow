@@ -314,8 +314,8 @@ export interface VfFlowConfig {
     /** Where a Link field's "open" button goes. Without it, Link fields have no open button. */
     linkHref?: VfLinkHrefResolver;
     /**
-     * Add Vant Flow's theme stylesheet to the page (default true). Turn it off only when the host compiles
-     * Vant's templates with `vant-flow/theme/tailwind-preset.cjs` and imports `vant-flow/theme/tokens.css` itself.
+     * Add Vant Flow's theme stylesheet to the page (default true). Turn it off in a host on Tailwind CSS 4 that
+     * imports `vant-flow/theme/tailwind.css`, which brings the theme in Tailwind's own layers.
      */
     injectTheme?: boolean;
     /**
@@ -613,9 +613,10 @@ get headerSubtitle(): string;
 readonly sectionPrefix = `vf-form-${++VfRenderer.rendererSequence}-section-`;
 pendingInvalidField: string | null = null;
 formData: any = {};
-validationErrors: string[] = [];
 ctx = inject(VfFormContext);
 utils = inject(VfUtilityService);
+get validationErrors();
+set validationErrors(errors: string[]);
 get activeSectionId();
 set activeSectionId(id: string | null);
 get allSections(): DocumentSection[];

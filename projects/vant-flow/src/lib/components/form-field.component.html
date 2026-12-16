@@ -61,7 +61,7 @@
         <label class="flex items-center gap-2.5 min-h-vf-control cursor-pointer">
           <input type="checkbox"
             [id]="controlId" [attr.aria-label]="ariaLabel" [attr.aria-describedby]="helpId" [attr.aria-invalid]="ariaInvalid" [attr.aria-required]="isMandatory || null"
-            class="ui-checkbox h-4 w-4 rounded accent-vf-primary-600"
+            class="ui-checkbox h-4 w-4 rounded-sm accent-vf-primary-600"
             [ngModel]="value === 1 || value === true"
             (ngModelChange)="onValueChange($event ? 1 : 0)"
             [disabled]="disabled">
@@ -121,7 +121,7 @@
             type="button"
             (click)="onValueChange(value)"
             [disabled]="disabled"
-            class="px-5 py-2 rounded-lg text-sm font-bold transition-all shadow-sm active:scale-95 disabled:opacity-50 disabled:active:scale-100"
+            class="px-5 py-2 rounded-lg text-sm font-bold transition-all shadow-xs active:scale-95 disabled:opacity-50 disabled:active:scale-100"
             [ngClass]="getButtonClass(field.options)">
             {{ label }}
           </button>
@@ -163,7 +163,7 @@
       @case ('Color') {
         @if (compact) {
           <div class="vf-control cursor-pointer truncate font-mono text-[11px] flex items-center gap-1.5" (click)="onInputClick($event)">
-            @if (value) { <span class="inline-block h-3 w-3 rounded-sm border border-vf-neutral-200" [style.background]="value"></span> }
+            @if (value) { <span class="inline-block h-3 w-3 rounded-xs border border-vf-neutral-200" [style.background]="value"></span> }
             {{ value || placeholder }}
           </div>
         } @else {

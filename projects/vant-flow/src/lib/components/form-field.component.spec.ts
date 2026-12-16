@@ -2,6 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { Type } from '@angular/core';
 import { By } from '@angular/platform-browser';
+import { settle } from '../../testing';
 import { VfField } from './form-field.component';
 import { VfAttachField } from './fields/attach-field.component';
 import { VfCodeField } from './fields/code-field.component';
@@ -9,13 +10,7 @@ import { VfMultiSelectField } from './fields/multi-select-field.component';
 import { VfSignatureField } from './fields/signature-field.component';
 
 describe('VfField', () => {
-  function imageUrl(color = 'black') {
-    const canvas = document.createElement('canvas');
-    canvas.width = canvas.height = 2;
-    canvas.getContext('2d')!.fillStyle = color;
-    canvas.getContext('2d')!.fillRect(0, 0, 2, 2);
-    return canvas.toDataURL();
-  }
+  const imageUrl = (name = 'black') => `data:image/png;base64,${btoa(name)}`;
   let fixture: ComponentFixture<VfField>;
   let component: VfField;
   const child = <T>(type: Type<T>): T => fixture.debugElement.query(By.directive(type)).componentInstance as T;
@@ -37,18 +32,19 @@ describe('VfField', () => {
   });
 
   it('locks a native Link input without covering its navigation actions', async () => {
-    component.field = {id:'ref',fieldname:'reference',fieldtype:'Link',label:'Record',options:'Project',link_config:{data_source:'/projects',mapping:{id:'id',title:'name'}}};
-    component.value='project-id';component.readOnly=true;
+    component.field = { id: 'ref', fieldname: 'reference', fieldtype: 'Link', label: 'Record', options: 'Project', link_config: { data_source: '/projects', mapping: { id: 'id', title: 'name' } } };
+    component.value = 'project-id';
+    component.readOnly = true;
     fixture.detectChanges();
-    await fixture.whenStable();fixture.detectChanges();
-    expect(fixture.nativeElement.querySelector('input[autocomplete=off]').disabled).toBeTrue();
+    await settle(fixture);
+    expect(fixture.nativeElement.querySelector('input[autocomplete=off]').disabled).toBe(true);
     expect(fixture.nativeElement.querySelector('.absolute.inset-0.cursor-not-allowed')).toBeNull();
   });
 
   it('keeps camera capture disabled by default', () => {
     fixture.detectChanges();
 
-    expect(child(VfAttachField).cameraCaptureEnabled).toBeFalse();
+    expect(child(VfAttachField).cameraCaptureEnabled).toBe(false);
     expect(fixture.nativeElement.querySelector('input[capture]')).toBeNull();
   });
 
@@ -63,8 +59,7 @@ describe('VfField', () => {
     component.value = { name: 'signature.png', metadata: {} };
     component.readOnly = true;
     fixture.detectChanges();
-    await fixture.whenStable();
-    fixture.detectChanges();
+    await settle(fixture);
     const warnings = fixture.nativeElement.querySelectorAll('.vf-media-warning');
     expect(warnings.length).toBe(1);
     expect(warnings[0].getAttribute('aria-label')).toContain('unavailable');
@@ -76,17 +71,16 @@ describe('VfField', () => {
     const file = { name: 'report.pdf', metadata: { customKey: 'opaque-reference' }, type: 'application/pdf' };
     component.value = file;
     component.readOnly = true;
-    const resolver = jasmine.createSpy('resolver').and.resolveTo(null);
+    const resolver = vi.fn().mockName('resolver').mockResolvedValue(null);
     component.mediaResolver = resolver;
     fixture.detectChanges();
-    await fixture.whenStable();
-    fixture.detectChanges();
+    await settle(fixture);
     fixture.detectChanges();
     expect(resolver).toHaveBeenCalledTimes(1);
     expect(fixture.nativeElement.textContent).toContain('report.pdf');
     expect(fixture.nativeElement.querySelectorAll('.vf-media-warning').length).toBe(1);
-    resolver.and.resolveTo('/download/report.pdf');
-    const open = spyOn(window, 'open').and.returnValue({} as Window);
+    resolver.mockResolvedValue('/download/report.pdf');
+    const open = vi.spyOn(window, 'open').mockReturnValue({} as Window);
     await child(VfAttachField).download(file);
     fixture.detectChanges();
     expect(open).toHaveBeenCalledWith('/download/report.pdf', '_blank', 'noopener,noreferrer');
@@ -101,7 +95,7 @@ describe('VfField', () => {
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('img')).toBeNull();
     expect(fixture.nativeElement.querySelector('.vf-media-warning')?.getAttribute('aria-label')).toBe('Image preview unavailable');
-    component.value = null;
+    fixture.componentRef.setInput('value', null);
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('.vf-media-warning')).toBeNull();
   });
@@ -109,11 +103,10 @@ describe('VfField', () => {
   it('keeps resolver failures quiet in compact table-style fields', async () => {
     component.compact = true;
     component.value = { name: 'photo.png', type: 'image/png', fileId: 'private-file' };
-    const resolver = jasmine.createSpy('resolver').and.rejectWith(new Error('Access denied'));
+    const resolver = vi.fn().mockName('resolver').mockRejectedValue(new Error('Access denied'));
     component.mediaResolver = resolver;
     fixture.detectChanges();
-    await fixture.whenStable();
-    fixture.detectChanges();
+    await settle(fixture);
     expect(fixture.nativeElement.querySelectorAll('.vf-media-warning').length).toBe(1);
     fixture.detectChanges();
     expect(resolver).toHaveBeenCalledTimes(1);
@@ -121,16 +114,16 @@ describe('VfField', () => {
 
   it('flags a signature image load error without claiming the signature is captured', async () => {
     const image = { onload: null, onerror: null, src: '' } as unknown as HTMLImageElement;
-    spyOn(window, 'Image').and.returnValue(image);
+    vi.stubGlobal('Image', class { constructor() { return image; } });
     component.field = { ...component.field, fieldtype: 'Signature' };
     component.value = '/signature.png';
     fixture.detectChanges();
-    await fixture.whenStable();
+    await settle(fixture);
     image.onerror?.(new Event('error'));
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelectorAll('.vf-media-warning').length).toBe(1);
     expect(fixture.nativeElement.textContent).not.toContain('Signature Captured');
-    component.value = '';
+    fixture.componentRef.setInput('value', '');
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('.vf-media-warning')).toBeNull();
   });
@@ -138,16 +131,15 @@ describe('VfField', () => {
   it('does not emit a stored signature when an initiated upload fails', async () => {
     component.field = { ...component.field, fieldtype: 'Signature' };
     component.mediaHandler = async () => { throw new Error('Server returned no file ID'); };
-    const changed = jasmine.createSpy('valueChange');
+    const changed = vi.fn().mockName('valueChange');
     component.valueChange.subscribe(changed);
-    spyOn(console, 'error');
+    vi.spyOn(console, 'error').mockReturnValue(undefined);
     fixture.detectChanges();
     const canvas = fixture.nativeElement.querySelector('canvas') as HTMLCanvasElement;
-    spyOn(canvas, 'toBlob').and.callFake(callback => callback(new Blob(['signature'], { type: 'image/png' })));
+    vi.spyOn(canvas, 'toBlob').mockImplementation(callback => callback(new Blob(['signature'], { type: 'image/png' })));
     child(VfSignatureField).drawing = true;
     child(VfSignatureField).stop();
-    await fixture.whenStable();
-    fixture.detectChanges();
+    await settle(fixture);
     expect(changed).not.toHaveBeenCalled();
     expect(component.media.signatureIssue(component.value)).toBe('Signature upload failed');
     expect(fixture.nativeElement.querySelectorAll('.vf-media-warning').length).toBe(1);
@@ -161,11 +153,10 @@ describe('VfField', () => {
       { name: 'photo.png', type: 'image/png', metadata: { storageKey: 'one' } },
       { name: 'photo.png', type: 'image/png', metadata: { storageKey: 'two' } },
     ];
-    const resolver = jasmine.createSpy('resolver').and.callFake(async (media: any) => media.metadata.storageKey === 'one' ? firstUrl : secondUrl);
+    const resolver = vi.fn().mockName('resolver').mockImplementation(async (media: any) => media.metadata.storageKey === 'one' ? firstUrl : secondUrl);
     component.mediaResolver = resolver;
     fixture.detectChanges();
-    await fixture.whenStable();
-    fixture.detectChanges();
+    await settle(fixture);
     expect(resolver).toHaveBeenCalledTimes(2);
     const sources = Array.from(fixture.nativeElement.querySelectorAll('img') as NodeListOf<HTMLImageElement>).map(image => image.getAttribute('src'));
     expect(sources).toEqual([firstUrl, secondUrl]);
@@ -180,11 +171,10 @@ describe('VfField', () => {
     component.value = { name: 'old.png', type: 'image/png', metadata: { key: 'old' } };
     fixture.detectChanges();
     await Promise.resolve();
-    component.value = { name: 'new.png', type: 'image/png', metadata: { key: 'new' } };
+    fixture.componentRef.setInput('value', { name: 'new.png', type: 'image/png', metadata: { key: 'new' } });
     fixture.detectChanges();
     resolveOld(null);
-    await fixture.whenStable();
-    fixture.detectChanges();
+    await settle(fixture);
     expect(fixture.nativeElement.querySelector('.vf-media-warning')).toBeNull();
     expect(fixture.nativeElement.querySelector('img')?.getAttribute('src')).toBe(freshUrl);
   });
@@ -211,7 +201,7 @@ describe('VfField', () => {
       }
     } as unknown as Event);
 
-    expect(child(VfAttachField).cameraCaptureEnabled).toBeTrue();
+    expect(child(VfAttachField).cameraCaptureEnabled).toBe(true);
     expect(fixture.nativeElement.querySelector('input[capture]')).not.toBeNull();
     expect(emitted.length).toBe(1);
     expect(emitted[0].name).toBe('captured-photo.jpg');
@@ -259,9 +249,9 @@ describe('VfField', () => {
     text.value = '#1d4ed8';
     text.dispatchEvent(new Event('input'));
     expect(changes.at(-1)).toBe('#1D4ED8');
-    expect(component.validate()).toBeTrue();
-    component.value = 'red';
-    expect(component.validate()).toBeFalse();
+    expect(component.validate()).toBe(true);
+    fixture.componentRef.setInput('value', 'red');
+    expect(component.validate()).toBe(false);
   });
 
   it('renders html fields as trusted markup', () => {
@@ -330,13 +320,15 @@ describe('VfField', () => {
     multiSelect.toggleMenu(true);
     fixture.detectChanges();
     expect(root.querySelector('[data-vf-multiselect-search]')).not.toBeNull();
-    multiSelect.onQuery('J');
+    const search = root.querySelector('[data-vf-multiselect-search]') as HTMLInputElement;
+    search.value = 'J';
+    search.dispatchEvent(new Event('input'));
     fixture.detectChanges();
     expect(Array.from(root.querySelectorAll('[data-vf-multiselect-menu] [data-vf-option]')).map(option => option.textContent!.trim())).toEqual(['j']);
     multiSelect.onKeydown(new KeyboardEvent('keydown', { key: 'Enter' }));
     expect(changes.at(-1)).toEqual(['a', 'c', 'd', 'e', 'j']);
     multiSelect.onKeydown(new KeyboardEvent('keydown', { key: 'Escape' }));
-    expect(multiSelect.open).toBeFalse();
+    expect(multiSelect.open).toBe(false);
   });
 
   it('keeps a read-only MultiSelect closed and without remove buttons', () => {
@@ -355,10 +347,10 @@ describe('VfField', () => {
     component.field = { id: 'chs', fieldname: 'channels', fieldtype: 'MultiSelect', label: 'Channels', options: 'a\nb', mandatory: true };
     component.value = [];
     fixture.detectChanges();
-    expect(component.validate()).toBeFalse();
+    expect(component.validate()).toBe(false);
     expect(fixture.nativeElement.querySelector('.vf-invalid')).toBeNull();
-    component.value = 'a';
-    expect(component.validate()).toBeTrue();
+    fixture.componentRef.setInput('value', 'a');
+    expect(component.validate()).toBe(true);
   });
 
   it('shows a read-only MultiSelect summary in compact cells', () => {
@@ -374,13 +366,13 @@ describe('VfField', () => {
     component.value = '[["status", "=", "Open"]]';
     fixture.detectChanges();
     const area: HTMLTextAreaElement = fixture.nativeElement.querySelector('[data-vf-code=json] textarea');
-    expect(child(VfCodeField).monacoAvailable).toBeFalse();
+    expect(child(VfCodeField).monacoAvailable).toBe(false);
     expect(area.placeholder).toBe('[["status", "=", "Open"]]');
-    expect(component.validate()).toBeTrue();
-    component.value = '[["status", "="';
-    expect(component.validate()).toBeFalse();
-    component.field = { ...component.field, options: 'python' };
-    expect(component.validate()).toBeTrue();
+    expect(component.validate()).toBe(true);
+    fixture.componentRef.setInput('value', '[["status", "="');
+    expect(component.validate()).toBe(false);
+    fixture.componentRef.setInput('field', { ...component.field, options: 'python' });
+    expect(component.validate()).toBe(true);
   });
 
   it('grows the Code editor with its content within limits', () => {
@@ -389,10 +381,10 @@ describe('VfField', () => {
     fixture.detectChanges();
     const code = child(VfCodeField);
     expect(code.height).toBe(4 * 19 + 18);
-    component.value = Array(40).fill('x').join('\n');
+    fixture.componentRef.setInput('value', Array(40).fill('x').join('\n'));
     expect(code.height).toBe(18 * 19 + 18);
-    component.value = '';
-    component.field = { ...component.field, placeholder: Array(8).fill('{').join('\n') };
+    fixture.componentRef.setInput('value', '');
+    fixture.componentRef.setInput('field', { ...component.field, placeholder: Array(8).fill('{').join('\n') });
     expect(code.height).toBe(8 * 19 + 18);
     expect(code.language).toBe('plaintext');
     code.manualHeight = 400;

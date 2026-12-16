@@ -29,7 +29,7 @@ type LandingRouteCard = {
         <!-- Header -->
         <header class="flex items-center justify-between">
           <div class="flex items-center gap-4">
-            <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-500 to-indigo-700 text-base font-black text-white shadow-[0_0_30px_rgba(99,102,241,0.3)]">
+            <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-linear-to-br from-indigo-500 to-indigo-700 text-base font-black text-white shadow-[0_0_30px_rgba(99,102,241,0.3)]">
               VF
             </div>
             <div>
@@ -51,21 +51,21 @@ type LandingRouteCard = {
               class="group relative inline-flex items-center gap-2 overflow-hidden rounded-full border border-zinc-800 bg-zinc-900/50 px-5 py-2.5 text-[10px] font-bold uppercase tracking-[0.2em] text-zinc-400 transition-all hover:border-zinc-700 hover:text-white"
             >
               <span class="relative z-10">View Source</span>
-              <div class="absolute inset-0 z-0 bg-gradient-to-r from-indigo-500/20 to-transparent opacity-0 transition-opacity group-hover:opacity-100"></div>
+              <div class="absolute inset-0 z-0 bg-linear-to-r from-indigo-500/20 to-transparent opacity-0 transition-opacity group-hover:opacity-100"></div>
             </a>
           </div>
         </header>
 
         <!-- Hero Section -->
         <main class="relative z-10 flex flex-col items-center text-center">
-          <div class="inline-flex items-center gap-2 rounded-full border border-indigo-500/20 bg-indigo-500/5 px-4 py-2 text-[10px] font-black uppercase tracking-[0.3em] text-indigo-400 backdrop-blur-sm">
+          <div class="inline-flex items-center gap-2 rounded-full border border-indigo-500/20 bg-indigo-500/5 px-4 py-2 text-[10px] font-black uppercase tracking-[0.3em] text-indigo-400 backdrop-blur-xs">
             <span class="h-1.5 w-1.5 rounded-full bg-indigo-500 shadow-[0_0_8px_rgba(99,102,241,0.8)]"></span>
             Next-Gen Form Platform
           </div>
 
           <h1 class="mt-10 max-w-4xl text-5xl font-black tracking-[-0.04em] text-white sm:text-7xl lg:text-8xl">
             Build schema forms.
-            <span class="block bg-gradient-to-r from-indigo-400 via-emerald-400 to-violet-400 bg-clip-text text-transparent">Run them anywhere.</span>
+            <span class="block bg-linear-to-r from-indigo-400 via-emerald-400 to-violet-400 bg-clip-text text-transparent">Run them anywhere.</span>
           </h1>
 
           <p class="mt-8 max-w-2xl text-lg leading-relaxed text-zinc-400 font-medium">
@@ -91,7 +91,7 @@ type LandingRouteCard = {
                 {{ card.title }}
               </h3>
               
-              <p class="mt-4 flex-grow text-sm leading-8 text-zinc-500 transition-colors group-hover:text-zinc-300">
+              <p class="mt-4 grow text-sm leading-8 text-zinc-500 transition-colors group-hover:text-zinc-300">
                 {{ card.description }}
               </p>
 

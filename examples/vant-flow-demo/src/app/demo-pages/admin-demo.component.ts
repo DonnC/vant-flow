@@ -15,9 +15,9 @@ import { DemoMediaService } from '../core/services/demo-media.service';
   template: `
     <div class="h-screen flex flex-col bg-zinc-100 overflow-hidden">
       <!-- High-End Header -->
-      <header class="h-14 bg-white border-b border-zinc-200 flex items-center px-6 gap-4 shrink-0 shadow-sm z-50">
+      <header class="h-14 bg-white border-b border-zinc-200 flex items-center px-6 gap-4 shrink-0 shadow-xs z-50">
         <a routerLink="/" class="flex items-center gap-2 group">
-          <div class="w-8 h-8 rounded-xl bg-gradient-to-tr from-indigo-600 to-violet-600 flex items-center justify-center shrink-0 shadow-lg group-hover:scale-110 transition-transform">
+          <div class="w-8 h-8 rounded-xl bg-linear-to-tr from-indigo-600 to-violet-600 flex items-center justify-center shrink-0 shadow-lg group-hover:scale-110 transition-transform">
              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
           </div>
           <span class="text-sm font-black text-zinc-900 tracking-tight tracking-widest uppercase">VANT FLOW</span>
@@ -29,14 +29,14 @@ import { DemoMediaService } from '../core/services/demo-media.service';
           <button (click)="activeTab = 'builder'" 
             class="px-4 py-1.5 text-[11px] font-bold rounded-lg transition-all"
             [class.bg-white]="activeTab === 'builder'"
-            [class.shadow-sm]="activeTab === 'builder'"
+            [class.shadow-xs]="activeTab === 'builder'"
             [class.text-indigo-600]="activeTab === 'builder'"
             [class.text-zinc-500]="activeTab !== 'builder'"
           >BUILDER</button>
           <button (click)="activeTab = 'renderer'" 
             class="px-4 py-1.5 text-[11px] font-bold rounded-lg transition-all"
             [class.bg-white]="activeTab === 'renderer'"
-            [class.shadow-sm]="activeTab === 'renderer'"
+            [class.shadow-xs]="activeTab === 'renderer'"
             [class.text-emerald-600]="activeTab === 'renderer'"
             [class.text-zinc-500]="activeTab !== 'renderer'"
           >PREVIEW</button>
@@ -72,7 +72,7 @@ import { DemoMediaService } from '../core/services/demo-media.service';
             <div class="h-full flex flex-col bg-zinc-50 animate-in fade-in duration-500">
               @if (aiSummary() || aiAssumptions().length) {
                 <div class="shrink-0 p-6 pb-0">
-                  <div class="rounded-3xl border border-amber-200 bg-white shadow-sm overflow-hidden">
+                  <div class="rounded-3xl border border-amber-200 bg-white shadow-xs overflow-hidden">
                     <div class="px-6 py-4 border-b border-amber-100 bg-amber-50/80 flex items-start justify-between gap-4">
                       <div>
                         <p class="text-[11px] font-bold uppercase tracking-[0.22em] text-amber-700">AI Scaffold Notes</p>
@@ -111,7 +111,7 @@ import { DemoMediaService } from '../core/services/demo-media.service';
             <div class="h-full overflow-y-auto bg-zinc-50 p-10 animate-in fade-in duration-500 text-zinc-900 selection:bg-indigo-500/20">
                <div class="max-w-4xl mx-auto py-10">
                   @if (aiSummary() || aiAssumptions().length) {
-                    <div class="mb-8 rounded-3xl border border-amber-200 bg-white shadow-sm overflow-hidden">
+                    <div class="mb-8 rounded-3xl border border-amber-200 bg-white shadow-xs overflow-hidden">
                       <div class="px-6 py-4 border-b border-amber-100 bg-amber-50/80 flex items-start justify-between gap-4">
                         <div>
                           <p class="text-[11px] font-bold uppercase tracking-[0.22em] text-amber-700">AI Scaffold Notes</p>
@@ -141,7 +141,7 @@ import { DemoMediaService } from '../core/services/demo-media.service';
                     </div>
                   }
 
-                  <div class="mb-8 rounded-2xl border border-sky-200 bg-white shadow-sm overflow-hidden">
+                  <div class="mb-8 rounded-2xl border border-sky-200 bg-white shadow-xs overflow-hidden">
                     <div class="px-5 py-4 border-b border-sky-100 bg-sky-50/80 flex items-start justify-between gap-4">
                       <div>
                         <p class="text-[11px] font-bold uppercase tracking-[0.22em] text-sky-700">Renderer Controls</p>
@@ -151,9 +151,9 @@ import { DemoMediaService } from '../core/services/demo-media.service';
                         <div class="flex items-center gap-2 border-l border-sky-200 pl-4">
                            <span class="text-[10px] font-bold text-sky-700 uppercase tracking-widest">Navigator</span>
                            <button type="button" (click)="showSectionNavigator = !showSectionNavigator"
-                            class="relative w-8 h-4 rounded-full transition-colors duration-200 focus:outline-none flex-shrink-0"
+                            class="relative w-8 h-4 rounded-full transition-colors duration-200 focus:outline-hidden shrink-0"
                             [class.bg-sky-600]="showSectionNavigator" [class.bg-zinc-200]="!showSectionNavigator">
-                            <span class="absolute top-0.5 left-0.5 w-3 h-3 rounded-full bg-white shadow-sm transition-transform duration-200"
+                            <span class="absolute top-0.5 left-0.5 w-3 h-3 rounded-full bg-white shadow-xs transition-transform duration-200"
                               [class.translate-x-4]="showSectionNavigator"></span>
                           </button>
                         </div>
@@ -165,7 +165,7 @@ import { DemoMediaService } from '../core/services/demo-media.service';
                          <span class="px-2 py-1 rounded-full border border-sky-200 bg-white text-[9px] font-bold uppercase tracking-widest text-sky-700">Runtime JSON</span>
                       </div>
                       <textarea
-                        class="w-full min-h-32 rounded-xl border bg-zinc-950 text-emerald-300 font-mono text-[11px] leading-relaxed p-4 outline-none transition-all"
+                        class="w-full min-h-32 rounded-xl border bg-zinc-950 text-emerald-300 font-mono text-[11px] leading-relaxed p-4 outline-hidden transition-all"
                         [class.border-red-300]="metadataError"
                         [class.focus:border-red-400]="metadataError"
                         [class.border-zinc-800]="!metadataError"

@@ -10,6 +10,6 @@ export const appConfig: ApplicationConfig = {
     provideRouter(routes),
     provideHttpClient(withXhr()),
     provideAnimationsAsync(),
-    provideVfFlow()
+    provideVfFlow({ injectTheme: false })
   ]
 };

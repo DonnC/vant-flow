@@ -53,7 +53,7 @@ export class VfChoiceGroup<T = string> {
     return [
       basePadding,
       selected
-        ? 'border-vf-primary-500 bg-vf-primary-50 text-vf-primary-600 shadow-sm'
+        ? 'border-vf-primary-500 bg-vf-primary-50 text-vf-primary-600 shadow-xs'
         : 'border-vf-neutral-200 bg-vf-surface text-vf-neutral-500 hover:border-vf-neutral-300 hover:bg-vf-neutral-50'
     ].join(' ');
   }

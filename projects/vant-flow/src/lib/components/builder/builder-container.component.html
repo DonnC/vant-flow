@@ -1,6 +1,6 @@
 <div class="flex flex-col h-full bg-vf-neutral-100 overflow-hidden">
   <!-- ── Top Toolbar ─────────────────────────────────────── -->
-  <header class="z-30 h-12 border-b flex items-center px-4 gap-3 shrink-0 shadow-sm"
+  <header class="z-30 h-12 border-b flex items-center px-4 gap-3 shrink-0 shadow-xs"
     [ngClass]="state.isCustomizing() ? 'bg-vf-primary-50 border-vf-primary-200' : 'bg-vf-surface border-vf-neutral-200'"
     [attr.data-vf-customizing]="state.isCustomizing() ? 'true' : null">
     <!-- Logo / Title -->
@@ -30,7 +30,7 @@
     } @else {
     <!-- Document Name edit -->
     <input
-      class="text-sm font-medium bg-transparent border-none outline-none text-vf-neutral-700 w-48
+      class="text-sm font-medium bg-transparent border-none outline-hidden text-vf-neutral-700 w-48
              hover:bg-vf-neutral-50 focus:bg-vf-surface focus:border focus:border-vf-neutral-200 focus:px-2 focus:rounded-md px-1 py-1 transition-all"
       [ngModel]="state.document().name"
       (ngModelChange)="state.setDocumentName($event)"
@@ -51,7 +51,7 @@
         (click)="setMode('builder')"
         class="px-3 py-1.5 text-xs font-medium rounded-md transition-all"
         [class.bg-vf-surface]="state.mode() === 'builder'"
-        [class.shadow-sm]="state.mode() === 'builder'"
+        [class.shadow-xs]="state.mode() === 'builder'"
         [class.text-vf-neutral-900]="state.mode() === 'builder'"
         [class.text-vf-neutral-500]="state.mode() !== 'builder'"
       >
@@ -64,7 +64,7 @@
         (click)="setMode('preview')"
         class="px-3 py-1.5 text-xs font-medium rounded-md transition-all"
         [class.bg-vf-surface]="state.mode() === 'preview'"
-        [class.shadow-sm]="state.mode() === 'preview'"
+        [class.shadow-xs]="state.mode() === 'preview'"
         [class.text-vf-neutral-900]="state.mode() === 'preview'"
         [class.text-vf-neutral-500]="state.mode() !== 'preview'"
       >
@@ -105,7 +105,7 @@
       title="Import Document Schema"
       description="Paste your previously exported Document JSON schema to load the builder state."
       (closed)="showImport = false">
-        <textarea #importArea class="w-full h-64 bg-vf-neutral-50 border border-vf-neutral-200 rounded-lg p-4 font-mono text-xs focus:ring-2 focus:ring-vf-primary-500/20 focus:border-vf-primary-500 outline-none transition-all"
+        <textarea #importArea class="w-full h-64 bg-vf-neutral-50 border border-vf-neutral-200 rounded-lg p-4 font-mono text-xs focus:ring-2 focus:ring-vf-primary-500/20 focus:border-vf-primary-500 outline-hidden transition-all"
           placeholder='{ "name": "Form Name", "sections": [...] }'></textarea>
         <div class="flex justify-end gap-3">
           <button (click)="showImport = false" class="vf-btn">Cancel</button>
@@ -163,7 +163,7 @@
         <!-- Collapse Toggle Left -->
         <button 
           (click)="leftSidebarVisible.set(!leftSidebarVisible())"
-          class="absolute top-1/2 -right-3 -translate-y-1/2 w-6 h-12 bg-vf-surface border border-vf-neutral-200 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 hover:bg-vf-neutral-50 transition-all shadow-sm z-10"
+          class="absolute top-1/2 -right-3 -translate-y-1/2 w-6 h-12 bg-vf-surface border border-vf-neutral-200 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 hover:bg-vf-neutral-50 transition-all shadow-xs z-10"
         >
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" [class.rotate-180]="!leftSidebarVisible()">
             <polyline points="15 18 9 12 15 6"></polyline>
@@ -174,7 +174,7 @@
       @if (!leftSidebarVisible()) {
         <button 
           (click)="leftSidebarVisible.set(true)"
-          class="absolute left-0 top-1/2 -translate-y-1/2 w-4 h-12 bg-vf-surface border border-l-0 border-vf-neutral-200 rounded-r-md flex items-center justify-center hover:bg-vf-neutral-50 transition-all shadow-sm z-20 group"
+          class="absolute left-0 top-1/2 -translate-y-1/2 w-4 h-12 bg-vf-surface border border-l-0 border-vf-neutral-200 rounded-r-md flex items-center justify-center hover:bg-vf-neutral-50 transition-all shadow-xs z-20 group"
         >
           <div class="w-1 h-3 bg-vf-neutral-300 rounded-full group-hover:bg-vf-primary-400"></div>
         </button>
@@ -194,7 +194,7 @@
                   class="group flex items-center justify-between px-3 py-2 rounded-lg cursor-pointer transition-all border"
                   [class.bg-vf-surface]="state.selectedStepId() === step.id"
                   [class.border-vf-primary-200]="state.selectedStepId() === step.id"
-                  [class.shadow-sm]="state.selectedStepId() === step.id"
+                  [class.shadow-xs]="state.selectedStepId() === step.id"
                   [class.bg-vf-neutral-50]="state.selectedStepId() !== step.id"
                   [class.border-transparent]="state.selectedStepId() !== step.id"
                 >
@@ -273,7 +273,7 @@
       @if (!rightSidebarVisible()) {
         <button 
           (click)="rightSidebarVisible.set(true)"
-          class="absolute right-0 top-1/2 -translate-y-1/2 w-4 h-12 bg-vf-surface border border-r-0 border-vf-neutral-200 rounded-l-md flex items-center justify-center hover:bg-vf-neutral-50 transition-all shadow-sm z-20 group"
+          class="absolute right-0 top-1/2 -translate-y-1/2 w-4 h-12 bg-vf-surface border border-r-0 border-vf-neutral-200 rounded-l-md flex items-center justify-center hover:bg-vf-neutral-50 transition-all shadow-xs z-20 group"
         >
           <div class="w-1 h-3 bg-vf-neutral-300 rounded-full group-hover:bg-vf-primary-400"></div>
         </button>
@@ -286,7 +286,7 @@
         <!-- Collapse Toggle Right -->
         <button 
           (click)="rightSidebarVisible.set(!rightSidebarVisible())"
-          class="absolute top-1/2 -left-3 -translate-y-1/2 w-6 h-12 bg-vf-surface border border-vf-neutral-200 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 hover:bg-vf-neutral-50 transition-all shadow-sm z-10"
+          class="absolute top-1/2 -left-3 -translate-y-1/2 w-6 h-12 bg-vf-surface border border-vf-neutral-200 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 hover:bg-vf-neutral-50 transition-all shadow-xs z-10"
         >
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" [class.rotate-180]="rightSidebarVisible()">
              <polyline points="15 18 9 12 15 6"></polyline>

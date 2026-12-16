@@ -30,10 +30,10 @@ describe('VfUtilityService.call', () => {
     const request = http.expectOne(req => req.url === '/api/notifications/options');
     expect(request.request.method).toBe('GET');
     expect(request.request.params.get('kind')).toBe('all');
-    expect(request.request.params.has('skip')).toBeFalse();
+    expect(request.request.params.has('skip')).toBe(false);
     expect(request.request.params.get('filter')).toBe('{"a":1}');
     request.flush({ channel_types: [] });
-    expect((await result).success).toBeTrue();
+    expect((await result).success).toBe(true);
   });
 
   it('posts to a host path', async () => {

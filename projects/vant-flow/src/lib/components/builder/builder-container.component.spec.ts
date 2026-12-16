@@ -105,7 +105,7 @@ describe('VfBuilder', () => {
     fixture.detectChanges();
 
     const tabs = fixture.debugElement.queryAll(By.css('aside button'));
-    expect(tabs.some((tab) => tab.nativeElement.textContent.includes('Script'))).toBeTrue();
+    expect(tabs.some((tab) => tab.nativeElement.textContent.includes('Script'))).toBe(true);
   });
 
   it('hides the script tab when showScriptEditor is false', () => {
@@ -116,7 +116,7 @@ describe('VfBuilder', () => {
     fixture.detectChanges();
 
     const tabs = fixture.debugElement.queryAll(By.css('aside button'));
-    expect(tabs.some((tab) => tab.nativeElement.textContent.includes('Script'))).toBeFalse();
+    expect(tabs.some((tab) => tab.nativeElement.textContent.includes('Script'))).toBe(false);
   });
 
   it('uses a detached client script for preview rendering when enabled', () => {
@@ -178,7 +178,7 @@ describe('VfBuilder', () => {
       },
     });
 
-    expect(component.state.showFormSettings()).toBeTrue();
+    expect(component.state.showFormSettings()).toBe(true);
   });
 
   it('shows each field by its fieldname, keeping the internal id for hover', () => {
@@ -217,7 +217,9 @@ describe('VfBuilder', () => {
 
     it('ignores the click a browser fires right after a drag', () => {
       fixture.detectChanges();
-      const palette = fixture.debugElement.query(By.css('vf-palette')).componentInstance as { dragEndedAt: number };
+      const palette = fixture.debugElement.query(By.css('vf-palette')).componentInstance as {
+        dragEndedAt: number;
+      };
       palette.dragEndedAt = Date.now();
 
       paletteItem('Date').click();
@@ -262,7 +264,7 @@ describe('VfBuilder', () => {
       expect(schemas.length).toBe(0);
       expect(customizations.length).toBe(1);
       expect(customizations[0].fields.map((entry: any) => entry.field.fieldname)).toEqual(['custom_hr_branch', added.fieldname]);
-      expect(added.fieldname.startsWith('custom_hr_')).toBeTrue();
+      expect(added.fieldname.startsWith('custom_hr_')).toBe(true);
     });
 
     it('emits exit from the banner', () => {
@@ -272,7 +274,7 @@ describe('VfBuilder', () => {
 
       (fixture.nativeElement.querySelector('[data-vf-exit-customize] button') ?? fixture.nativeElement.querySelector('[data-vf-exit-customize]')).click();
 
-      expect(exited).toBeTrue();
+      expect(exited).toBe(true);
     });
   });
 });
