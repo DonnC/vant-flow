@@ -216,8 +216,8 @@
       }
     }
 
-    @if (field.description) {
-      <div class="vf-help" [id]="helpId">{{ field.description }}</div>
+    @if (description) {
+      <div class="vf-help" [id]="helpId">{{ description }}</div>
     }
 
     @if (disabled && !isEditor && field.fieldtype !== 'Attach' && field.fieldtype !== 'Link' && !showInlineActionLink) {

@@ -176,6 +176,7 @@ export function rowPromptFields(field: DocumentField, row: Record<string, any>, 
     regex: column.regex,
     link_config: column.link_config,
     attach_config: column.attach_config,
+    fetch_from: column.fetch_from,
     default: row[column.fieldname],
     read_only: readOnly
   }));

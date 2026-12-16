@@ -95,8 +95,8 @@ export class VfFormContext {
 
     // ── Scripting API ──────────────────────────────────────────
 
-    set_intro(message: string, color: string = 'blue') {
-        this.dynamicIntro.set({ message, color });
+    set_intro(message: string | null, color: string = 'blue') {
+        this.dynamicIntro.set(message ? { message, color } : null);
     }
 
     msgprint(message: string, indicator: any = 'info') {

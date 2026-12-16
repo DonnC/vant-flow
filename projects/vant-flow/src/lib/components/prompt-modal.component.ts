@@ -1,8 +1,10 @@
-import { Component, Input, Output, EventEmitter, ViewChildren, QueryList, ChangeDetectionStrategy } from '@angular/core';
+import { Component, inject, Input, Output, EventEmitter, ViewChildren, QueryList, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { HttpClient } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { DocumentField, VfLinkDataSource, VfLinkRequestObserver, VfMediaHandler, VfMediaResolver, VfSecretHandler } from '../models/document.model';
 import { VfFormContext } from '../services/form-context';
+import { fillFromLink } from '../utils/link-fetch';
 import { VfField } from './form-field.component';
 import { VfUiPrimitivesModule } from '../ui/ui-primitives.module';
 import { VfIconButton } from './shared/icon-button.component';
@@ -57,6 +59,8 @@ import { VfIconButton } from './shared/icon-button.component';
   `]
 })
 export class VfPromptModal {
+  private readonly http = inject(HttpClient);
+  private readonly changes = inject(ChangeDetectorRef);
   @Input() fields: DocumentField[] = [];
   @Input() title: string = 'Enter Data';
   @Input() values: Record<string, any> = {};
@@ -79,7 +83,11 @@ export class VfPromptModal {
   @ViewChildren(VfField) fieldComponents!: QueryList<VfField>;
 
   updateValue(fieldname: string, val: any) {
+    const changed = this.values[fieldname] !== val;
     this.values[fieldname] = val;
+    if (!changed) return;
+    void fillFromLink(this.fields, fieldname, name => this.values[name], (name, value) => this.values[name] = value,
+      { frm: this.frm, http: this.http }).then(filled => filled && this.changes.markForCheck());
   }
 
   onCancel() {

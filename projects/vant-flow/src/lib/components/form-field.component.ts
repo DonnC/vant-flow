@@ -81,7 +81,7 @@ export class VfField implements DoCheck, VfFieldHost {
   }
 
   get helpId(): string | null {
-    return this.field.description ? `${this.controlId}-help` : null;
+    return this.description ? `${this.controlId}-help` : null;
   }
 
   get ariaInvalid(): 'true' | null {
@@ -95,6 +95,10 @@ export class VfField implements DoCheck, VfFieldHost {
 
   get label(): string {
     return this.runtime<string>('label') || this.field.label;
+  }
+
+  get description(): string {
+    return this.runtime<string>('description') ?? this.field.description ?? '';
   }
 
   get placeholder(): string {

@@ -1,10 +1,12 @@
-import { Component, ElementRef, EventEmitter, Input, OnChanges, Output, QueryList, SimpleChanges, ViewChild, ViewChildren, inject, ChangeDetectionStrategy } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Component, EventEmitter, Input, OnChanges, Output, QueryList, SimpleChanges, ViewChildren, inject, ChangeDetectionStrategy } from '@angular/core';
 import { DocumentField, TableColumnDef, VfLinkDataSource, VfLinkRequestObserver, VfMediaHandler, VfMediaResolver, VfSecretHandler } from '../../models/document.model';
 import { VfFormContext } from '../../services/form-context';
 import { VfField } from '../form-field.component';
 import { VfIconButton } from '../shared/icon-button.component';
 import { VF_TABLE_PAGINATION, tablePageSize, tablePaginates } from '../../table-pagination';
 import { VF_TABLE_SEARCH, matchingRows, tableSearches } from '../../table-search';
+import { fillFromLink } from '../../utils/link-fetch';
 import { matchesPattern } from './renderer-support';
 
 /** At most this many columns show in the grid; the row dialog shows the rest. */
@@ -36,11 +38,11 @@ const DIALOG_TYPES = ['Text', 'Text Editor', 'Attach', 'Signature', 'Datetime', 
 })
 export class VfTableGrid implements OnChanges {
   readonly ctx = inject(VfFormContext);
+  private readonly http = inject(HttpClient);
   private readonly paginationDefaults = inject(VF_TABLE_PAGINATION);
   private readonly searchDefault = inject(VF_TABLE_SEARCH);
   /** The search words as typed; empty shows every row. */
   query = '';
-  searchOpen = false;
   /** Matches for the last query, table and row count; edits to a found row keep it shown until the search changes. */
   private matchCache?: { query: string; rows: Record<string, any>[]; length: number; indexes: number[] };
   /** The page asked for; {@link currentPage} keeps it within the rows there are now. */
@@ -58,7 +60,6 @@ export class VfTableGrid implements OnChanges {
   /** Open the row dialog for this index. */
   @Output() edit = new EventEmitter<number>();
   @ViewChildren(VfField) cells!: QueryList<VfField>;
-  @ViewChild('searchBox') searchBox?: ElementRef<HTMLInputElement>;
 
   /** Rows are added and removed in place; a new array means other data, which starts again at the first page. */
   ngOnChanges(changes: SimpleChanges) {
@@ -149,11 +150,6 @@ export class VfTableGrid implements OnChanges {
     this.requestedPage = Math.floor(index / this.pageSize);
   }
 
-  openSearch() {
-    this.searchOpen = true;
-    setTimeout(() => this.searchBox?.nativeElement.focus());
-  }
-
   setQuery(query: string) {
     this.query = query;
     this.requestedPage = 0;
@@ -161,7 +157,6 @@ export class VfTableGrid implements OnChanges {
 
   clearSearch() {
     this.query = '';
-    this.searchOpen = false;
     this.requestedPage = 0;
   }
 
@@ -171,6 +166,13 @@ export class VfTableGrid implements OnChanges {
 
   opensRow(column: TableColumnDef): boolean {
     return DIALOG_TYPES.includes(column.fieldtype);
+  }
+
+  /** Columns that fetch from a changed Link column follow it, in the same row. */
+  cellChanged(row: Record<string, any>, column: TableColumnDef) {
+    this.changed.emit();
+    void fillFromLink(this.allColumns, column.fieldname, name => row[name], (name, value) => row[name] = value,
+      { frm: this.ctx, http: this.http }).then(filled => filled && this.changed.emit());
   }
 
   add() {

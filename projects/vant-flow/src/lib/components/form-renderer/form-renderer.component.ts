@@ -1,10 +1,12 @@
 import { AfterViewInit, Component, effect, ElementRef, EventEmitter, HostBinding, inject, Input, NgZone, OnChanges, OnDestroy, OnInit, Output, QueryList, SimpleChanges, ViewChildren, ChangeDetectionStrategy, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { HttpClient } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { DEFAULT_FORM_ACTIONS, DocumentDefinition, DocumentField, DocumentSection, VfButtonActionContext, VfLinkDataSource, VfLinkRequestObserver, VfMediaHandler, VfMediaResolver, VfRendererButtonEvent, VfRendererChangeEvent, VfSecretHandler } from '../../models/document.model';
 import { withSecretTable } from '../../secret-field';
 import { VfFormContext } from '../../services/form-context';
 import { VfUtilityService } from '../../services/app-utility.service';
+import { fillOnLinkChange } from '../../utils/link-fetch';
 
 import { VfField } from '../form-field.component';
 import { VfUiPrimitivesModule } from '../../ui/ui-primitives.module';
@@ -75,6 +77,7 @@ export class VfRenderer implements OnInit, OnChanges, OnDestroy, AfterViewInit {
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly zone = inject(NgZone);
+  private readonly http = inject(HttpClient);
   private static rendererSequence = 0;
   readonly sectionPrefix = `vf-form-${++VfRenderer.rendererSequence}-section-`;
   private previousStep: number | null = null;
@@ -212,6 +215,7 @@ export class VfRenderer implements OnInit, OnChanges, OnDestroy, AfterViewInit {
       () => this.validateForm(false),
       () => this.validateStep()
     );
+    fillOnLinkChange(this.document, { frm: this.ctx, http: this.http });
     if (this.readonly) {
       this.ctx.set_readonly(true);
     }

@@ -89,6 +89,7 @@ DocumentField common properties:
 - pagination?: boolean (tables: show rows a page at a time)
 - page_size?: number (tables: rows per page, default 10)
 - searchable?: boolean (paged tables: offer a row search)
+- fetch_from?: string ("customer.email" copies email of the record chosen in the Link field customer)
 - data_group?: string
 - link_config?: VfLinkFieldConfig
 - attach_config?: VfAttachFieldConfig

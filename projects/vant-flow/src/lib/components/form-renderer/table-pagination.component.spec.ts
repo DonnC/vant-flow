@@ -144,20 +144,25 @@ describe('Table pagination', () => {
 
     it('is offered only when the host or field turns it on', async () => {
       await render(tableField({ pagination: true }), { lines: rows(25) });
-      expect(el('[data-vf-search-open]')).toBeNull();
+      expect(el('[data-vf-table-search]')).toBeNull();
       TestBed.resetTestingModule();
 
       await render(tableField({ pagination: true }), { lines: rows(25) }, { tableSearch: true });
-      expect(el('[data-vf-search-open]')).not.toBeNull();
+      expect(el('[data-vf-table-search]')).not.toBeNull();
       TestBed.resetTestingModule();
 
       await render(tableField({ pagination: true }), { lines: rows(5) }, { tableSearch: true });
-      expect(el('[data-vf-search-open]')).toBeNull(); // one page: no search
+      expect(el('[data-vf-table-search]')).toBeNull(); // one page: no search
+    });
+
+    it('sits above the rows, beside the label', async () => {
+      await render(tableField({ pagination: true }), { lines: rows(25) }, { tableSearch: true });
+      const follows = el('[data-vf-table-search]')!.compareDocumentPosition(el('table')!) & Node.DOCUMENT_POSITION_FOLLOWING;
+      expect(follows).toBeTruthy();
     });
 
     it('keeps rows holding every word, with their own row numbers', async () => {
       await render(tableField({ pagination: true }), { lines: rows(25) }, { tableSearch: true });
-      press('[data-vf-search-open]');
       type('item 2');
       expect(rowNumbers()).toEqual(['2', '12', '20', '21', '22', '23', '24', '25']);
       expect(total()).toBe('8 of 25');
@@ -171,18 +176,17 @@ describe('Table pagination', () => {
 
     it('says when nothing matches and clears with Escape', async () => {
       await render(tableField({ pagination: true }), { lines: rows(25) }, { tableSearch: true });
-      press('[data-vf-search-open]');
       type('nothing like this');
       expect(el('[data-vf-search-empty]')).not.toBeNull();
       el('[data-vf-table-search] input')!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
       fixture.detectChanges();
       expect(total()).toBe('Total 25');
-      expect(el('[data-vf-table-search]')).toBeNull();
+      expect((el('[data-vf-table-search] input') as HTMLInputElement).value).toBe('');
+      expect(el('[data-vf-search-clear]')).toBeNull();
     });
 
     it('clears when a row is added, to show the new row', async () => {
       await render(tableField({ pagination: true }), { lines: rows(25) }, { tableSearch: true });
-      press('[data-vf-search-open]');
       type('item 3');
       el('button[title="Add row"]')!.click();
       fixture.detectChanges();

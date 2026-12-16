@@ -212,6 +212,13 @@
               </div>
             }
 
+            @if (edits.canFetch(col.fieldtype) && (linkColumns(col).length || col.fetch_from)) {
+              <div class="space-y-1">
+                <label class="text-[9px] font-bold text-vf-neutral-400 uppercase">Fill From</label>
+                <vf-fetch-from-input controlClass="!p-1.5 !text-[11px]" [value]="col.fetch_from" [links]="linkColumns(col)" (valueChange)="state.updateTableColumn(field()!.id, col.id, { fetch_from: $event })"></vf-fetch-from-input>
+              </div>
+            }
+
             @if (col.fieldtype === 'Attach') {
               <label class="flex items-center gap-2 cursor-pointer rounded-md border border-vf-neutral-200 bg-vf-neutral-50 px-2 py-1.5">
                 <input

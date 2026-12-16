@@ -430,6 +430,7 @@ The `Link` field is a remote autocomplete field.
 - `mapping.id`
 - `mapping.title`
 - optional `mapping.description`
+- optional `mapping.record`, where an option keeps its whole record
 - `filters`
 - `method`
 - `search_param`
@@ -478,6 +479,15 @@ In built-in `POST` mode, it sends a body containing:
 - `filters`
 
 The default parameter names are `q` and `limit`, but they can be renamed with `search_param` and `limit_param`.
+
+### Filling Fields From the Chosen Record
+
+A field with `fetch_from: 'customer.email'` takes `email` from the record chosen in the Link field `customer`, whenever a person or a script chooses another one. A table column takes it from a Link column of the same row.
+
+- The value comes from the option itself, or from `mapping.record` inside it. For a value set by a script, the data source is asked with the saved value as the query, the same request that finds its title.
+- Emptying the Link empties the field. Opening a saved form changes nothing.
+- A field changed while the record loads keeps that change.
+- It copies; a later change to the linked record does not reach forms already filled. Enforce values that must be right on the server.
 
 ### Choice and Code Fields
 

@@ -1,6 +1,8 @@
 import { computed, inject, Injectable } from '@angular/core';
 import { VfBuilderState } from '../../../services/builder-state.service';
 import { DocumentField, FieldType, TableColumnDef } from '../../../models/document.model';
+import { allFields } from '../../../utils/document-tree';
+import { canFetch, parseFetchFrom } from '../../../utils/link-fetch';
 import { VF_CODE_LANGUAGES, toMultiSelectValue } from '../../../utils/field-options';
 
 export const FIELD_TYPES: FieldType[] = ['Data', 'Select', 'MultiSelect', 'Url', 'Link', 'Check', 'Int', 'Text', 'Html', 'Text Editor', 'Code', 'JSONTable', 'ChildTable', 'Date', 'Datetime', 'Time', 'Float', 'Color', 'Password', 'Button', 'Signature', 'Attach'];
@@ -13,6 +15,15 @@ export interface DocumentOption {
   label: string;
   module?: string;
   isChild?: boolean;
+  /** The document's fields, offered when a field fetches from a Link to it. */
+  fields?: LinkedFieldOption[];
+}
+
+export interface LinkedFieldOption {
+  value: string;
+  label: string;
+  /** Shown beside the name, such as `Date`. */
+  type?: string;
 }
 
 export function isChoiceType(fieldtype: FieldType | undefined): boolean {
@@ -23,6 +34,12 @@ export function isChoiceType(fieldtype: FieldType | undefined): boolean {
 export function codeLanguages(current?: string): string[] {
   const saved = (current ?? '').trim().toLowerCase();
   return saved && !(VF_CODE_LANGUAGES as readonly string[]).includes(saved) ? [...VF_CODE_LANGUAGES, saved] : [...VF_CODE_LANGUAGES];
+}
+
+function readFieldOptions(value: unknown): DocumentOption['fields'] {
+  if (!Array.isArray(value)) return undefined;
+  return value.filter(item => typeof item?.value === 'string').map(item => ({ value: item.value, label: String(item.label ?? item.value),
+    ...(typeof item.type === 'string' ? { type: item.type } : {}) }));
 }
 
 /** Document choices the host supplied in runtime metadata (`documents`), sorted by label. */
@@ -39,7 +56,8 @@ export function readDocumentOptions(value: unknown): DocumentOption[] {
       value: record['value'],
       label: record['label'],
       module: typeof record['module'] === 'string' ? record['module'] : undefined,
-      isChild
+      isChild,
+      fields: readFieldOptions(record['fields'])
     });
   }
   return options.sort((left, right) => left.label.localeCompare(right.label));
@@ -83,6 +101,21 @@ export class VfFieldEdits {
       patches.fieldname = this.state.createUniqueFieldname(value, f.id);
     }
     this.state.updateField(f.id, patches);
+    if (f.fieldtype === 'Link' && patches.fieldname && patches.fieldname !== f.fieldname) this.followRename(f.fieldname, patches.fieldname);
+  }
+
+  /** Link fields another field of the form can fetch from. */
+  readonly linkFields = computed(() => allFields(this.state.document())
+    .filter(field => field.fieldtype === 'Link' && field.id !== this.field()?.id));
+
+  canFetch(fieldtype: string): boolean {
+    return canFetch(fieldtype);
+  }
+
+  /** Fields that fetch from a renamed Link keep following it. */
+  private followRename(from: string, to: string) {
+    allFields(this.state.document()).filter(field => parseFetchFrom(field.fetch_from)?.link === from)
+      .forEach(field => this.state.updateField(field.id, { fetch_from: `${to}.${parseFetchFrom(field.fetch_from)!.path}` }));
   }
 
   toggle(prop: keyof DocumentField) {
