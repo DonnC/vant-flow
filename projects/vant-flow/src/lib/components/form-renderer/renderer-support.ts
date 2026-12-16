@@ -1,5 +1,5 @@
 import { getRegexPresetOption } from '../../utils/regex-presets';
-import { DocumentDefinition, DocumentField, DocumentSection, VfSecretHandler } from '../../models/document.model';
+import { DocumentDefinition, DocumentField, DocumentSection, VfSecretHandler, TableColumnDef } from '../../models/document.model';
 import { isVfSecretState, toSecretFormValue } from '../../secret-field';
 import { VfFormContext } from '../../services/form-context';
 import { VfUtilityService } from '../../services/app-utility.service';
@@ -93,13 +93,14 @@ export function collectValidationErrors(sections: DocumentSection[], formData: R
         invalid.push(field.fieldname);
       }
       const locked = ctx.isReadOnly() || field.read_only || ctx.getFieldSignal(field.fieldname, 'read_only')();
-      if (!locked && hasUnknownChoice(field.fieldtype, ctx.getFieldSignal(field.fieldname, 'options')() || field.options, value)) {
+      if (!locked && hasUnknownChoice(field.fieldtype, ctx.getFieldSignal(field.fieldname, 'options')() ?? field.options, value)) {
         invalid.push(field.fieldname);
       }
       if (field.regex && value && !isVfSecretState(value) && !matchesPattern(field.regex, value)) invalid.push(field.fieldname);
       if (!isTableField(field.fieldtype) || !value) continue;
+      const columns: TableColumnDef[] = ctx.getFieldSignal(field.fieldname, 'table_fields')() || field.table_fields || [];
       for (const row of value as any[]) {
-        for (const column of field.table_fields || []) {
+        for (const column of columns) {
           const cell = row[column.fieldname];
           const path = `${field.fieldname}.${column.fieldname}`;
           if (column.mandatory && (cell === undefined || cell === null || cell === '')) invalid.push(path);

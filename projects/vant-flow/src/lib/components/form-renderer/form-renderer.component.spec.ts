@@ -589,7 +589,7 @@ describe('VfRenderer', () => {
                     { id: 'c', fieldtype: 'Select', fieldname: 'state', label: 'State', options: 'Todo\nDone' }] }
             ]);
             let locked = false;
-            mockFormContext.getFieldSignal.mockImplementation((fn: string, prop: string) => signal(prop === 'read_only' && locked));
+            mockFormContext.getFieldSignal.mockImplementation((fn: string, prop: string) => signal(prop === 'options' ? undefined : prop === 'read_only' && locked));
             fixture.detectChanges();
             component.formData = { status: 'Open', parts: [{ state: 'Open' }] };
             expect(component.validateForm()).toBe(false);
@@ -606,7 +606,7 @@ describe('VfRenderer', () => {
                 { id: 'a', fieldtype: 'MultiSelect', fieldname: 'channels', label: 'Channels', options: 'email', mandatory: true },
                 { id: 'b', fieldtype: 'Code', fieldname: 'conditions', label: 'Conditions', options: 'json' }
             ]);
-            mockFormContext.getFieldSignal.mockImplementation((fn: string, prop: string) => signal(prop === 'mandatory' ? fn === 'channels' : false));
+            mockFormContext.getFieldSignal.mockImplementation((fn: string, prop: string) => signal(prop === 'options' ? undefined : prop === 'mandatory' && fn === 'channels'));
             fixture.detectChanges();
             component.formData = { channels: [], conditions: '[1,' };
             expect(component.validateForm()).toBe(false);

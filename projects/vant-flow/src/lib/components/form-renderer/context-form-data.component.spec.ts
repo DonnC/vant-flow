@@ -56,6 +56,22 @@ describe('frm.set_value as hosts and scripts use it', () => {
     fixture.detectChanges();
   };
 
+  it('accepts the choices a script gives a field and a table column', () => {
+    form.document = { name: 'Project', sections: [{ id: 'main', columns: [{ id: 'col', fields: [
+      { id: 's', fieldname: 'status', fieldtype: 'Select', label: 'Status', options: 'Open' },
+      { id: 'r', fieldname: 'parts', fieldtype: 'ChildTable', label: 'Parts',
+        table_fields: [{ id: 'c', fieldname: 'state', fieldtype: 'Select', label: 'State', options: 'Todo' }] } as any
+    ] }] }] };
+    form.ngOnChanges({ document: new SimpleChange(schema, form.document, false) });
+    reload({ status: 'Paused', parts: [{ state: 'Waiting' }] });
+    expect(form.validate()).toBe(false);
+    expect(form.validationErrors).toEqual(['status', 'parts.state']);
+
+    frm.set_df_property('status', 'options', 'Open\nPaused');
+    frm.set_df_property('parts', 'options', 'Todo\nWaiting', 'state');
+    expect(form.validate()).toBe(true);
+  });
+
   it('writes to the values the form renders after the host reloads the record', async () => {
     reload({ project_name: 'Reloaded' });
 
