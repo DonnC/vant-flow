@@ -16,7 +16,14 @@ export interface DocumentOption {
   module?: string;
   isChild?: boolean;
   /** The document's fields, offered when a field fetches from a Link to it. */
-  fields?: { value: string; label: string }[];
+  fields?: LinkedFieldOption[];
+}
+
+export interface LinkedFieldOption {
+  value: string;
+  label: string;
+  /** Shown beside the name, such as `Date`. */
+  type?: string;
 }
 
 export function isChoiceType(fieldtype: FieldType | undefined): boolean {
@@ -31,7 +38,8 @@ export function codeLanguages(current?: string): string[] {
 
 function readFieldOptions(value: unknown): DocumentOption['fields'] {
   if (!Array.isArray(value)) return undefined;
-  return value.filter(item => typeof item?.value === 'string').map(item => ({ value: item.value, label: String(item.label ?? item.value) }));
+  return value.filter(item => typeof item?.value === 'string').map(item => ({ value: item.value, label: String(item.label ?? item.value),
+    ...(typeof item.type === 'string' ? { type: item.type } : {}) }));
 }
 
 /** Document choices the host supplied in runtime metadata (`documents`), sorted by label. */
