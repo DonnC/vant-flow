@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, ElementRef, computed, inject, input, output, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, computed, inject, input, output, signal, viewChild } from '@angular/core';
 import { DocumentField, TableColumnDef } from '../../../models/document.model';
 import { LinkedFieldOption, VfFieldEdits } from './field-edits';
 
@@ -64,6 +64,7 @@ export class VfFetchFromInput {
   readonly controlClass = input('');
   readonly valueChange = output<string | undefined>();
 
+  private readonly box = viewChild<ElementRef<HTMLInputElement>>('box');
   readonly open = signal(false);
   readonly query = signal('');
   readonly active = signal(0);
@@ -87,8 +88,9 @@ export class VfFetchFromInput {
     this.valueChange.emit(link ? `${link}.${path.trim()}` : undefined);
   }
 
-  show(box: HTMLElement) {
+  show(box: HTMLInputElement) {
     if (this.open()) return;
+    box.value = ''; // At once, so quick typing is not added to the field shown.
     this.place(box);
     this.query.set('');
     this.active.set(Math.max(0, this.choices().findIndex(field => field.value === this.path())));
@@ -96,6 +98,8 @@ export class VfFetchFromInput {
   }
 
   hide() {
+    const box = this.box()?.nativeElement;
+    if (this.open() && box) box.value = this.shown();
     this.open.set(false);
   }
 
@@ -110,7 +114,7 @@ export class VfFetchFromInput {
     this.hide();
   }
 
-  onKeydown(event: KeyboardEvent, box: HTMLElement) {
+  onKeydown(event: KeyboardEvent, box: HTMLInputElement) {
     const fields = this.filtered();
     if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
       event.preventDefault();

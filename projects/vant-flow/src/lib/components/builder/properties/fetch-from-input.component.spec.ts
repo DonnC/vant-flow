@@ -58,6 +58,14 @@ describe('Fill From', () => {
     expect(box.value).toBe('Email');
   });
 
+  it('starts empty at once and shows the field again when left', () => {
+    const box = open('customer.email').root.querySelector('input')!;
+    box.dispatchEvent(new Event('focus'));
+    expect(box.value).toBe('');
+    box.dispatchEvent(new Event('blur'));
+    expect(box.value).toBe('Email');
+  });
+
   it('keeps a saved field that is gone, and says so', () => {
     const { root } = open('customer.fax');
     expect(root.querySelector('input')!.value).toBe('fax');
