@@ -2,6 +2,22 @@
 
 ## Unreleased
 
+## 5.1.0 - 2026-12-16
+
+### Added
+
+- Fill a field from a linked record. `fetch_from: 'customer.email'` copies `email` of the record chosen in the Link field `customer`, each time another record is chosen by a person or a script. It works in forms, in the rows of a table and in the row editor, and emptying the Link empties the field. Values already saved stay as they are when the form opens. The builder has **Fill From**, which suggests the linked document's fields when the host lists them in `metadata.documents[].fields`. Password, file and table fields are never filled.
+- `link_config.mapping.record` names where an option keeps its whole record, for hosts whose options only carry an id and a title.
+
+### Changed
+
+- The search box of a paged table sits above the rows, beside the table's label, and is always open. It was behind a magnifier in the footer.
+
+### Fixed
+
+- `frm.set_df_property('fieldname', 'description', text)` changes the text under the field. It was ignored.
+- `frm.set_intro(null)` removes the message instead of leaving an empty banner.
+
 ## 5.0.0 - 2026-12-15
 
 The version skips 2 to 4, which are older repository tags that were never published to npm.

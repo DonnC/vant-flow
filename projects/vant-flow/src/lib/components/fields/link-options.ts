@@ -1,6 +1,6 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
-import { DocumentField, VfLinkFieldConfig } from '../../models/document.model';
+import { DocumentField, VfLinkDataSource, VfLinkDataSourceRequest, VfLinkFieldConfig } from '../../models/document.model';
 
 /** Search results by data source, query and filters, shared by every field on the page. */
 export const linkResultsCache = new Map<string, any[]>();
@@ -35,6 +35,20 @@ export function humanizeKey(key: string): string {
 
 export function linkCacheKey(config: VfLinkFieldConfig, query: string, filters: Record<string, any>): string {
   return JSON.stringify({ data_source: config.data_source, query, filters });
+}
+
+/** The {@link linkSelectionCache} key of a saved value, or null when the field names no document. */
+export function linkSelectionKey(field: Pick<DocumentField, 'options'>, value: any): string | null {
+  const target = typeof field.options === 'string' ? field.options.trim() : '';
+  return !target || value === undefined || value === null || value === '' ? null : `${target}::${String(value)}`;
+}
+
+/** Options from the host's data source when there is one, otherwise from the field's endpoint. */
+export async function requestLinkOptions(http: HttpClient, dataSource: VfLinkDataSource | undefined,
+                                         request: VfLinkDataSourceRequest): Promise<any[]> {
+  const { field, query, filters, config } = request;
+  const options = dataSource ? await dataSource(request) : await fetchLinkOptions(http, field, query, filters, config);
+  return Array.isArray(options) ? options : [];
 }
 
 /** Asks the field's `data_source` endpoint for options, by GET with query parameters or by POST with a body. */

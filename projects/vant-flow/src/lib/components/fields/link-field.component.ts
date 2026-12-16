@@ -6,7 +6,7 @@ import { VfLinkFieldConfig } from '../../models/document.model';
 import { VF_LINK_HREF } from '../../link-href';
 import { VfIconButton } from '../shared/icon-button.component';
 import { VF_FIELD_HOST } from './field-host';
-import { currentLinkCacheGeneration, fetchLinkOptions, humanizeKey, linkCacheKey, linkResultsCache, linkSelectionCache, valueByPath } from './link-options';
+import { currentLinkCacheGeneration, humanizeKey, linkCacheKey, linkResultsCache, linkSelectionCache, linkSelectionKey, requestLinkOptions, valueByPath } from './link-options';
 
 type LinkRequestStatus = 'idle' | 'loading' | 'success' | 'error';
 
@@ -220,12 +220,11 @@ export class VfLinkField implements OnInit, DoCheck {
     const { field, ctx, formMetadata, linkDataSource } = this.host;
     const generation = currentLinkCacheGeneration();
     try {
-      const results = linkDataSource
-        ? await linkDataSource({ field, query, filters, config, formMetadata: formMetadata ?? ctx?.metadata, frm: ctx! })
-        : await fetchLinkOptions(this.http, field, query, filters, config);
+      const results = await requestLinkOptions(this.http, linkDataSource,
+        { field, query, filters, config, formMetadata: formMetadata ?? ctx?.metadata, frm: ctx! });
       if (requestId !== this.activeRequestId) return;
       if (generation !== currentLinkCacheGeneration()) { this.results = []; this.report(query, 'idle'); return; } // signed out meanwhile
-      this.results = Array.isArray(results) ? results : [];
+      this.results = results;
       this.results.forEach(item => this.remember(item));
       if (config.cache !== false) linkResultsCache.set(cacheKey, this.results);
       this.report(query, 'success', this.results.length);
@@ -240,19 +239,13 @@ export class VfLinkField implements OnInit, DoCheck {
     }
   }
 
-  private selectionKey(rawValue: any) {
-    const target = typeof this.host.field.options === 'string' ? this.host.field.options.trim() : '';
-    if (!target || rawValue === undefined || rawValue === null || rawValue === '') return null;
-    return `${target}::${String(rawValue)}`;
-  }
-
   private remember(item: any) {
-    const key = this.selectionKey(valueByPath(item, this.config?.mapping?.id) ?? item?.id ?? item?.name);
+    const key = linkSelectionKey(this.host.field, valueByPath(item, this.config?.mapping?.id) ?? item?.id ?? item?.name);
     if (key) linkSelectionCache.set(key, item);
   }
 
   private cached(rawValue: any) {
-    const key = this.selectionKey(rawValue);
+    const key = linkSelectionKey(this.host.field, rawValue);
     return key ? linkSelectionCache.get(key) ?? null : null;
   }
 

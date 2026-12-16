@@ -10,12 +10,13 @@ import { VF_TABLE_PAGINATION, tablePageSize, tablePaginates } from '../../../tab
 import { VF_TABLE_SEARCH, tableSearches } from '../../../table-search';
 import { VfFieldTypeOptions } from './field-type-options.component';
 import { VfDefaultValueInput } from './default-value-input.component';
+import { VfFetchFromInput } from './fetch-from-input.component';
 
 /** Properties of the selected field: label, type, type options, flags, rules and script help. */
 @Component({
   selector: 'vf-field-panel',
   standalone: true,
-  imports: [CommonModule, FormsModule, VfUiPrimitivesModule, VfFieldTypeOptions, VfDefaultValueInput],
+  imports: [CommonModule, FormsModule, VfUiPrimitivesModule, VfFieldTypeOptions, VfDefaultValueInput, VfFetchFromInput],
   host: { style: 'display: contents' },
   changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './field-panel.component.html'

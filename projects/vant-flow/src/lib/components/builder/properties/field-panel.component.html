@@ -70,6 +70,13 @@
     <vf-default-value-input [fieldtype]="field()!.fieldtype" [value]="field()!.default" (valueChange)="edits.update('default', $event)"></vf-default-value-input>
   </div>
 
+  @if (edits.canFetch(field()!.fieldtype) && (edits.linkFields().length || field()!.fetch_from)) {
+    <div>
+      <label class="vf-label">Fill From <span class="text-vf-neutral-400 font-normal">(a linked record)</span></label>
+      <vf-fetch-from-input [value]="field()!.fetch_from" [links]="edits.linkFields()" (valueChange)="edits.update('fetch_from', $event)"></vf-fetch-from-input>
+    </div>
+  }
+
   <!-- Description -->
   <div>
     <label class="vf-label">Description</label>

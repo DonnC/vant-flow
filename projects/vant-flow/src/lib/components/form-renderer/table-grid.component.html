@@ -1,8 +1,24 @@
-@if (ctx.getFieldSignal(field.fieldname, 'label')() || field.label; as tableLabel) {
-  <div class="vf-label">
-    {{ tableLabel }}
-    @if (ctx.getFieldSignal(field.fieldname, 'mandatory')() || field.mandatory || field.reqd) {
-      <span class="vf-required">*</span>
+@if (ctx.getFieldSignal(field.fieldname, 'label')() || field.label || searchable) {
+  <div class="mb-1.5 flex items-center justify-between gap-3">
+    <div class="vf-label !mb-0">
+      {{ ctx.getFieldSignal(field.fieldname, 'label')() || field.label }}
+      @if (ctx.getFieldSignal(field.fieldname, 'mandatory')() || field.mandatory || field.reqd) {
+        <span class="vf-required">*</span>
+      }
+    </div>
+    @if (searchable) {
+      <div class="relative flex items-center" data-vf-table-search>
+        <svg class="pointer-events-none absolute left-2 text-vf-neutral-400" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+        <input type="search" aria-label="Search rows" placeholder="Search rows"
+          class="h-8 w-48 rounded-vf border border-vf-neutral-200 bg-vf-surface pl-7 pr-7 text-[12px] text-vf-neutral-700 outline-none focus:border-vf-primary-300 [&::-webkit-search-cancel-button]:hidden"
+          [value]="query" (input)="setQuery($any($event.target).value)" (keydown.escape)="clearSearch()">
+        @if (query) {
+          <button type="button" title="Clear search" (click)="clearSearch()" data-vf-search-clear
+            class="absolute right-1.5 inline-flex h-5 w-5 items-center justify-center rounded text-vf-neutral-400 hover:text-vf-neutral-700">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>
+          </button>
+        }
+      </div>
     }
   </div>
 }
@@ -49,7 +65,7 @@
                   <vf-field
                     [field]="col"
                     [(value)]="entry.row[col.fieldname]"
-                    (valueChange)="changed.emit()"
+                    (valueChange)="cellChanged(entry.row, col)"
                     [mediaHandler]="mediaHandler"
                     [mediaResolver]="mediaResolver"
                     [secretHandler]="secretHandler"
@@ -148,24 +164,6 @@
       }
       @if (paginated) {
         <nav class="flex items-center gap-1 text-[12px] text-vf-neutral-500" aria-label="Rows" data-vf-table-pager>
-          @if (searchable) {
-            @if (searchOpen || searching) {
-              <div class="relative mr-2 flex items-center" data-vf-table-search>
-                <svg class="pointer-events-none absolute left-2 text-vf-neutral-400" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
-                <input #searchBox type="search" aria-label="Search rows" placeholder="Search rows"
-                  class="h-8 w-48 rounded-vf border border-vf-neutral-200 bg-vf-surface pl-7 pr-7 text-[12px] text-vf-neutral-700 outline-none focus:border-vf-primary-300 [&::-webkit-search-cancel-button]:hidden"
-                  [value]="query" (input)="setQuery($any($event.target).value)" (keydown.escape)="clearSearch()">
-                <button type="button" title="Clear search" (click)="clearSearch()" data-vf-search-clear
-                  class="absolute right-1.5 inline-flex h-5 w-5 items-center justify-center rounded text-vf-neutral-400 hover:text-vf-neutral-700">
-                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>
-                </button>
-              </div>
-            } @else {
-              <vf-icon-button title="Search rows" (pressed)="openSearch()" data-vf-search-open>
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
-              </vf-icon-button>
-            }
-          }
           <vf-icon-button title="Previous page" [disabled]="currentPage === 0" (pressed)="goToPage(currentPage - 1)" data-vf-page-prev>
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
           </vf-icon-button>

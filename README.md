@@ -57,7 +57,7 @@ Explore all four combinations at **http://localhost:4300/demo/form-layouts** aft
 
 ### 1. Install
 
-Vant Flow **5.0.0 targets Angular 22**. Its peer dependencies declare Angular core/common `^22.0.4` and CDK `^22.0.0`; use Node.js 22.22.3, 24.15 or 26 and later. Applications on Angular 20 stay on Vant Flow 1.8. See the [package manifest](projects/vant-flow/package.json) for the editor peer dependencies.
+Vant Flow **5.1.0 targets Angular 22**. Its peer dependencies declare Angular core/common `^22.0.4` and CDK `^22.0.0`; use Node.js 22.22.3, 24.15 or 26 and later. Applications on Angular 20 stay on Vant Flow 1.8. See the [package manifest](projects/vant-flow/package.json) for the editor peer dependencies.
 
 ```sh
 npm install vant-flow
@@ -271,6 +271,7 @@ Bind it from your component with `(formReady)="configureForm($event)"`. Other AP
 | Forget Link lookups on sign-out | `clearVfLinkCaches()` |
 | Page long tables | `provideVfFlow({ tablePagination: true })`, or field `pagination` / `page_size` |
 | Search paged tables | `provideVfFlow({ tableSearch: true })`, or field `searchable` |
+| Fill a field from a linked record | Field `fetch_from: 'customer.email'`, or **Fill From** in the builder |
 | Upload attachments/signatures | `mediaHandler` |
 | Resolve private media for preview/download | `mediaResolver` |
 | Store Password fields securely | `secretHandler` |

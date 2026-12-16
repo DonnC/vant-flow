@@ -83,6 +83,8 @@ export interface VfLinkFieldMapping {
   id: string;
   title: string;
   description?: string;
+  /** Where an option keeps its whole record, for fields that fetch from this Link. Unset, the option is the record. */
+  record?: string;
 }
 
 export interface VfLinkFieldConfig {
@@ -141,6 +143,8 @@ export interface TableColumnDef {
   unique?: boolean;
   virtual?: boolean;
   attach_config?: VfAttachFieldConfig;
+  /** Filled from a Link column of the same row; see `fetch_from` on a field. */
+  fetch_from?: string;
   /** Link columns: where options come from, as on a Link field. */
   link_config?: VfLinkFieldConfig;
 }
@@ -172,6 +176,8 @@ export interface DocumentField {
   page_size?: number;
   /** Paged table fields: offer a search box over the rows. Unset follows `provideVfFlow({ tableSearch })`, off by default. */
   searchable?: boolean;
+  /** Filled when a Link changes: `customer.email` copies `email` of the record chosen in `customer`. */
+  fetch_from?: string;
   data_group?: string; // Optional: nested object path (e.g. "user.profile")
   link_config?: VfLinkFieldConfig;
   attach_config?: VfAttachFieldConfig;
