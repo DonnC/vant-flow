@@ -1,7 +1,6 @@
 import { EnvironmentProviders, makeEnvironmentProviders, provideEnvironmentInitializer } from '@angular/core';
 import { provideMonacoEditor, NgxMonacoEditorConfig } from 'ngx-monaco-editor-v2';
-import { provideQuillConfig, QuillConfig } from 'ngx-quill';
-import QuillTableBetter from "quill-table-better";
+import { provideQuillConfig, QuillConfig } from 'ngx-quill/config';
 import { VF_LINK_HREF, VfLinkHrefResolver } from './link-href';
 import { VF_TABLE_PAGINATION, tablePaginationDefaults } from './table-pagination';
 import { VF_TABLE_SEARCH } from './table-search';
@@ -29,9 +28,6 @@ export const DEFAULT_QUILL_CONFIG: QuillConfig = {
             language: 'en_US',
             menus: ['column', 'row', 'merge', 'table', 'cell', 'wrap', 'copy', 'delete'],
             toolbarTable: true,
-        },
-        keyboard: {
-            bindings: (QuillTableBetter as any).keyboardBindings,
         },
         toolbar: [
             [{ header: [1, 2, 3, 4, 5, 6, false] }],
