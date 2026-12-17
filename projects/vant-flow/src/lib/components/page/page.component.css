@@ -11,6 +11,8 @@
 }
 
 :host ::ng-deep .vf-page-press:hover { border-color: rgb(var(--vf-primary-400)); }
+:host ::ng-deep .vf-page-arrow { color: rgb(var(--vf-neutral-400)); }
+:host ::ng-deep .vf-page-press:hover .vf-page-arrow { color: rgb(var(--vf-primary-600)); }
 :host ::ng-deep .vf-page-row:hover { background: rgb(var(--vf-neutral-50)); }
 :host ::ng-deep .vf-page-more { color: rgb(var(--vf-primary-600)); }
 :host ::ng-deep :is(.vf-page-press, .vf-page-row, .vf-page-more):focus-visible {

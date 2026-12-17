@@ -3,7 +3,7 @@ import { VfPage, VfPageBuilder, VfPageData, VfPageDataRequest, VfPageDefinition,
 import definition from '../../../../../data/examples/example-page.json';
 
 const ANSWERS: Record<string, unknown> = {
-  my_open: 7, overdue: 3, projects: 4,
+  my_open: 7, overdue: 3, projects: 4, blocked: 2,
   next: [
     { label: 'Fix the branch printer', description: 'Due Monday', badge: 'High', target: '/tasks/1' },
     { label: 'Call the paper supplier', description: 'Due Tuesday', target: '/tasks/2' },

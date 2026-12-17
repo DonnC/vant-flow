@@ -38,6 +38,16 @@ describe('VfPage', () => {
     for (const shown of ['Tasks', 'My open tasks', '7', 'Fix printer', 'No rate', 'Task portal']) expect(text()).toContain(shown);
   });
 
+  it('shows a shortcut with its count only when it has a text for one', async () => {
+    const shortcut = (fieldname: string, settings: object) => ({ id: fieldname, fieldname, type: 'Shortcut', label: fieldname, settings });
+    const { fixture } = await show(page({ blocks: [shortcut('late', { count: '{} late', target: '/late' }), shortcut('add', { target: '/new' }),
+      shortcut('mine', { count: 'open' })] }),
+      vi.fn(async (): Promise<Record<string, VfPageData>> => ({ late: { value: 1200 }, add: { value: 4 }, mine: { value: { value: 0, target: '/mine' } } })));
+    const tiles = [...fixture.nativeElement.querySelectorAll('vf-shortcut-block a')] as HTMLAnchorElement[];
+    expect(tiles.map(tile => tile.textContent!.replace(/\s+/g, ' ').trim())).toEqual([`late ${(1200).toLocaleString()} late`, 'add', 'mine 0 open']);
+    expect(tiles.map(tile => tile.getAttribute('href'))).toEqual(['/late', '/new', '/mine']);
+  });
+
   it('hides a block by the values of others', async () => {
     const { text } = await show(page(), vi.fn(async () => answers(0)));
     expect(text()).not.toContain('Overdue');

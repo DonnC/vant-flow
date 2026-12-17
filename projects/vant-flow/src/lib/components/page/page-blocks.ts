@@ -68,6 +68,45 @@ export class VfNumberBlock {
   });
 }
 
+/** A tile that opens something, with a count beside it when the block has a `count` text such as `{} open`. */
+@Component({
+  selector: 'vf-shortcut-block',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { class: 'block h-full' },
+  template: `
+    <a class="vf-page-card flex h-full flex-wrap items-center justify-between gap-x-2 gap-y-1 px-4 py-3" [class.vf-page-press]="target()" [attr.title]="host.block().description || null"
+      [attr.href]="host.href(target())" (click)="host.open(target(), $event)">
+      <span class="flex min-w-0 max-w-full items-center gap-2">
+        <span class="min-w-0 break-words text-sm font-medium text-vf-neutral-900">{{ host.block().label }}</span>
+        <svg class="vf-page-arrow h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9" /></svg>
+      </span>&ngsp;
+      @if (host.error(); as error) {
+        <span role="alert" class="max-w-full truncate text-xs text-vf-danger-600" [title]="error">{{ error }}</span>
+      } @else if (count(); as count) {
+        <span class="shrink-0 rounded-full bg-vf-neutral-100 px-2 py-0.5 text-xs tabular-nums" [class]="tone()">{{ count }}</span>
+      }
+    </a>
+  `
+})
+export class VfShortcutBlock {
+  readonly host = inject(VF_PAGE_BLOCK);
+  private readonly settings = computed(() => this.host.block().settings ?? {});
+  readonly number = computed<Partial<VfNumberValue>>(() => {
+    const value = this.host.value();
+    return value && typeof value === 'object' ? value : { value };
+  });
+  readonly target = computed(() => this.number().target ?? this.settings()['target']);
+  readonly count = computed(() => {
+    const value = this.number().value;
+    const text = String(this.settings()['count'] ?? '');
+    if (value == null || !text) return '';
+    const shown = typeof value === 'number' ? value.toLocaleString() : value;
+    return text.includes('{}') ? text.replace('{}', () => shown) : `${shown} ${text}`;
+  });
+  readonly tone = computed(() => TONES[this.number().tone ?? (this.number().value ? this.settings()['tone'] : '')] ?? 'text-vf-neutral-600');
+}
+
 /** Rows of links; the List block loads them, the Links block has them in its settings. */
 @Component({
   selector: 'vf-list-block',
@@ -123,11 +162,16 @@ const field = (fieldname: string, fieldtype: DocumentField['fieldtype'], label: 
 const REFRESH = field('refresh_every', 'Select', 'Refresh', { options: '30 | Every 30 seconds\n60 | Every minute\n300 | Every 5 minutes\n900 | Every 15 minutes' });
 const TARGET = field('target', 'Data', 'Opens', { placeholder: '/tasks' });
 
+const TONE = field('tone', 'Select', 'Colour', { options: 'success | Green\nwarning | Orange\ndanger | Red' });
+const COUNT = field('count', 'Data', 'Count', { placeholder: '{} open', description: 'Leave empty to show none.' });
+
 export const VF_BUILT_IN_PAGE_BLOCKS: readonly VfPageBlockType[] = [
   { type: 'Number', label: 'Number', component: VfNumberBlock, loads: true, width: 'quarter',
-    settings: [TARGET, field('tone', 'Select', 'Colour', { options: 'success | Green\nwarning | Orange\ndanger | Red' }), REFRESH] },
+    settings: [TARGET, TONE, REFRESH] },
   { type: 'List', label: 'List', component: VfListBlock, loads: true, width: 'half',
     settings: [{ ...TARGET, label: 'See all opens' }, field('empty', 'Data', 'Text when empty', { placeholder: 'Nothing here.' }), REFRESH] },
+  { type: 'Shortcut', label: 'Shortcut', component: VfShortcutBlock, loads: true, width: 'quarter',
+    settings: [TARGET, COUNT, TONE, REFRESH] },
   { type: 'Links', label: 'Links', component: VfListBlock, width: 'half',
     settings: [field('links', 'Table', 'Links', { table_fields: [
       { id: 'label', fieldname: 'label', fieldtype: 'Data', label: 'Label', mandatory: true, in_list_view: true },
