@@ -6,6 +6,7 @@
 
 - Highlight text while people type: `text_highlights: ['placeholder']` marks `{{ name }}` in Data, Text and Text Editor fields. Add your own named highlights with `provideVfFlow({ textHighlights })`, or write a pattern on the field.
 - Copy a filled record or a whole form and paste it elsewhere: `copyRecord`, `copyForm`, `readCopied`, `copyableValues` and `pasteForm`, and **Copy form** in the builder. **No Copy** (`no_copy`) keeps a field out.
+- A MultiSelect with a `link_config.data_source` searches there as people type, for lists too long to offer whole. It stores the ids.
 
 ### Changed
 

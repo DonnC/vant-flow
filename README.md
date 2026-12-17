@@ -273,7 +273,7 @@ Bind it from your component with `(formReady)="configureForm($event)"`. Other AP
 | Control fields and actions | `readonly`, `readonlyFields`, `hiddenFields`, `disabledActionButtons`, `hiddenActionButtons` |
 | Supply request/user context | `metadata` |
 | Own scripts separately from schemas | `clientScript`, builder `detachedClientScript` |
-| Load remote Link options | `linkDataSource` or field `link_config` |
+| Load remote Link and MultiSelect options | `linkDataSource` or field `link_config` |
 | Open a linked record | `provideVfFlow({ linkHref: ... })` |
 | Forget Link lookups on sign-out | `clearVfLinkCaches()` |
 | Page long tables | `provideVfFlow({ tablePagination: true })`, or field `pagination` / `page_size` |

@@ -42,7 +42,7 @@
         @if (searchable) {
           <div class="border-b border-vf-neutral-100 p-1.5">
             <input #multiSelectSearchEl type="text" class="w-full rounded-md bg-vf-neutral-50 px-2 py-1 text-vf-sm outline-hidden placeholder:text-vf-neutral-400"
-              placeholder="Filter…" aria-label="Filter options"
+              [placeholder]="remote ? 'Search…' : 'Filter…'" [attr.aria-label]="remote ? 'Search options' : 'Filter options'"
               [ngModel]="query" (ngModelChange)="onQuery($event)"
               (keydown)="onKeydown($event)" data-vf-multiselect-search>
           </div>
@@ -65,9 +65,12 @@
                 }
               </span>
               <span class="truncate">{{ opt.label }}</span>
+              @if (opt.detail && opt.detail !== opt.label) {
+                <span class="ml-auto truncate pl-2 text-[11px] text-vf-neutral-400">{{ opt.detail }}</span>
+              }
             </button>
           } @empty {
-            <div class="px-2.5 py-1.5 text-vf-sm text-vf-neutral-400">No matches</div>
+            <div class="px-2.5 py-1.5 text-vf-sm text-vf-neutral-400">{{ loading ? 'Searching…' : error || 'No matches' }}</div>
           }
         </div>
         @if (host.hasValue) {

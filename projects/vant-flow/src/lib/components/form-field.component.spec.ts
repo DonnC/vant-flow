@@ -331,6 +331,30 @@ describe('VfField', () => {
     expect(multiSelect.open).toBe(false);
   });
 
+  it('searches a MultiSelect lookup, stores ids and keeps the label of a choice that the next search does not return', async () => {
+    const people = [{ id: 'ann@example.org', name: 'Ann Moyo' }, { id: 'ben@example.org', name: 'Ben Dube' }];
+    const asked: string[] = [];
+    component.linkDataSource = async ({ query }) => { asked.push(query); return people.filter(person => person.name.toLowerCase().includes(query)); };
+    component.valueChange.subscribe(value => component.value = value);
+    component.field = { id: 'to', fieldname: 'to', fieldtype: 'MultiSelect', label: 'To',
+      link_config: { data_source: '/people', mapping: { id: 'id', title: 'name', description: 'id' } } };
+    fixture.detectChanges();
+    const root: HTMLElement = fixture.nativeElement;
+    const options = (): HTMLButtonElement[] => Array.from(root.querySelectorAll('[data-vf-option]'));
+    (root.querySelector('[role=combobox]') as HTMLElement).click();
+    await vi.waitFor(() => { fixture.detectChanges(); expect(options()).toHaveLength(2); });
+    expect(options()[0].textContent).toContain('ann@example.org');
+    options()[0].click();
+    expect(component.value).toEqual(['ann@example.org']);
+
+    const search = root.querySelector('[data-vf-multiselect-search]') as HTMLInputElement;
+    search.value = 'ben';
+    search.dispatchEvent(new Event('input'));
+    await vi.waitFor(() => { fixture.detectChanges(); expect(options()).toHaveLength(1); });
+    expect(asked).toEqual(['', 'ben']);
+    expect(root.querySelector('[data-vf-token]')!.textContent).toContain('Ann Moyo');
+  });
+
   it('keeps a read-only MultiSelect closed and without remove buttons', () => {
     component.field = { id: 'chs', fieldname: 'channels', fieldtype: 'MultiSelect', label: 'Channels', options: 'a\nb' };
     component.value = ['a'];
