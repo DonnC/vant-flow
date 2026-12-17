@@ -1,0 +1,16 @@
+{
+  "name": "task-home",
+  "title": "Task",
+  "blocks": [
+    { "id": "b1", "fieldname": "my_open", "type": "Number", "label": "My open tasks", "settings": { "target": "/tasks?mine" } },
+    { "id": "b2", "fieldname": "overdue", "type": "Number", "label": "Overdue", "settings": { "target": "/tasks?overdue", "tone": "danger" } },
+    { "id": "b3", "fieldname": "projects", "type": "Number", "label": "Active projects", "settings": { "target": "/projects" } },
+    { "id": "b4", "fieldname": "rate", "type": "Number", "label": "USD rate", "description": "From a script, kept for 10 minutes" },
+    { "id": "b5", "fieldname": "work", "type": "Heading", "label": "My work" },
+    { "id": "b6", "fieldname": "next", "type": "List", "label": "Next 5 overdue", "width": "half", "depends_on": "doc.overdue > 0", "settings": { "target": "/tasks?overdue" } },
+    { "id": "b7", "fieldname": "links", "type": "Links", "label": "Shortcuts", "width": "half", "settings": { "links": [
+      { "label": "New task", "target": "/tasks/new" }, { "label": "Timesheets", "target": "/timesheets" }, { "label": "Task portal", "description": "For teams without Desk", "target": "/portal" } ] } },
+    { "id": "b8", "fieldname": "notice", "type": "Html", "width": "full" }
+  ],
+  "client_script": "frm.on('refresh', async () => {\n  frm.add_custom_button('New task', () => frm.msgprint('A host would open the form here.'), 'primary');\n  const rate = await frm.cache('usd-rate', () => frm.metadata.rates(), { minutes: 10 });\n  if (rate) frm.set_value('rate', { value: rate.value, note: rate.day });\n});\n\nfrm.on('overdue', count => {\n  if (count > 2) frm.set_value('notice', `<p style=\"font-size:13px\"><b>${count} tasks</b> are late. Month end closes on Friday.</p>`);\n});\n"
+}

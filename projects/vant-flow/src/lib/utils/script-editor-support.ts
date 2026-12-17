@@ -83,6 +83,8 @@ export const VF_FRM_METHOD_COMPLETIONS: readonly VfScriptEditorCompletion[] = [
   { label: 'set_button_action', insertText: "set_button_action('${1:decline}', async (frm) => {\n  $0\n})", documentation: 'Override a default action button handler.' },
   { label: 'set_button_property', insertText: "set_button_property('${1:submit}', '${2:visible}', ${3:false})", documentation: 'Change default action button properties.' },
   { label: 'call', insertText: "call({\n  method: '${1:my_method}',\n  args: { ${2:key}: ${3:value} }\n})", documentation: 'Call a host/backend method.' },
+  { label: 'cache', insertText: "cache('${1:name}', () => frm.call({ method: '${2:my_method}' }), { minutes: ${3:10} })", documentation: 'Reuse an answer for a while. Everything that asks while it loads shares one request; failures are not kept.' },
+  { label: 'clear_cache', insertText: "clear_cache('${1:name}')", documentation: 'Forget a cached answer, or all of them without a name.' },
   { label: 'reset', insertText: 'reset()', documentation: 'Reset the form to defaults.' },
   { label: 'add_row', insertText: "add_row('${1:tableFieldname}', { ${2:key}: ${3:value} })", documentation: 'Add a row to a table field.' },
   { label: 'remove_row', insertText: "remove_row('${1:tableFieldname}', ${2:index})", documentation: 'Remove a table row.' },
@@ -236,6 +238,9 @@ export function buildVfScriptEditorApiTypings(options: VfScriptEditorSupportOpti
         freeze?: boolean;
         freeze_message?: string;
       }): Promise<unknown>;
+      /** Reuse an answer for a while (5 minutes unless set). Use a list when it depends on something: ['rate', currency]. */
+      cache<T>(key: string | readonly unknown[], load: () => T | Promise<T>, options?: { seconds?: number; minutes?: number; hours?: number }): Promise<T>;
+      clear_cache(key?: string | readonly unknown[]): void;
       reset(): void;
       add_row(fieldname: string, row?: Record<string, unknown>): void;
       remove_row(fieldname: string, index: number): void;

@@ -1,5 +1,6 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
+import { clearCached } from '../../utils/script-cache';
 import { DocumentField, VfLinkDataSource, VfLinkDataSourceRequest, VfLinkFieldConfig } from '../../models/document.model';
 
 /** Search results by data source, query and filters, shared by every field on the page. */
@@ -10,12 +11,14 @@ export const linkSelectionCache = new Map<string, any>();
 let linkCacheGeneration = 0;
 
 /**
- * Forgets every Link search result and remembered option on the page, and drops searches still in flight. Hosts call
+ * Forgets every Link search result, remembered option and answer kept with `frm.cache`, and drops searches still in
+ * flight. Hosts call
  * it when the signed-in person or tenant changes, so what one person loaded is never shown to the next.
  */
 export function clearVfLinkCaches(): void {
   linkResultsCache.clear();
   linkSelectionCache.clear();
+  clearCached();
   linkCacheGeneration++;
 }
 

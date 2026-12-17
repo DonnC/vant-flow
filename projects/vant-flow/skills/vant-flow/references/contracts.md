@@ -334,6 +334,8 @@ export interface VfFlowConfig {
     tablePagination?: boolean | { pageSize?: number };
     /** Named text highlights for Data, Text and Text Editor fields, besides the built-in `placeholder`. The builder offers each. */
     textHighlights?: readonly VfTextHighlight[];
+    /** Kinds of page blocks besides the built-in ones, for `vf-page`. One with a built-in `type` replaces it. */
+    pageBlocks?: readonly VfPageBlockType[];
     /** Offer a search box on paged tables unless a field sets `searchable: false`. Off by default. */
     tableSearch?: boolean;
 }
@@ -440,6 +442,8 @@ export const VF_FRM_METHOD_COMPLETIONS: readonly VfScriptEditorCompletion[] = [
   { label: 'set_button_action', insertText: "set_button_action('${1:decline}', async (frm) => {\n  $0\n})", documentation: 'Override a default action button handler.' },
   { label: 'set_button_property', insertText: "set_button_property('${1:submit}', '${2:visible}', ${3:false})", documentation: 'Change default action button properties.' },
   { label: 'call', insertText: "call({\n  method: '${1:my_method}',\n  args: { ${2:key}: ${3:value} }\n})", documentation: 'Call a host/backend method.' },
+  { label: 'cache', insertText: "cache('${1:name}', () => frm.call({ method: '${2:my_method}' }), { minutes: ${3:10} })", documentation: 'Reuse an answer for a while. Everything that asks while it loads shares one request; failures are not kept.' },
+  { label: 'clear_cache', insertText: "clear_cache('${1:name}')", documentation: 'Forget a cached answer, or all of them without a name.' },
   { label: 'reset', insertText: 'reset()', documentation: 'Reset the form to defaults.' },
   { label: 'add_row', insertText: "add_row('${1:tableFieldname}', { ${2:key}: ${3:value} })", documentation: 'Add a row to a table field.' },
   { label: 'remove_row', insertText: "remove_row('${1:tableFieldname}', ${2:index})", documentation: 'Remove a table row.' },
@@ -556,15 +560,13 @@ reset();
 add_row(fieldname: string, row: any = {});
 remove_row(fieldname: string, index: number);
 call(opts: VfCallOptions & { callback?: (r: any) => void });
+readonly cache = cached;
+readonly clear_cache = clearCached;
 freeze(message?: string);
 unfreeze();
 set_button_action(id: string, action: (frm: VfFormContext, context?: VfButtonActionContext) => boolean | void | Promise<boolean | void>);
 set_button_label(id: string, label: string);
-set_button_property(
-        id: string | string[],
-        prop: keyof Pick<FormActionButton, 'label' | 'visible' | 'type' | 'disable_on_readonly'>,
-        value: any
-    );
+set_button_property(id: string | string[], prop: 'label' | 'visible' | 'type' | 'disable_on_readonly', value: any);
 get_value(fieldname: string): any;
 has_field(
         fieldname: string,
@@ -767,6 +769,14 @@ export * from './lib/components/builder/toast-outlet.component';
 export * from './lib/components/form-field.component';
 
 export * from './lib/models/document.model';
+
+export * from './lib/models/page.model';
+
+export * from './lib/components/page/page.component';
+
+export { VF_BUILT_IN_PAGE_BLOCKS } from './lib/components/page/page-blocks';
+
+export type { VfCacheKey, VfCacheOptions } from './lib/utils/script-cache';
 
 export * from './lib/services/builder-state.service';
 

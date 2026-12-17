@@ -1,0 +1,124 @@
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { DomSanitizer } from '@angular/platform-browser';
+import { VF_PAGE_BLOCK, VfNumberValue, VfPageBlockType, VfPageLink } from '../../models/page.model';
+
+@Component({
+  selector: 'vf-heading-block',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <h2 class="text-sm font-semibold text-vf-neutral-800">{{ host.block().label }}</h2>
+    @if (host.block().description; as description) { <p class="mt-0.5 text-xs text-vf-neutral-500">{{ description }}</p> }
+  `
+})
+export class VfHeadingBlock { readonly host = inject(VF_PAGE_BLOCK); }
+
+@Component({
+  selector: 'vf-text-block',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `<p class="whitespace-pre-line text-sm leading-relaxed text-vf-neutral-600">{{ host.value() ?? host.block().options }}</p>`
+})
+export class VfTextBlock { readonly host = inject(VF_PAGE_BLOCK); }
+
+@Component({
+  selector: 'vf-html-block',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `<div class="text-sm text-vf-neutral-700" [innerHTML]="html()"></div>`
+})
+export class VfHtmlBlock {
+  readonly host = inject(VF_PAGE_BLOCK);
+  private readonly sanitizer = inject(DomSanitizer);
+  /** As in a form's Html field: written by the page's author or a script, never by the person reading it. */
+  readonly html = computed(() => this.sanitizer.bypassSecurityTrustHtml(String(this.host.value() ?? this.host.block().options ?? '')));
+}
+
+const TONES: Record<string, string> = { success: 'text-vf-success-600', warning: 'text-vf-warning-600', danger: 'text-vf-danger-600' };
+
+@Component({
+  selector: 'vf-number-block',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { class: 'block h-full' },
+  template: `
+    <a class="vf-page-card flex h-full flex-col gap-1 px-4 py-3" [class.vf-page-press]="target()"
+      [attr.href]="host.href(target())" (click)="host.open(target(), $event)">
+      <span class="text-xs text-vf-neutral-500">{{ host.block().label }}</span>
+      @if (host.error(); as error) {
+        <span role="alert" class="text-xs text-vf-danger-600">{{ error }}</span>
+      } @else if (host.loading() && host.value() == null) {
+        <span class="h-8 w-14 animate-pulse rounded bg-vf-neutral-100" role="status" aria-label="Loading"></span>
+      } @else {
+        <span class="text-2xl font-semibold tabular-nums tracking-tight" [class]="tone()">{{ text() }}</span>
+      }
+      @if (number().note ?? host.block().description; as note) { <span class="text-xs text-vf-neutral-400">{{ note }}</span> }
+    </a>
+  `
+})
+export class VfNumberBlock {
+  readonly host = inject(VF_PAGE_BLOCK);
+  readonly number = computed<VfNumberValue>(() => {
+    const value = this.host.value();
+    return value && typeof value === 'object' ? value : { value };
+  });
+  readonly target = computed(() => this.number().target ?? this.host.block().settings?.['target']);
+  readonly tone = computed(() => TONES[this.number().tone ?? this.host.block().settings?.['tone']] ?? 'text-vf-neutral-900');
+  readonly text = computed(() => {
+    const value = this.number().value;
+    return typeof value === 'number' ? value.toLocaleString() : value ?? '–';
+  });
+}
+
+/** Rows of links; the List block loads them, the Links block has them in its settings. */
+@Component({
+  selector: 'vf-list-block',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { class: 'block h-full' },
+  template: `
+    <section class="vf-page-card flex h-full flex-col py-3" [attr.aria-label]="host.block().label || null">
+      @if (host.block().label; as label) {
+        <div class="flex items-baseline justify-between gap-3 px-4 pb-1.5">
+          <h3 class="text-xs font-semibold text-vf-neutral-700">{{ label }}</h3>
+          @if (host.block().settings?.['target']; as target) {
+            <a class="vf-page-more text-xs" [attr.href]="host.href(target)" (click)="host.open(target, $event)">See all</a>
+          }
+        </div>
+      }
+      @if (host.error(); as error) {
+        <p role="alert" class="px-4 py-2 text-xs text-vf-danger-600">{{ error }}</p>
+      } @else if (host.loading() && !rows().length) {
+        <div class="space-y-2 px-4 py-2" role="status" aria-label="Loading">
+          <div class="h-4 animate-pulse rounded bg-vf-neutral-100"></div><div class="h-4 w-2/3 animate-pulse rounded bg-vf-neutral-100"></div>
+        </div>
+      } @else {
+        <ul>
+          @for (row of rows(); track $index) {
+            <li>
+              <a class="flex items-center justify-between gap-3 px-4 py-1.5" [class.vf-page-row]="row.target"
+                [attr.href]="host.href(row.target)" (click)="host.open(row.target, $event)">
+                <span class="min-w-0">
+                  <span class="block truncate text-sm text-vf-neutral-800">{{ row.label }}</span>
+                  @if (row.description) { <span class="block truncate text-xs text-vf-neutral-400">{{ row.description }}</span> }
+                </span>
+                @if (row.badge) { <span class="shrink-0 rounded-full bg-vf-neutral-100 px-2 py-0.5 text-xs text-vf-neutral-600">{{ row.badge }}</span> }
+              </a>
+            </li>
+          } @empty { <li class="px-4 py-2 text-sm text-vf-neutral-400">{{ host.block().settings?.['empty'] || 'Nothing here.' }}</li> }
+        </ul>
+      }
+    </section>
+  `
+})
+export class VfListBlock {
+  readonly host = inject(VF_PAGE_BLOCK);
+  readonly rows = computed<VfPageLink[]>(() => {
+    const rows = this.host.value() ?? this.host.block().settings?.['links'];
+    return Array.isArray(rows) ? rows : [];
+  });
+}
+
+export const VF_BUILT_IN_PAGE_BLOCKS: readonly VfPageBlockType[] = [
+  { type: 'Heading', label: 'Heading', component: VfHeadingBlock, width: 'full' },
+  { type: 'Text', label: 'Text', component: VfTextBlock, width: 'full' },
+  { type: 'Html', label: 'HTML', component: VfHtmlBlock, width: 'half' },
+  { type: 'Number', label: 'Number', component: VfNumberBlock, loads: true, width: 'quarter' },
+  { type: 'List', label: 'List', component: VfListBlock, loads: true, width: 'half' },
+  { type: 'Links', label: 'Links', component: VfListBlock, width: 'half' },
+];
