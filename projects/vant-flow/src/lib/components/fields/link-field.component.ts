@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, DoCheck, ElementRef, HostListener, OnInit, ViewChild, inject, ChangeDetectionStrategy } from '@angular/core';
+import { ChangeDetectorRef, Component, DoCheck, ElementRef, HostListener, OnDestroy, OnInit, ViewChild, inject, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
@@ -6,7 +6,7 @@ import { VfLinkFieldConfig } from '../../models/document.model';
 import { VF_LINK_HREF } from '../../link-href';
 import { VfIconButton } from '../shared/icon-button.component';
 import { VF_FIELD_HOST } from './field-host';
-import { currentLinkCacheGeneration, humanizeKey, linkCacheKey, linkResultsCache, linkSelectionCache, linkSelectionKey, requestLinkOptions, valueByPath } from './link-options';
+import { LINK_SEARCH_DELAY_MS, currentLinkCacheGeneration, humanizeKey, linkCacheKey, linkResultsCache, linkSelectionCache, linkSelectionKey, requestLinkOptions, valueByPath } from './link-options';
 
 type LinkRequestStatus = 'idle' | 'loading' | 'success' | 'error';
 
@@ -21,7 +21,7 @@ type LinkRequestStatus = 'idle' | 'loading' | 'success' | 'error';
   changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './link-field.component.html'
 })
-export class VfLinkField implements OnInit, DoCheck {
+export class VfLinkField implements OnInit, DoCheck, OnDestroy {
   readonly host = inject(VF_FIELD_HOST);
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly http = inject(HttpClient);
@@ -33,6 +33,7 @@ export class VfLinkField implements OnInit, DoCheck {
   error = '';
   results: any[] = [];
   inputValue = '';
+  private searchTimer?: ReturnType<typeof setTimeout>;
   private blurTimer?: ReturnType<typeof setTimeout>;
   private activeRequestId = 0;
   private lastRefreshTick = 0;
@@ -112,13 +113,17 @@ export class VfLinkField implements OnInit, DoCheck {
     this.inputValue = value;
     this.showDropdown = true;
     if (!value.trim() && this.host.value) this.host.onValueChange(null);
-    void this.load(value);
+    this.activeRequestId++; // an answer to the earlier text is no longer wanted
+    clearTimeout(this.searchTimer);
+    if (this.isCached(value)) void this.load(value);
+    else this.searchTimer = setTimeout(() => void this.load(value), LINK_SEARCH_DELAY_MS);
     this.cdr.markForCheck();
   }
 
   openDropdown() {
     if (this.host.disabled || !this.hasDataSource) return;
     if (this.blurTimer) clearTimeout(this.blurTimer);
+    clearTimeout(this.searchTimer);
     this.showDropdown = true;
     void this.load(this.host.value ? '' : this.inputValue, true);
     this.cdr.markForCheck();
@@ -140,7 +145,13 @@ export class VfLinkField implements OnInit, DoCheck {
     this.cdr.markForCheck();
   }
 
+  ngOnDestroy() {
+    clearTimeout(this.searchTimer);
+    clearTimeout(this.blurTimer);
+  }
+
   select(item: any) {
+    clearTimeout(this.searchTimer);
     this.remember(item);
     this.host.onValueChange(this.isLink ? valueByPath(item, this.config?.mapping?.id) ?? this.title(item) : item);
     this.inputValue = this.title(item);
@@ -237,6 +248,11 @@ export class VfLinkField implements OnInit, DoCheck {
       if (requestId === this.activeRequestId) this.loading = false;
       this.cdr.markForCheck();
     }
+  }
+
+  private isCached(query: string) {
+    const config = this.config;
+    return !!config && config.cache !== false && linkResultsCache.has(linkCacheKey(config, query, { ...(config.filters || {}) }));
   }
 
   private remember(item: any) {

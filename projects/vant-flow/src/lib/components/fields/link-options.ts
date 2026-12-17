@@ -3,6 +3,9 @@ import { firstValueFrom } from 'rxjs';
 import { clearCached } from '../../utils/script-cache';
 import { DocumentField, VfLinkDataSource, VfLinkDataSourceRequest, VfLinkFieldConfig } from '../../models/document.model';
 
+/** How long typing must pause before a search is sent, so a word is one request and not one per letter. */
+export const LINK_SEARCH_DELAY_MS = 200;
+
 /** Search results by data source, query and filters, shared by every field on the page. */
 export const linkResultsCache = new Map<string, any[]>();
 /** Options people picked or were offered, by linked document and value, so a saved value shows its title. */

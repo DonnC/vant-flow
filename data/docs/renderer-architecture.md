@@ -420,7 +420,7 @@ That allows teams to separate preview URLs from download URLs when the backing s
 
 ## Link Field Runtime Model
 
-The `Link` field is a remote autocomplete field.
+The `Link` field is a remote autocomplete field. It searches when typing pauses for 200 ms, and shows results it already has at once.
 
 ### Configuration Surface
 

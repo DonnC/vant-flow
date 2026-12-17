@@ -4,7 +4,7 @@ import { HttpClient } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { VfSelectOption, parseSelectOptions, toMultiSelectValue } from '../../utils/field-options';
 import { VF_FIELD_HOST } from './field-host';
-import { requestLinkOptions, valueByPath } from './link-options';
+import { LINK_SEARCH_DELAY_MS, requestLinkOptions, valueByPath } from './link-options';
 
 type VfMultiSelectOption = VfSelectOption & { selected: boolean; detail?: string };
 
@@ -24,7 +24,6 @@ export class VfMultiSelectField implements OnDestroy {
   static readonly VISIBLE = 3;
   /** Above this many options the menu gets a filter box. */
   static readonly SEARCH_FROM = 8;
-  private static readonly SEARCH_DELAY_MS = 200;
 
   readonly host = inject(VF_FIELD_HOST);
   private readonly cdr = inject(ChangeDetectorRef);
@@ -134,7 +133,7 @@ export class VfMultiSelectField implements OnDestroy {
     this.active = 0;
     if (!this.remote) return;
     clearTimeout(this.searchTimer);
-    this.searchTimer = setTimeout(() => void this.search(), VfMultiSelectField.SEARCH_DELAY_MS);
+    this.searchTimer = setTimeout(() => void this.search(), LINK_SEARCH_DELAY_MS);
   }
 
   ngOnDestroy() {
