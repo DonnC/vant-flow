@@ -744,6 +744,177 @@ async copyDesign();
 downloadJson();
 ```
 
+## projects/vant-flow/src/lib/models/page.model.ts
+
+```typescript
+export type VfBlockWidth = 'quarter' | 'third' | 'half' | 'full';
+
+export interface VfPageBlock {
+  id: string;
+  fieldname: string;
+  /** A built-in block (`Text`, `Spacer`, `Html`, `Number`, `List`, `Shortcut`, `Links`) or one given to `provideVfFlow({ pageBlocks })`. */
+  type: string;
+  label?: string;
+  description?: string;
+  width?: VfBlockWidth;
+  /** Text and Html: the content. */
+  options?: string;
+  /**
+   * What the block shows: its data source, filters, links or look. Each block type describes its own. `refresh_every`
+   * is the seconds between loads while the page is in view, at least 5.
+   */
+  settings?: Record<string, any>;
+  hidden?: boolean;
+  /** Visible if the expression is truthy; `doc` holds the blocks' values, such as `doc.overdue > 0`. */
+  depends_on?: string;
+}
+
+export interface VfPageDefinition {
+  name: string;
+  title?: string;
+  blocks: VfPageBlock[];
+  client_script?: string;
+  metadata?: Record<string, any>;
+}
+
+export interface VfNumberValue {
+  value: number | string;
+  note?: string;
+  tone?: 'success' | 'warning' | 'danger';
+  /** Opens when the block is pressed; given to the page's `(open)`. */
+  target?: string;
+}
+
+export interface VfPageLink {
+  label: string;
+  description?: string;
+  badge?: string;
+  target?: string;
+}
+
+export interface VfListValue {
+  rows: VfPageLink[];
+  target?: string;
+}
+
+export type VfPageData = { value: unknown } | { error: string };
+
+export interface VfPageDataRequest {
+  /** Every block that needs data now, so the host can answer with one request. */
+  blocks: VfPageBlock[];
+  frm: VfFormContext;
+  metadata?: any;
+}
+
+export type VfPageDataSource = (request: VfPageDataRequest) => Promise<Record<string, VfPageData>> | Record<string, VfPageData>;
+
+export interface VfPageOpenEvent {
+  target: string;
+  block: VfPageBlock;
+  event: Event;
+}
+
+export interface VfPageBlockType {
+  type: string;
+  label?: string;
+  description?: string;
+  /** Reads what to show from `inject(VF_PAGE_BLOCK)`. Leave it out to add settings to a built-in block. */
+  component?: Type<unknown>;
+  /** Asks the page's data source for its value. */
+  loads?: boolean;
+  width?: VfBlockWidth;
+  /** Fields of the block's settings, as a form shows them. They fill `settings`, except `options`, the block's content. */
+  settings?: DocumentField[];
+  /** Has no label or help text, such as a spacer. */
+  untitled?: boolean;
+  /** A setting that holds rows, so the builder offers to add one on the block itself. */
+  rows?: { fieldname: string; label: string };
+  /** Holds HTML or scripts, so the builder offers it only with `allowCode`. */
+  code?: boolean;
+}
+
+export interface VfPageBlockHost {
+  block: Signal<VfPageBlock>;
+  value: Signal<any>;
+  loading: Signal<boolean>;
+  error: Signal<string | null>;
+  frm: VfFormContext;
+  href(target: string | undefined): string | null;
+  open(target: string | undefined, event: Event): void;
+}
+
+export function pageAsDocument(page: VfPageDefinition): DocumentDefinition;
+
+export function mergeBlockTypes(builtIn: readonly VfPageBlockType[], host: readonly VfPageBlockType[]): VfPageBlockType[];
+```
+
+## projects/vant-flow/src/lib/components/page/page.component.ts
+
+```typescript
+// VfPage: public members (implementation omitted)
+readonly page = input.required<VfPageDefinition>();
+readonly dataSource = input<VfPageDataSource>();
+readonly metadata = input<any>();
+readonly clientScript = input<string | null>();
+readonly showTitle = input(true);
+readonly layout = input<TemplateRef<{ $implicit: VfPage }>>();
+readonly href = input<(target: string) => string | null>(target => target);
+readonly open = output<VfPageOpenEvent>();
+readonly pageReady = output<VfFormContext>();
+readonly ctx = inject(VfFormContext);
+values: Record<string, any> = {};
+readonly loading = signal<ReadonlySet<string>>(new Set());
+readonly errors = signal<Record<string, string>>({});
+readonly ready = signal(0);
+readonly title = computed(() => this.showTitle() ? this.page().title ?? '' : '');
+readonly visible = computed(() => {
+    this.ready();
+    return this.page().blocks.filter(block => !this.ctx.getFieldSignal(block.fieldname, 'hidden')());
+  });
+readonly buttonClass = (type?: string) => actionButtonClass(type);
+readonly introClass = introClass;
+ngOnDestroy();
+widthOf(block: VfPageBlock): string;
+refresh(...fieldnames: string[]): void;
+changed(affects: (block: VfPageBlock) => boolean): void;
+```
+
+## projects/vant-flow/src/lib/components/page/page-builder.component.ts
+
+```typescript
+interface Panel { form: DocumentDefinition; values: Record<string, unknown>; width?: VfBlockWidth; apply(values: Record<string, unknown>): void; }
+
+// VfPageBuilder: public members (implementation omitted)
+readonly page = input.required<VfPageDefinition>();
+readonly dataSource = input<VfPageDataSource>();
+readonly metadata = input<any>();
+readonly linkDataSource = input<VfLinkDataSource>();
+readonly allowCode = input(false);
+readonly scriptSupport = input<VfScriptEditorSupportOptions>();
+readonly pageChange = output<VfPageDefinition>();
+readonly draft = linkedSignal(() => this.page());
+readonly running = linkedSignal<VfPageDefinition, VfPageDefinition>({
+    source: this.page, computation: (page, previous) => previous && page === this.emitted ? previous.value : page
+  });
+readonly adding = signal(false);
+readonly panel = signal<Panel | null>(null);
+readonly selected = signal<string | null>(null);
+readonly width = signal<VfBlockWidth>('full');
+readonly offered = computed(() => this.types.filter(type => this.allowCode() || !type.code));
+nameOf(block: VfPageBlock): string;
+widthOf(block: VfPageBlock): VfBlockWidth;
+another(index: number): VfPageBlockType | null;
+move(from: number, to: number);
+onKey(event: KeyboardEvent, index: number);
+remove(block: VfPageBlock);
+addBlock(type: VfPageBlockType, at = this.draft().blocks.length);
+editBlock(block: VfPageBlock, addRowTo?: string);
+editPage();
+applyPanel();
+onEscape(event: Event);
+close();
+```
+
 ## projects/vant-flow/src/public-api.ts
 
 ```typescript

@@ -214,50 +214,6 @@ To edit one owner's customization visually, put the builder in customize mode:
 
 `customizations` lists every owner in the order they apply, so a later owner can anchor on an earlier one. The original fields and other owners' fields are locked. They can be selected and anchored to, but not edited, moved or removed. New fields get the prefix, and the fieldnames in `[customization]` can no longer change, so bind it to the saved copy, not to every emitted draft. `customizationChange` emits the whole customization. Custom field ids equal their fieldnames.
 
-## Pages
-
-`vf-page` shows a page instead of a form: numbers, lists, links, text and HTML in a grid, with no record and nothing to submit. Use it for an app's home or a dashboard.
-
-```ts
-page: VfPageDefinition = {
-  name: 'task-home', title: 'Task',
-  blocks: [
-    { id: 'b1', fieldname: 'overdue', type: 'Number', label: 'Overdue', settings: { target: '/tasks?overdue', tone: 'danger' } },
-    { id: 'b2', fieldname: 'next', type: 'List', label: 'Next 5', width: 'half', depends_on: 'doc.overdue > 0' },
-    { id: 'b3', fieldname: 'rate', type: 'Number', label: 'USD rate' },
-  ],
-  client_script: `
-    frm.on('refresh', async () => {
-      const rate = await frm.cache('usd-rate', () => frm.call({ method: '/api/rates/usd', type: 'GET' }), { minutes: 10 });
-      if (rate.success) frm.set_value('rate', rate.message);
-    });`,
-};
-```
-
-```html
-<vf-page [page]="page" [dataSource]="load" (open)="go($event)" />
-```
-
-- **Blocks:** `Heading`, `Text`, `Html`, `Number`, `List` and `Links`. `width` is `quarter`, `third`, `half` or `full`; blocks stack on narrow screens. Add your own with `provideVfFlow({ pageBlocks })`; the component reads what to show from `inject(VF_PAGE_BLOCK)`.
-- **Data:** `dataSource` gets every block that needs data in one call and answers by fieldname with `{ value }` or `{ error }`. A Number shows a number or `{ value, note, tone, target }`; a List shows `{ label, description, badge, target }` rows, or `{ rows, target }` to add a **See all** link.
-- **Scripts:** the same `frm` as in a form. `set_value` sets what a block shows and wins over data that arrives later, `set_df_property` changes or hides a block, `frm.on('overdue', value => ...)` runs when its value arrives, and `frm.refresh_link('overdue')` loads it again. Calls about validation, steps and saving have nothing to act on.
-- **Live data:** when your server says something changed, call `page.changed(block => block.settings?.document === 'Task')`. The page asks `dataSource` for those blocks again. Bursts are merged, a hidden tab waits until it is seen, and a failed refresh keeps what is on screen. For data nobody announces, give a block `settings.refresh_every` in seconds. A block that a script fills gets a `<fieldname>_refresh` event instead: `frm.on('rate_refresh', ...)`.
-- **Editing:** `<vf-page-builder [page]="page" [dataSource]="load" (pageChange)="draft = $event">` edits the page in place: drag or use the arrow keys to move blocks, press one to set it up. Buttons you put inside it, such as Done, show in its header. HTML, conditions and scripts are offered only with `[allowCode]="true"`; check that on your server too, because this only hides them. A block type lists its own settings as form fields in `settings`.
-- **Opening:** `(open)` gives the `target` of a pressed number, row or link. Call `event.preventDefault()` to navigate inside your application.
-- **Safety:** `Html` blocks and scripts run as written. Only let people you trust with code write them.
-
-## Cache answers in scripts
-
-`frm.cache(name, load, { minutes })` runs `load` once and reuses its answer, in forms and pages. It keeps answers for 5 minutes unless you say otherwise, and everything that asks while it loads shares the one request. Failures are not kept.
-
-```js
-const rate = await frm.cache(['rate', currency], () => frm.call({ method: '/api/rates', args: { currency }, type: 'GET' }), { hours: 1 });
-frm.clear_cache(['rate', currency]); // this answer
-frm.clear_cache(['rate']);           // every rate
-```
-
-Use a list as the name when the answer depends on something. Answers stay in memory until the tab reloads. Call `clearVfLinkCaches()` when the signed-in person changes; it clears these too.
-
 ## Core concepts
 
 ```mermaid
@@ -361,6 +317,50 @@ Override RGB-channel CSS tokens globally or inside a container:
 ```
 
 Use `.vf-compact` / `.vf-dark` on a container, or renderer `density="compact"` and `sectionStyle="card"`. Host pages can reuse `vant-flow/theme/tokens.css` and `vant-flow/theme/components.css`, or Angular primitives from `VfUiPrimitivesModule`. See the [package integration guide](projects/vant-flow/skills/vant-flow/references/integration.md#theming).
+
+## Pages
+
+`vf-page` shows a page instead of a form: numbers, lists, links, text and HTML in a grid, with no record and nothing to submit. Use it for an app's home or a dashboard.
+
+```ts
+page: VfPageDefinition = {
+  name: 'task-home', title: 'Task',
+  blocks: [
+    { id: 'b1', fieldname: 'overdue', type: 'Number', label: 'Overdue', settings: { target: '/tasks?overdue', tone: 'danger' } },
+    { id: 'b2', fieldname: 'next', type: 'List', label: 'Next 5', width: 'half', depends_on: 'doc.overdue > 0' },
+    { id: 'b3', fieldname: 'rate', type: 'Number', label: 'USD rate' },
+  ],
+  client_script: `
+    frm.on('refresh', async () => {
+      const rate = await frm.cache('usd-rate', () => frm.call({ method: '/api/rates/usd', type: 'GET' }), { minutes: 10 });
+      if (rate.success) frm.set_value('rate', rate.message);
+    });`,
+};
+```
+
+```html
+<vf-page [page]="page" [dataSource]="load" (open)="go($event)" />
+```
+
+- **Blocks:** `Text` (as a heading, subheading, subtitle or normal text), `Spacer`, `Html`, `Number`, `List`, `Shortcut` and `Links`. `width` is `quarter`, `third`, `half` or `full`; blocks stack on narrow screens. Add your own with `provideVfFlow({ pageBlocks })`; the component reads what to show from `inject(VF_PAGE_BLOCK)`.
+- **Data:** `dataSource` gets every block that needs data in one call and answers by fieldname with `{ value }` or `{ error }`. A Number shows a number or `{ value, note, tone, target }`; a List shows `{ label, description, badge, target }` rows, or `{ rows, target }` to add a **See all** link. A Shortcut is a tile that opens its `target`; with a `count` text such as `{} open` it shows its number too.
+- **Scripts:** the same `frm` as in a form. `set_value` sets what a block shows and wins over data that arrives later, `set_df_property` changes or hides a block, `frm.on('overdue', value => ...)` runs when its value arrives, and `frm.refresh_link('overdue')` loads it again. Calls about validation, steps and saving have nothing to act on.
+- **Live data:** when your server says something changed, call `page.changed(block => block.settings?.document === 'Task')`. The page asks `dataSource` for those blocks again. Bursts are merged, a hidden tab waits until it is seen, and a failed refresh keeps what is on screen. For data nobody announces, give a block `settings.refresh_every` in seconds. A block that a script fills gets a `<fieldname>_refresh` event instead: `frm.on('rate_refresh', ...)`.
+- **Editing:** `<vf-page-builder [page]="page" [dataSource]="load" (pageChange)="draft = $event">` edits the page in place: drag or use the arrow keys to move blocks, press one to set it up. Buttons you put inside it, such as Done, show in its header. HTML, conditions and scripts are offered only with `[allowCode]="true"`; check that on your server too, because this only hides them. A block type lists its own settings as form fields in `settings`; `untitled` leaves out the label, and `rows` offers **Add** on the block for a setting that is a table.
+- **Opening:** `(open)` gives the `target` of a pressed number, row or link. Call `event.preventDefault()` to navigate inside your application.
+- **Safety:** `Html` blocks and scripts run as written. Only let people you trust with code write them.
+
+## Cache answers in scripts
+
+`frm.cache(name, load, { minutes })` runs `load` once and reuses its answer, in forms and pages. It keeps answers for 5 minutes unless you say otherwise, and everything that asks while it loads shares the one request. Failures are not kept.
+
+```js
+const rate = await frm.cache(['rate', currency], () => frm.call({ method: '/api/rates', args: { currency }, type: 'GET' }), { hours: 1 });
+frm.clear_cache(['rate', currency]); // this answer
+frm.clear_cache(['rate']);           // every rate
+```
+
+Use a list as the name when the answer depends on something. Answers stay in memory until the tab reloads. Call `clearVfLinkCaches()` when the signed-in person changes; it clears these too.
 
 ## Try the showcase locally
 

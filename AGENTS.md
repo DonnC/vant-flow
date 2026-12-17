@@ -20,6 +20,6 @@ For application integration, start with the portable [vant-flow skill](projects/
 - Keep builder authoring and runtime execution in sync.
 - Keep host-owned concerns in host-controlled surfaces instead of hardcoding them into the library.
 - Update the relevant specs for any behavior change.
-- Update `README.md`, `data/docs/*`, or `data/examples/*` when public platform capabilities change.
+- A feature is finished when everything that describes it is: `README.md` (the package's copy is generated from it), `data/docs/*`, `data/examples/*`, the [portable skill](projects/vant-flow/skills/vant-flow/SKILL.md) and the MCP server's reference in `projects/vant-mcp/src/docs.ts`. Search them for statements the change makes untrue. Then run `npm run skills:generate`; `npm run skills:check` fails when a copy is old or a field or block type is missing.
 
 See [vant-flow-rules](./.codex/rules/vant-flow-rules.md) for the expanded repo playbook.

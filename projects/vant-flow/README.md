@@ -6,7 +6,7 @@
 
 [![npm](https://img.shields.io/npm/v/vant-flow?style=flat-square)](https://www.npmjs.com/package/vant-flow)
 [![Angular](https://img.shields.io/badge/Angular-20.3-dd0031?style=flat-square&logo=angular)](https://angular.dev)
-[![License](https://img.shields.io/github/license/DonnC/vant-flow?style=flat-square)](LICENSE)
+[![License](https://img.shields.io/github/license/DonnC/vant-flow?style=flat-square)](https://github.com/DonnC/vant-flow/blob/main/LICENSE)
 
 [Quick start](#quick-start) · [Local demo](#try-the-showcase-locally) · [Documentation](https://github.com/DonnC/vant-flow/blob/main/data/docs/README.md) · [Examples](https://github.com/DonnC/vant-flow/blob/main/data/examples) · [Contributing](https://github.com/DonnC/vant-flow/blob/main/CONTRIBUTING.md)
 
@@ -22,7 +22,7 @@ Your application owns authentication, permissions, persistence and integrations.
 
 | Capability | Included |
 | --- | --- |
-| Visual authoring | Drag-and-drop fields, sections, columns, properties, JSON import/export and preview |
+| Visual authoring | Drag-and-drop or click-to-add fields, sections, columns, properties, JSON import/export and preview |
 | Form layouts | Flat or card sections, section navigation and multi-step forms |
 | Inputs | Text, passwords, numbers, dates, selections, links, rich text and display HTML |
 | Collections and media | Inline tables, child-table integration, attachments, camera capture and signatures |
@@ -76,7 +76,7 @@ export const appConfig: ApplicationConfig = {
 };
 ```
 
-Add Monaco's assets and Quill's stylesheet to your application's existing `angular.json` build options. Keep your existing asset/style entries.
+Monaco powers the script editor and Code fields. Add Monaco's assets and Quill's stylesheet to your application's existing `angular.json` build options. Keep your existing asset/style entries.
 
 ```json
 {
@@ -169,6 +169,51 @@ Import `VfBuilder` into your standalone component's `imports`, then bind the sam
 
 Persist `schemaChange` in your own storage. The builder and renderer both use `DocumentDefinition`.
 
+Fields can be dragged from the palette, or clicked (or focused and given Enter) to add them below the selected field. Put your own controls, such as Save, in the builder header with the `vfBuilderActions` attribute:
+
+```html
+<vf-builder [initialSchema]="schema" (schemaChange)="draft = $event">
+  <button vfBuilderActions type="button" (click)="save()">Save</button>
+</vf-builder>
+```
+
+#### Customizing a form you do not own
+
+A customization adds fields and sections to an existing form without editing it. Several owners can customize the same form; each one's additions are kept apart and applied in the order you give.
+
+```ts
+import { composeForm, VfFormCustomization } from 'vant-flow';
+
+const hr: VfFormCustomization = {
+  owner: 'hr',
+  label: 'HR',
+  fields: [
+    { field: { id: 'custom_hr_branch', fieldname: 'custom_hr_branch', fieldtype: 'Link', label: 'Branch', options: 'Branch' },
+      placement: { after: 'email' } }
+  ]
+};
+
+const { document, conflicts } = composeForm(userForm, [hr, payroll]);
+```
+
+Fields are placed `after` or `before` another field's fieldname, or at the end of a `column`. Sections are placed `after` or `before` a section id, or in a `step`. If an anchor is gone, the field goes to the end of the form; if a name or id is taken, it is skipped. Both cases are reported in `conflicts`, and nothing is dropped silently.
+
+To edit one owner's customization visually, put the builder in customize mode:
+
+```html
+<vf-builder
+  [initialSchema]="userForm"
+  [customize]="{ owner: 'hr', label: 'HR', fieldnamePrefix: 'custom_hr_', customizations: [savedHr, payroll] }"
+  [customization]="savedHr"
+  (customizationChange)="draft = $event"
+  (exitCustomize)="close()"
+></vf-builder>
+```
+
+![Customize mode: original fields locked, HR's fields marked, Save in the builder header](https://raw.githubusercontent.com/DonnC/vant-flow/main/data/screenshots/customize-current.png)
+
+`customizations` lists every owner in the order they apply, so a later owner can anchor on an earlier one. The original fields and other owners' fields are locked. They can be selected and anchored to, but not edited, moved or removed. New fields get the prefix, and the fieldnames in `[customization]` can no longer change, so bind it to the saved copy, not to every emitted draft. `customizationChange` emits the whole customization. Custom field ids equal their fieldnames.
+
 ## Core concepts
 
 ```mermaid
@@ -182,6 +227,20 @@ flowchart LR
 ```
 
 **Schema and data are separate.** A definition describes fields, layout and actions. Record values enter through `initialData`. Runtime `[metadata]` supplies host context through `frm.metadata`; it is separate from persisted schema metadata.
+
+**Choices and code have their own fields.** Select and MultiSelect take one option per line, either `value` or `value | Label`: the value is stored and the label is shown. MultiSelect stores a list and shows it as small tokens in an input-sized box, with a checkbox menu (filterable for long lists). A Code field's `options` is its language (`json`, `python`, `sql`, ...): it highlights and formats with Monaco, checks JSON syntax, and falls back to a monospace text area when Monaco is not set up. Drag its bottom edge to resize it.
+
+```json
+{ "fieldname": "channels", "fieldtype": "MultiSelect", "label": "Channels", "options": "system | System\nemail | Email\nsms | SMS" }
+{ "fieldname": "conditions", "fieldtype": "Code", "label": "Conditions", "options": "json", "placeholder": "[[\"status\", \"=\", \"Open\"]]" }
+```
+
+**Help text and colours.** An Html field with `options` is static help: the content shows read-only on the form, and a blank label hides the label row. Put it in a collapsed section to keep long help out of the way. Without `options`, a script fills the Html field. A Color field shows a swatch and a hex box and stores `#RRGGBB`.
+
+```json
+{ "fieldname": "help", "fieldtype": "Html", "label": "", "options": "<ul><li>Rules run when a record is saved.</li></ul>" }
+{ "fieldname": "brand_color", "fieldtype": "Color", "label": "Brand colour" }
+```
 
 **The host remains authoritative.** UI visibility and read-only state shape the experience. Validate submitted data and enforce permissions on your server. Client scripts execute JavaScript in the browser and must be treated as trusted code; they are not a security sandbox. Disable them with `[runFormScripts]="false"` where appropriate.
 
@@ -214,8 +273,14 @@ Bind it from your component with `(formReady)="configureForm($event)"`. Other AP
 | Control fields and actions | `readonly`, `readonlyFields`, `hiddenFields`, `disabledActionButtons`, `hiddenActionButtons` |
 | Supply request/user context | `metadata` |
 | Own scripts separately from schemas | `clientScript`, builder `detachedClientScript` |
-| Load remote Link options | `linkDataSource` or field `link_config` |
+| Load remote Link and MultiSelect options | `linkDataSource` or field `link_config` |
 | Open a linked record | `provideVfFlow({ linkHref: ... })` |
+| Forget Link lookups on sign-out | `clearVfLinkCaches()` |
+| Page long tables | `provideVfFlow({ tablePagination: true })`, or field `pagination` / `page_size` |
+| Search paged tables | `provideVfFlow({ tableSearch: true })`, or field `searchable` |
+| Fill a field from a linked record | Field `fetch_from: 'customer.email'`, or **Fill From** in the builder |
+| Highlight text such as `{{ name }}` | Field `text_highlights: ['placeholder']`; add your own with `provideVfFlow({ textHighlights: [...] })` |
+| Copy a record or a form, and paste it | `copyRecord`, `copyForm`, `readCopied`, `copyableValues`; field `no_copy` |
 | Upload attachments/signatures | `mediaHandler` |
 | Resolve private media for preview/download | `mediaResolver` |
 | Store Password fields securely | `secretHandler` |

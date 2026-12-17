@@ -1,6 +1,6 @@
 ---
 name: vant-flow
-description: Build, integrate, script, and troubleshoot Vant Flow Angular forms and visual builders. Use for DocumentDefinition schemas, frm scripts, tables, media hooks, remote lookups, editor support, and Vant library maintenance.
+description: Build, integrate, script, and troubleshoot Vant Flow Angular forms, pages and visual builders. Use for DocumentDefinition schemas, home pages and dashboards with vf-page, frm scripts, tables, media hooks, remote lookups, editor support, and Vant library maintenance.
 metadata:
   version: 1.0.0
   vant-flow-version: 5.1.0
@@ -15,6 +15,7 @@ Determine whether the task concerns a consuming application or a Vant source che
 ## Choose the relevant reference
 
 - Integration, schemas, fields, builder preview, and detached scripts: [integration.md](references/integration.md).
+- Pages (numbers, lists, shortcuts and text in a grid), their builder and live data: [pages.md](references/pages.md).
 - Events, metadata, readonly state, tables, links, media, and editor troubleshooting: [runtime.md](references/runtime.md).
 - Exact schema properties, exported contracts, renderer/builder bindings, public form context signatures, and editor snippets: [contracts.md](references/contracts.md). This is generated from source, not a speculative API list.
 - Adding library features, optional presets, MCP workflows, and verification: [maintenance.md](references/maintenance.md).
@@ -26,6 +27,7 @@ For detailed behavior, consult the bundled source documentation as needed: [rend
 ## Essential decisions
 
 - The builder authors `DocumentDefinition`; the renderer executes it. Preserve section/column/field nesting and stable ids/fieldnames.
+- A form edits a record; a page (`vf-page`) shows blocks and holds no record. Both run the same `frm` scripts.
 - `Url` is a remote lookup; `Link` relates to another document. `JSONTable` holds inline rows; `ChildTable` identifies a child document. Do not invent a storage backend for these fields.
 - Persist schema metadata separately from host runtime `metadata`. The host owns authentication, authorization, storage, routing, and backend calls. Hiding a field is UI behavior, not server authorization.
 - Host callbacks must return the documented shapes. Check generated contracts before suggesting an input, output, option, or `frm` method.
