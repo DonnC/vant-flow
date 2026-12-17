@@ -1,0 +1,18 @@
+.vf-page-grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+/* Small numbers stay two to a row on a phone; everything else takes the whole width. */
+.vf-page-grid > * { grid-column: span 12; min-width: 0; }
+.vf-page-grid > [data-width='quarter'] { grid-column: span 6; }
+
+@container (min-width: 40rem) {
+  .vf-page-grid > [data-width='third'] { grid-column: span 4; }
+  .vf-page-grid > [data-width='half'] { grid-column: span 6; }
+}
+
+@container (min-width: 56rem) {
+  .vf-page-grid > [data-width='quarter'] { grid-column: span 3; }
+}

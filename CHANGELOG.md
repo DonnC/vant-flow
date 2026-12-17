@@ -5,6 +5,9 @@
 ### Added
 
 - **Pages**: `vf-page` shows numbers, lists, links, text and HTML in a grid, for an app's home or a dashboard. The host answers all blocks in one call, and client scripts use the same `frm` as forms. Add your own blocks with `provideVfFlow({ pageBlocks })`.
+- `vf-page-builder` edits a page in place: drag blocks or move them with the arrow keys, and set each one up in a form.
+- Pages stay up to date: `changed()` loads the affected blocks again when your server announces a change, and `refresh_every` does so on a timer.
+- A Code field with `script_api` suggests `frm` and your own names as people type.
 - `frm.cache(name, load, { minutes })` reuses an answer in client scripts, and `frm.clear_cache` forgets it. `clearVfLinkCaches` clears these answers too.
 - Highlight text while people type: `text_highlights: ['placeholder']` marks `{{ name }}` in Data, Text and Text Editor fields. Add your own named highlights with `provideVfFlow({ textHighlights })`, or write a pattern on the field.
 - Copy a filled record or a whole form and paste it elsewhere: `copyRecord`, `copyForm`, `readCopied`, `copyableValues` and `pasteForm`, and **Copy form** in the builder. **No Copy** (`no_copy`) keeps a field out.

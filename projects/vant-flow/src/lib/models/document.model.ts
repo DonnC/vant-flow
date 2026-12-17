@@ -1,3 +1,4 @@
+import type { VfScriptEditorSupportOptions } from '../utils/script-editor-support';
 import type { VfFieldHighlight } from '../text-highlights';
 import type { VfFormContext } from '../services/form-context';
 
@@ -178,6 +179,8 @@ export interface DocumentField {
   mandatory_depends_on?: string; // Mandatory if expression is truthy
   description?: string;
   placeholder?: string;
+  /** Code: a client script, so the editor suggests `frm` and the host's own names. */
+  script_api?: VfScriptEditorSupportOptions;
   regex?: string; // Regex validator superpower
   table_fields?: TableColumnDef[]; // Only used by Table fieldtype
   /** Table fields: show rows a page at a time. Unset follows `provideVfFlow({ tablePagination })`, off by default. */

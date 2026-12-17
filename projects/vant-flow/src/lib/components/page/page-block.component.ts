@@ -1,7 +1,7 @@
 import { NgComponentOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
-import { VF_PAGE_BLOCK, VF_PAGE_BLOCK_TYPES, VfPageBlock, VfPageBlockHost } from '../../models/page.model';
-import { VF_BUILT_IN_PAGE_BLOCKS } from './page-blocks';
+import { VF_PAGE_BLOCK, VfPageBlock, VfPageBlockHost } from '../../models/page.model';
+import { VF_BLOCK_TYPES } from './page-blocks';
 import type { VfPage } from './page.component';
 
 /** One block on the page: finds the component of its type and gives it its value. */
@@ -19,7 +19,7 @@ import type { VfPage } from './page.component';
   `
 })
 export class VfPageBlockView implements VfPageBlockHost {
-  private readonly types = [...inject(VF_PAGE_BLOCK_TYPES), ...VF_BUILT_IN_PAGE_BLOCKS];
+  private readonly types = inject(VF_BLOCK_TYPES);
   readonly page = input.required<VfPage>();
   readonly source = input.required<VfPageBlock>();
 

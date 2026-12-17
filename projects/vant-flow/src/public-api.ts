@@ -18,6 +18,7 @@ export * from './lib/components/form-field.component';
 export * from './lib/models/document.model';
 export * from './lib/models/page.model';
 export * from './lib/components/page/page.component';
+export * from './lib/components/page/page-builder.component';
 export { VF_BUILT_IN_PAGE_BLOCKS } from './lib/components/page/page-blocks';
 export type { VfCacheKey, VfCacheOptions } from './lib/utils/script-cache';
 export * from './lib/services/builder-state.service';

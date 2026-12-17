@@ -15,7 +15,10 @@ export interface VfPageBlock {
   width?: VfBlockWidth;
   /** Text and Html: the content. */
   options?: string;
-  /** What the block shows: its data source, filters, links or look. Each block type describes its own. */
+  /**
+   * What the block shows: its data source, filters, links or look. Each block type describes its own. `refresh_every`
+   * is the seconds between loads while the page is in view, at least 5.
+   */
   settings?: Record<string, any>;
   hidden?: boolean;
   /** Visible if the expression is truthy; `doc` holds the blocks' values, such as `doc.overdue > 0`. */
@@ -71,15 +74,17 @@ export interface VfPageOpenEvent {
 /** A kind of block. Hosts add their own with `provideVfFlow({ pageBlocks })`. */
 export interface VfPageBlockType {
   type: string;
-  label: string;
+  label?: string;
   description?: string;
-  /** Reads what to show from `inject(VF_PAGE_BLOCK)`. */
-  component: Type<unknown>;
+  /** Reads what to show from `inject(VF_PAGE_BLOCK)`. Leave it out to add settings to a built-in block. */
+  component?: Type<unknown>;
   /** Asks the page's data source for its value. */
   loads?: boolean;
   width?: VfBlockWidth;
-  /** Fields of the block's settings, as a form shows them. */
+  /** Fields of the block's settings, as a form shows them. They fill `settings`, except `options`, the block's content. */
   settings?: DocumentField[];
+  /** Holds HTML or scripts, so the builder offers it only with `allowCode`. */
+  code?: boolean;
 }
 
 /** What a block's component shows and can do. */
@@ -100,4 +105,11 @@ export const VF_PAGE_BLOCK_TYPES = new InjectionToken<readonly VfPageBlockType[]
 export function pageAsDocument(page: VfPageDefinition): DocumentDefinition {
   const fields = page.blocks.map(block => ({ ...block, label: block.label ?? '', fieldtype: 'Html' }) as DocumentField);
   return { name: page.name, metadata: page.metadata, sections: [{ id: 'page', columns: [{ id: 'page_blocks', fields }] }] };
+}
+
+/** The built-in blocks and the host's. A host's entry with a built-in `type` changes that one. */
+export function mergeBlockTypes(builtIn: readonly VfPageBlockType[], host: readonly VfPageBlockType[]): VfPageBlockType[] {
+  const types = new Map(builtIn.map(item => [item.type, item]));
+  for (const item of host) types.set(item.type, { ...types.get(item.type), ...item });
+  return [...types.values()];
 }

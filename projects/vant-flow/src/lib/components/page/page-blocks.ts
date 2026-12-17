@@ -1,6 +1,7 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, InjectionToken } from '@angular/core';
 import { DomSanitizer } from '@angular/platform-browser';
-import { VF_PAGE_BLOCK, VfNumberValue, VfPageBlockType, VfPageLink } from '../../models/page.model';
+import { DocumentField } from '../../models/document.model';
+import { mergeBlockTypes, VF_PAGE_BLOCK, VF_PAGE_BLOCK_TYPES, VfNumberValue, VfPageBlockType, VfPageLink } from '../../models/page.model';
 
 @Component({
   selector: 'vf-heading-block',
@@ -114,11 +115,30 @@ export class VfListBlock {
   });
 }
 
+const field = (fieldname: string, fieldtype: DocumentField['fieldtype'], label: string, extra: Partial<DocumentField> = {}): DocumentField =>
+  ({ id: fieldname, fieldname, fieldtype, label, ...extra });
+const REFRESH = field('refresh_every', 'Select', 'Refresh', { options: '30 | Every 30 seconds\n60 | Every minute\n300 | Every 5 minutes\n900 | Every 15 minutes' });
+const TARGET = field('target', 'Data', 'Opens', { placeholder: '/tasks' });
+
 export const VF_BUILT_IN_PAGE_BLOCKS: readonly VfPageBlockType[] = [
+  { type: 'Number', label: 'Number', component: VfNumberBlock, loads: true, width: 'quarter',
+    settings: [TARGET, field('tone', 'Select', 'Colour', { options: 'success | Green\nwarning | Orange\ndanger | Red' }), REFRESH] },
+  { type: 'List', label: 'List', component: VfListBlock, loads: true, width: 'half',
+    settings: [{ ...TARGET, label: 'See all opens' }, field('empty', 'Data', 'Text when empty', { placeholder: 'Nothing here.' }), REFRESH] },
+  { type: 'Links', label: 'Links', component: VfListBlock, width: 'half',
+    settings: [field('links', 'Table', 'Links', { table_fields: [
+      { id: 'label', fieldname: 'label', fieldtype: 'Data', label: 'Label', mandatory: true, in_list_view: true },
+      { id: 'target', fieldname: 'target', fieldtype: 'Data', label: 'Opens', mandatory: true, in_list_view: true },
+      { id: 'description', fieldname: 'description', fieldtype: 'Data', label: 'Description' }] })] },
   { type: 'Heading', label: 'Heading', component: VfHeadingBlock, width: 'full' },
-  { type: 'Text', label: 'Text', component: VfTextBlock, width: 'full' },
-  { type: 'Html', label: 'HTML', component: VfHtmlBlock, width: 'half' },
-  { type: 'Number', label: 'Number', component: VfNumberBlock, loads: true, width: 'quarter' },
-  { type: 'List', label: 'List', component: VfListBlock, loads: true, width: 'half' },
-  { type: 'Links', label: 'Links', component: VfListBlock, width: 'half' },
+  { type: 'Text', label: 'Text', component: VfTextBlock, width: 'full', settings: [field('options', 'Text', 'Text')] },
+  { type: 'Html', label: 'HTML', component: VfHtmlBlock, width: 'half', code: true, settings: [field('options', 'Code', 'HTML', { options: 'html' })] },
 ];
+
+/** Every kind of block on this page. */
+export const VF_BLOCK_TYPES = new InjectionToken<readonly VfPageBlockType[]>('VF_BLOCK_TYPES', {
+  factory: () => VF_BUILT_IN_PAGE_BLOCKS
+});
+export const provideBlockTypes = () => ({
+  provide: VF_BLOCK_TYPES, useFactory: () => mergeBlockTypes(VF_BUILT_IN_PAGE_BLOCKS, inject(VF_PAGE_BLOCK_TYPES))
+});

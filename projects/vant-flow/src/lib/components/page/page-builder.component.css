@@ -1,0 +1,18 @@
+:host { display: block; }
+vf-page { display: block; }
+
+.vf-editing { position: relative; border-radius: 0.75rem; outline: 1px dashed rgb(var(--vf-neutral-300)); outline-offset: 2px; background: rgb(var(--vf-surface) / 0.6); cursor: grab; }
+.vf-editing:hover, .vf-editing.vf-selected { outline: 2px solid rgb(var(--vf-primary-400)); }
+.vf-editing-content { height: 100%; min-height: 1.75rem; }
+.vf-editing-cover { position: absolute; inset: 0; border-radius: inherit; cursor: inherit; }
+.vf-editing-cover:focus-visible { outline: 2px solid rgb(var(--vf-primary-600)); outline-offset: 3px; }
+.vf-editing-remove { position: absolute; right: -0.6rem; top: -0.6rem; z-index: 1; border: 1px solid rgb(var(--vf-neutral-200)); border-radius: 999px; background: rgb(var(--vf-surface)); }
+.vf-editing-place { border: 2px dashed rgb(var(--vf-primary-300)); border-radius: 0.75rem; background: rgb(var(--vf-primary-50)); min-height: 3rem; }
+.cdk-drag-preview { box-shadow: 0 12px 28px rgb(0 0 0 / 0.16); cursor: grabbing; }
+.cdk-drop-list-dragging .vf-editing:not(.cdk-drag-placeholder) { transition: transform 180ms ease; }
+
+.vf-add:hover, .vf-add:focus-visible { background: rgb(var(--vf-neutral-50)); outline: none; }
+.vf-panel { width: min(28rem, 100vw); }
+/* The panel has its own title and edge. */
+.vf-panel-form ::ng-deep .vf-card__header { display: none; }
+.vf-panel-form ::ng-deep .vf-form-card { border: 0; box-shadow: none; }

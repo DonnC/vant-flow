@@ -1,7 +1,8 @@
-import { ChangeDetectorRef, Component, inject, ChangeDetectionStrategy } from '@angular/core';
+import { ChangeDetectorRef, Component, inject, ChangeDetectionStrategy, OnDestroy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MonacoEditorModule, NGX_MONACO_EDITOR_CONFIG } from 'ngx-monaco-editor-v2';
 import { canFormatCode, codeLanguage, isValidCode } from '../../utils/field-options';
+import { registerVfScriptEditorSupport, VfScriptEditorSupportRegistration } from '../../utils/script-editor-support';
 import { VfIconButton } from '../shared/icon-button.component';
 import { VF_FIELD_HOST } from './field-host';
 
@@ -58,7 +59,7 @@ const PADDING = 18;
     }
   `
 })
-export class VfCodeField {
+export class VfCodeField implements OnDestroy {
   readonly host = inject(VF_FIELD_HOST);
   private readonly cdr = inject(ChangeDetectorRef);
   /** Without provideVfFlow there is no Monaco setup, so Code fields stay a plain monospace text area. */
@@ -67,6 +68,7 @@ export class VfCodeField {
   /** A height the person dragged to; double-clicking the handle clears it and the field fits its content again. */
   manualHeight: number | null = null;
   private editor: any;
+  private scriptSupport?: VfScriptEditorSupportRegistration;
   private optionsKey = '';
   private optionsCache: Record<string, unknown> = {};
 
@@ -105,6 +107,7 @@ export class VfCodeField {
         wordWrap: 'on',
         scrollBeyondLastLine: false,
         automaticLayout: true,
+        fixedOverflowWidgets: true,
         renderLineHighlight: disabled ? 'none' : 'line',
         overviewRulerLanes: 0,
         overviewRulerBorder: false,
@@ -144,7 +147,14 @@ export class VfCodeField {
   onEditorInit(editor: any) {
     this.editor = editor;
     this.editorReady = true;
+    const scriptApi = this.host.field.script_api;
+    const monaco = (globalThis as any).monaco;
+    if (scriptApi && monaco) this.scriptSupport = registerVfScriptEditorSupport(monaco, scriptApi);
     this.cdr.markForCheck();
+  }
+
+  ngOnDestroy() {
+    this.scriptSupport?.dispose();
   }
 
   async format() {

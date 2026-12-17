@@ -175,6 +175,8 @@ export interface DocumentField {
   mandatory_depends_on?: string; // Mandatory if expression is truthy
   description?: string;
   placeholder?: string;
+  /** Code: a client script, so the editor suggests `frm` and the host's own names. */
+  script_api?: VfScriptEditorSupportOptions;
   regex?: string; // Regex validator superpower
   table_fields?: TableColumnDef[]; // Only used by Table fieldtype
   /** Table fields: show rows a page at a time. Unset follows `provideVfFlow({ tablePagination })`, off by default. */
@@ -385,6 +387,8 @@ export interface VfScriptEditorSupportOptions {
   /** Extra script globals with their completions and typings. */
   namespaces?: readonly VfScriptNamespace[];
   extraDeclarations?: string;
+  /** The only `frm` members to suggest, where not all of them apply. */
+  frmMembers?: readonly string[];
 }
 
 export interface VfScriptEditorCompletionMatch {
@@ -460,7 +464,8 @@ const FRM_NAMESPACE: VfScriptNamespace = { name: 'frm', completions: VF_FRM_METH
 
 export function matchVfScriptEditorCompletion(
   linePrefix: string,
-  namespaces: readonly VfScriptNamespace[] = []
+  namespaces: readonly VfScriptNamespace[] = [],
+  frm: VfScriptNamespace = FRM_NAMESPACE
 ): VfScriptEditorCompletionMatch | null;
 
 export function buildVfScriptEditorApiTypings(options: VfScriptEditorSupportOptions = {}): string;
@@ -773,6 +778,8 @@ export * from './lib/models/document.model';
 export * from './lib/models/page.model';
 
 export * from './lib/components/page/page.component';
+
+export * from './lib/components/page/page-builder.component';
 
 export { VF_BUILT_IN_PAGE_BLOCKS } from './lib/components/page/page-blocks';
 

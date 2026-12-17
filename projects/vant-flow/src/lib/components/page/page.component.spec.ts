@@ -85,4 +85,61 @@ describe('VfPage', () => {
       vi.fn(async () => ({ trend: { value: 'sales' } })));
     expect(text()).toContain('Chart of sales'); expect(text()).toContain('Unknown block type Nope');
   });
+
+  describe('live data', () => {
+    const hide = (hidden: boolean) => {
+      vi.spyOn(document, 'hidden', 'get').mockReturnValue(hidden);
+      document.dispatchEvent(new Event('visibilitychange'));
+    };
+    const names = (call: [VfPageDataRequest]) => call[0].blocks.map(block => block.fieldname);
+    beforeEach(() => { vi.useFakeTimers({ shouldAdvanceTime: true }); });
+    afterEach(() => { vi.restoreAllMocks(); vi.useRealTimers(); });
+
+    it('a burst of changes loads the affected blocks once, and later ones after a pause', async () => {
+      const { fixture, dataSource } = await show();
+      for (let i = 0; i < 20; i++) fixture.componentInstance.changed(block => block.fieldname === 'open');
+      await vi.advanceTimersByTimeAsync(1100);
+      expect(dataSource).toHaveBeenCalledTimes(2); expect(names(dataSource.mock.calls[1])).toEqual(['open']);
+      fixture.componentInstance.changed(() => true);
+      await vi.advanceTimersByTimeAsync(2000);
+      expect(dataSource).toHaveBeenCalledTimes(2);
+      await vi.advanceTimersByTimeAsync(5000);
+      expect(dataSource).toHaveBeenCalledTimes(3); expect(names(dataSource.mock.calls[2])).toEqual(['open', 'late']);
+    });
+
+    it('waits while the tab is hidden', async () => {
+      const { fixture, dataSource } = await show();
+      hide(true);
+      fixture.componentInstance.changed(() => true);
+      await vi.advanceTimersByTimeAsync(60_000);
+      expect(dataSource).toHaveBeenCalledTimes(1);
+      hide(false);
+      await vi.advanceTimersByTimeAsync(1100);
+      expect(dataSource).toHaveBeenCalledTimes(2);
+    });
+
+    it('loads a block again on its own clock, and tells scripts that fill one', async () => {
+      const { dataSource, frm } = await show(page({ blocks: [
+        { id: '1', fieldname: 'open', type: 'Number', settings: { refresh_every: 30 } }, { id: '2', fieldname: 'rate', type: 'Html', settings: { refresh_every: '60' } }] }));
+      const asked = vi.fn();
+      frm.on('rate_refresh', asked);
+      await vi.advanceTimersByTimeAsync(61_000);
+      expect(dataSource).toHaveBeenCalledTimes(3); expect(asked).toHaveBeenCalledTimes(1);
+    });
+
+    it('keeps what is on screen when a refresh fails', async () => {
+      const { fixture, dataSource, text } = await show();
+      vi.spyOn(console, 'error').mockImplementation(() => {});
+      dataSource.mockRejectedValueOnce(new Error('down'));
+      fixture.componentInstance.refresh(); await fixture.whenStable();
+      expect(text()).toContain('7'); expect(text()).not.toContain('Could not load');
+    });
+
+    it('stops when the page closes', async () => {
+      const { fixture, dataSource } = await show(page({ blocks: [{ id: '1', fieldname: 'open', type: 'Number', settings: { refresh_every: 30 } }] }));
+      fixture.componentInstance.changed(() => true); fixture.destroy();
+      await vi.advanceTimersByTimeAsync(120_000);
+      expect(dataSource).toHaveBeenCalledTimes(1);
+    });
+  });
 });
