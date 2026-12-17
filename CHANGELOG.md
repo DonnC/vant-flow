@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Added
+
+- Highlight text while people type: `text_highlights: ['placeholder']` marks `{{ name }}` in Data, Text and Text Editor fields. Add your own named highlights with `provideVfFlow({ textHighlights })`, or write a pattern on the field.
+- Copy a filled record or a whole form and paste it elsewhere: `copyRecord`, `copyForm`, `readCopied`, `copyableValues` and `pasteForm`, and **Copy form** in the builder. **No Copy** (`no_copy`) keeps a field out.
+
 ### Changed
 
 - **Breaking:** hosts that compile Vant Flow's templates with Tailwind need Tailwind CSS 4. Import `vant-flow/theme/tailwind.css` after `tailwindcss` and use `provideVfFlow({ injectTheme: false })`. It replaces `vant-flow/theme/tailwind-preset.cjs`. Hosts without Tailwind need no change.
@@ -11,6 +16,7 @@
 
 ### Fixed
 
+- Typing quickly in a Text Editor no longer moves the cursor and mixes up the text.
 - The text editor uses the toolbar and table settings of `provideVfFlow` also when it is provided on a lazy route. It showed Quill's default toolbar there.
 - Without zone.js, values set with `frm.set_value` from a timer or a server answer, and errors found by validation started from code, show at once.
 - The camera message of an Attach field appears as soon as the browser refuses or grants access.

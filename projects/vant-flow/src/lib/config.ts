@@ -4,6 +4,7 @@ import { provideQuillConfig, QuillConfig } from 'ngx-quill/config';
 import { VF_LINK_HREF, VfLinkHrefResolver } from './link-href';
 import { VF_TABLE_PAGINATION, tablePaginationDefaults } from './table-pagination';
 import { VF_TABLE_SEARCH } from './table-search';
+import { VF_PLACEHOLDER_HIGHLIGHT, VF_TEXT_HIGHLIGHTS, VfTextHighlight } from './text-highlights';
 import { installVfTheme } from './theme/theme';
 
 /**
@@ -70,6 +71,8 @@ export interface VfFlowConfig {
      * `{ pageSize }`. Off by default; a field can still turn it on with `pagination: true`.
      */
     tablePagination?: boolean | { pageSize?: number };
+    /** Named text highlights for Data, Text and Text Editor fields, besides the built-in `placeholder`. The builder offers each. */
+    textHighlights?: readonly VfTextHighlight[];
     /** Offer a search box on paged tables unless a field sets `searchable: false`. Off by default. */
     tableSearch?: boolean;
 }
@@ -87,6 +90,7 @@ export function provideVfFlow(config?: VfFlowConfig): EnvironmentProviders {
         ...(config?.linkHref ? [{ provide: VF_LINK_HREF, useValue: config.linkHref }] : []),
         ...(config?.tablePagination === undefined ? [] : [{ provide: VF_TABLE_PAGINATION, useValue: tablePaginationDefaults(config.tablePagination) }]),
         ...(config?.tableSearch === undefined ? [] : [{ provide: VF_TABLE_SEARCH, useValue: config.tableSearch }]),
+        ...(config?.textHighlights ? [{ provide: VF_TEXT_HIGHLIGHTS, useValue: [VF_PLACEHOLDER_HIGHLIGHT, ...config.textHighlights] }] : []),
         ...(config?.injectTheme === false ? [] : [provideEnvironmentInitializer(() => installVfTheme())])
     ]);
 }

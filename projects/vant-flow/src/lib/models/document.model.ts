@@ -1,3 +1,4 @@
+import type { VfFieldHighlight } from '../text-highlights';
 import type { VfFormContext } from '../services/form-context';
 
 export type FieldType = 'Data' | 'Select' | 'MultiSelect' | 'Url' | 'Link' | 'Check' | 'Int' | 'Text' | 'Html' | 'Date' | 'Float' | 'Password' | 'Button' | 'Text Editor' | 'Table' | 'JSONTable' | 'ChildTable' | 'Datetime' | 'Time' | 'Signature' | 'Attach' | 'Code' | 'Color';
@@ -143,6 +144,8 @@ export interface TableColumnDef {
   unique?: boolean;
   virtual?: boolean;
   attach_config?: VfAttachFieldConfig;
+  /** Left out when a record is copied or pasted. */
+  no_copy?: boolean;
   /** Filled from a Link column of the same row; see `fetch_from` on a field. */
   fetch_from?: string;
   /** Link columns: where options come from, as on a Link field. */
@@ -161,6 +164,13 @@ export interface DocumentField {
   in_list_view?: boolean;
   unique?: boolean;
   virtual?: boolean;
+  /** Left out when a record is copied or pasted. Unique fields and passwords always are. */
+  no_copy?: boolean;
+  /**
+   * Data, Text and Text Editor: text to highlight, by name (`placeholder` for `{{ name }}`, or one given to
+   * `provideVfFlow`) or as `{ pattern, tone }`. Only a look; the value stays as typed.
+   */
+  text_highlights?: VfFieldHighlight[];
   options?: string; // Newline-separated `value` or `value | Label` for Select/MultiSelect, language for Code, autocomplete purpose for Password, target document for Link/ChildTable, button style for Button, content for Markdown
   hidden?: boolean;
   read_only?: boolean;

@@ -123,6 +123,18 @@ export class VfFieldEdits {
     if (f) this.state.updateField(f.id, { [prop]: !f[prop] });
   }
 
+  highlights(name: string): boolean {
+    return this.field()?.text_highlights?.includes(name) ?? false;
+  }
+
+  toggleHighlight(name: string) {
+    const field = this.field();
+    if (!field) return;
+    const current = field.text_highlights ?? [];
+    const next = current.includes(name) ? current.filter(entry => entry !== name) : [...current, name];
+    this.state.updateField(field.id, { text_highlights: next.length ? next : undefined });
+  }
+
   updateLinkConfig(patch: Record<string, any>) {
     const f = this.field();
     if (!f) return;

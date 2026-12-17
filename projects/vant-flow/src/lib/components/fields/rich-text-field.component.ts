@@ -1,6 +1,7 @@
 import { Component, Input, inject, ChangeDetectionStrategy } from '@angular/core';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { VF_FIELD_HOST } from './field-host';
+import { VfHighlights } from './text-highlights';
 import { VfQuillEditor } from './quill-editor.component';
 
 /**
@@ -10,7 +11,7 @@ import { VfQuillEditor } from './quill-editor.component';
 @Component({
   selector: 'vf-rich-text-field',
   standalone: true,
-  imports: [VfQuillEditor],
+  imports: [VfQuillEditor, VfHighlights],
   styleUrl: './rich-text-field.component.css',
   changeDetection: ChangeDetectionStrategy.Eager,
   template: `
@@ -26,10 +27,10 @@ import { VfQuillEditor } from './quill-editor.component';
       } @else {
         @if (host.disabled) {
           <div class="editor-preview rounded-lg overflow-hidden bg-vf-surface transition-all border border-vf-neutral-200">
-            <div class="editor-preview__content" [innerHTML]="trusted(host.value)"></div>
+            <div class="editor-preview__content" [vfHighlights]="host.highlights" [innerHTML]="trusted(host.value)"></div>
           </div>
         } @else {
-          <div class="rounded-lg overflow-hidden bg-vf-surface focus-within:ring-2 focus-within:ring-vf-primary-50/50 transition-all border border-vf-neutral-200">
+          <div [vfHighlights]="host.highlights" class="rounded-lg overflow-hidden bg-vf-surface focus-within:ring-2 focus-within:ring-vf-primary-50/50 transition-all border border-vf-neutral-200">
             @defer (on immediate) {
               <vf-quill-editor />
             } @placeholder {

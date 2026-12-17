@@ -15,6 +15,8 @@ import { VfMediaState } from './fields/media-state';
 import { VfMediaWarning } from './fields/media-warning.component';
 import { VfMultiSelectField } from './fields/multi-select-field.component';
 import { VfRichTextField } from './fields/rich-text-field.component';
+import { VfHighlightLayer } from './fields/text-highlights';
+import { VF_TEXT_HIGHLIGHTS, VfHighlightRule, highlightRules } from '../text-highlights';
 import { VfSecretField } from './fields/secret-field.component';
 import { VfSignatureField } from './fields/signature-field.component';
 
@@ -31,7 +33,7 @@ const LABELLED_TYPES = new Set(['Data', 'Int', 'Float', 'Text', 'Select', 'Date'
   host: { class: 'block' },
   imports: [
     CommonModule, FormsModule, VfUiPrimitivesModule, VfColorField, VfMediaWarning, VfMultiSelectField, VfCodeField,
-    VfLinkField, VfRichTextField, VfSignatureField, VfAttachField, VfSecretField
+    VfLinkField, VfRichTextField, VfSignatureField, VfAttachField, VfSecretField, VfHighlightLayer
   ],
   providers: [{ provide: VF_FIELD_HOST, useExisting: forwardRef(() => VfField) }],
   templateUrl: './form-field.component.html',
@@ -56,6 +58,20 @@ export class VfField implements DoCheck, VfFieldHost {
   @Input() secretHandler?: VfSecretHandler;
   @Input() secretTable?: { fieldname: string; rowIndex: number };
   @Output() valueChange = new EventEmitter<any>();
+
+  private readonly knownHighlights = inject(VF_TEXT_HIGHLIGHTS);
+  private highlighted: { by: unknown; rules: VfHighlightRule[] } = { by: undefined, rules: [] };
+
+  get highlights(): readonly VfHighlightRule[] {
+    const by = this.runtime<unknown>('text_highlights') ?? this.field.text_highlights;
+    if (by !== this.highlighted.by) this.highlighted = { by, rules: highlightRules(by, this.knownHighlights) };
+    return this.highlighted.rules;
+  }
+
+  /** Plain inputs draw highlights in a layer behind their text. */
+  get highlightsInput(): boolean {
+    return !this.compact && this.highlights.length > 0 && (this.field.fieldtype === 'Data' || this.field.fieldtype === 'Text');
+  }
 
   public submitted: boolean = false;
   readonly media: VfMediaState = new VfMediaState(this);

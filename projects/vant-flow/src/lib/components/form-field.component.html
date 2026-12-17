@@ -76,7 +76,8 @@
             {{ value || placeholder }}
           </div>
         } @else {
-          <textarea
+          @if (highlightsInput) { <vf-highlight-layer [of]="text" [value]="value" [rules]="highlights" /> }
+          <textarea #text [class.vf-marked]="highlightsInput"
             [id]="controlId" [attr.aria-label]="ariaLabel" [attr.aria-describedby]="helpId" [attr.aria-invalid]="ariaInvalid" [attr.aria-required]="isMandatory || null"
             class="vf-control"
             rows="3"
@@ -201,7 +202,8 @@
               <span class="truncate">{{ value || placeholder }}</span>
             </div>
           } @else {
-            <input
+            @if (highlightsInput) { <vf-highlight-layer [of]="line" [value]="value" [rules]="highlights" /> }
+            <input #line [class.vf-marked]="highlightsInput"
               [id]="controlId" [attr.aria-label]="ariaLabel" [attr.aria-describedby]="helpId" [attr.aria-invalid]="ariaInvalid" [attr.aria-required]="isMandatory || null"
               [type]="resolvedTextInputType"
               class="vf-control"

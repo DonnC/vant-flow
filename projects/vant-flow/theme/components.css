@@ -62,6 +62,29 @@ textarea.vf-control {
   line-height: 1.45;
   resize: vertical;
 }
+/* Text highlights: a layer behind a plain input, and the browser's highlights in formatted text. */
+.vf-marks.vf-control {
+  position: absolute;
+  overflow: hidden;
+  border-color: transparent;
+  box-shadow: none;
+  color: transparent;
+  white-space: pre;
+  pointer-events: none;
+}
+.vf-marks--lines.vf-control { padding-block: 8px; line-height: 1.45; white-space: pre-wrap; overflow-wrap: break-word; }
+.vf-marks mark { color: transparent; border-radius: 3px; }
+.vf-control.vf-marked { position: relative; z-index: 1; background-color: transparent; }
+::highlight(vf-primary) { color: rgb(var(--vf-primary-700)); background-color: rgb(var(--vf-primary-100)); }
+.vf-marks mark[data-tone="primary"] { background-color: rgb(var(--vf-primary-100)); }
+::highlight(vf-success) { color: rgb(var(--vf-success-700)); background-color: rgb(var(--vf-success-100)); }
+.vf-marks mark[data-tone="success"] { background-color: rgb(var(--vf-success-100)); }
+::highlight(vf-warning) { color: rgb(var(--vf-warning-700)); background-color: rgb(var(--vf-warning-100)); }
+.vf-marks mark[data-tone="warning"] { background-color: rgb(var(--vf-warning-100)); }
+::highlight(vf-danger) { color: rgb(var(--vf-danger-700)); background-color: rgb(var(--vf-danger-100)); }
+.vf-marks mark[data-tone="danger"] { background-color: rgb(var(--vf-danger-100)); }
+::highlight(vf-neutral) { color: rgb(var(--vf-neutral-700)); background-color: rgb(var(--vf-neutral-200)); }
+.vf-marks mark[data-tone="neutral"] { background-color: rgb(var(--vf-neutral-200)); }
 select.vf-control {
   appearance: none;
   padding-right: calc(var(--vf-control-padding-x) + 18px);

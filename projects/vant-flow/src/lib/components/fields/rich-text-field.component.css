@@ -1,3 +1,6 @@
+::ng-deep .ql-vf-style {
+  display: block;
+}
 ::ng-deep .ql-vf-style .ql-toolbar {
   padding: 0.5rem 0.75rem !important;
   border: 0 solid rgb(var(--vf-neutral-200)) !important;

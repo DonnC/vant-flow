@@ -7,4 +7,13 @@ describe('VfQuillEditor', () => {
       .toBe('<p>Client {{ doc.id }}&nbsp;&nbsp;now</p>');
     expect(field.ordinarySpaces(null)).toBeNull();
   });
+
+  it('gives the editor its own text back while typing, and any value set elsewhere', () => {
+    const host = { value: '' as unknown, onValueChange(value: unknown) { this.value = value; } };
+    const field = Object.assign(Object.create(VfQuillEditor.prototype), { host }) as VfQuillEditor;
+    field.typed('<p>Hi&nbsp;Ana</p>');
+    expect([host.value, field.shown]).toEqual(['<p>Hi Ana</p>', '<p>Hi&nbsp;Ana</p>']);
+    host.value = '';
+    expect(field.shown).toBe('');
+  });
 });

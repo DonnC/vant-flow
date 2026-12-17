@@ -16,8 +16,8 @@ Quill.register({ 'modules/table-better': QuillTableBetter }, true);
   template: `
     <quill-editor
       class="ql-vf-style"
-      [ngModel]="host.value"
-      (onContentChanged)="host.onValueChange(ordinarySpaces($event.html))"
+      [ngModel]="shown"
+      (onContentChanged)="typed($event.html)"
       [readOnly]="false"
       [modules]="modules"
       [placeholder]="host.placeholder || 'Type here...'"
@@ -28,6 +28,20 @@ Quill.register({ 'modules/table-better': QuillTableBetter }, true);
 export class VfQuillEditor {
   readonly host = inject(VF_FIELD_HOST);
   readonly modules = withTableKeys(inject(QUILL_CONFIG_TOKEN, { optional: true })?.modules);
+
+  private editorHtml: string | null = null;
+  private saved: unknown = null;
+
+  /** What the editor should hold: its own text as it has it, so saving never rewrites it under the caret, unless someone else set the value. */
+  get shown(): unknown {
+    return this.host.value === this.saved ? this.editorHtml : this.host.value;
+  }
+
+  typed(html: string | null): void {
+    this.editorHtml = html;
+    this.saved = this.ordinarySpaces(html);
+    this.host.onValueChange(this.saved);
+  }
 
   /** Quill saves every space as &nbsp;, which stops text wrapping and breaks {{ placeholders }}; runs are kept. */
   ordinarySpaces(html: string | null): string | null {

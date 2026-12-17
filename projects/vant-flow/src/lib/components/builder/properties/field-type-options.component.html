@@ -239,6 +239,10 @@
                 <input type="checkbox" class="w-3 h-3 rounded-sm" [ngModel]="col.hidden" (ngModelChange)="state.updateTableColumn(field()!.id, col.id, { hidden: $event })">
                 <span class="text-[10px] font-medium text-vf-neutral-600">Hidden</span>
               </label>
+              <label class="flex items-center gap-2 cursor-pointer">
+                <input type="checkbox" class="w-3 h-3 rounded-sm" [ngModel]="col.no_copy" (ngModelChange)="state.updateTableColumn(field()!.id, col.id, { no_copy: $event })">
+                <span class="text-[10px] font-medium text-vf-neutral-600">No copy</span>
+              </label>
             </div>
           </div>
         </details>
