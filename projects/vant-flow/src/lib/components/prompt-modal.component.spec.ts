@@ -21,4 +21,18 @@ describe('Prompt media integration', () => {
     expect(fixture.componentInstance.values['upload'].fileId).toBe('stored');
     fixture.destroy();
   });
+
+  it('gives a Link in a table-row prompt the owning form, so its choices can depend on it', async () => {
+    await TestBed.configureTestingModule({ imports: [VfPromptModal], providers: [provideHttpClient(withXhr())] }).compileComponents();
+    const fixture = TestBed.createComponent(VfPromptModal);
+    const frm = {} as VfFormContext;
+    const linkDataSource = vi.fn(async (_: unknown) => [{ id: 'status', title: 'Status' }]);
+    Object.assign(fixture.componentInstance, { frm, linkDataSource, fields: [{ id: 'field', fieldname: 'field', label: 'Field', fieldtype: 'Link',
+      link_config: { data_source: 'fields', mapping: { id: 'id', title: 'title' }, cache: false } }] });
+    fixture.detectChanges();
+    fixture.nativeElement.querySelector('vf-link-field input').dispatchEvent(new Event('focus'));
+    await vi.waitFor(() => expect(linkDataSource).toHaveBeenCalled());
+    expect((linkDataSource.mock.calls[0][0] as { frm: unknown }).frm).toBe(frm);
+    fixture.destroy();
+  });
 });

@@ -4,21 +4,35 @@ import { DocumentField } from '../../models/document.model';
 import { mergeBlockTypes, VF_PAGE_BLOCK, VF_PAGE_BLOCK_TYPES, VfNumberValue, VfPageBlockType, VfPageLink } from '../../models/page.model';
 
 @Component({
-  selector: 'vf-heading-block',
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    <h2 class="text-sm font-semibold text-vf-neutral-800">{{ host.block().label }}</h2>
-    @if (host.block().description; as description) { <p class="mt-0.5 text-xs text-vf-neutral-500">{{ description }}</p> }
-  `
-})
-export class VfHeadingBlock { readonly host = inject(VF_PAGE_BLOCK); }
-
-@Component({
   selector: 'vf-text-block',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `<p class="whitespace-pre-line text-sm leading-relaxed text-vf-neutral-600">{{ host.value() ?? host.block().options }}</p>`
+  template: `
+    @switch (host.block().settings?.['style']) {
+      @case ('heading') { <h2 class="break-words text-lg font-semibold tracking-tight text-vf-neutral-900">{{ text() }}</h2> }
+      @case ('subheading') { <h3 class="break-words text-sm font-semibold text-vf-neutral-800">{{ text() }}</h3> }
+      @case ('subtitle') { <p class="break-words text-sm text-vf-neutral-500">{{ text() }}</p> }
+      @default { <p class="whitespace-pre-line break-words text-sm leading-relaxed text-vf-neutral-700">{{ text() }}</p> }
+    }
+  `
 })
-export class VfTextBlock { readonly host = inject(VF_PAGE_BLOCK); }
+export class VfTextBlock {
+  readonly host = inject(VF_PAGE_BLOCK);
+  readonly text = computed(() => this.host.value() ?? this.host.block().options);
+}
+
+const SPACES: Record<string, string> = { small: '0.5rem', large: '4rem' };
+
+/** Empty room between blocks, or beside one when it is not full width. */
+@Component({
+  selector: 'vf-spacer-block',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { class: 'block', 'aria-hidden': 'true', '[style.height]': 'height()' },
+  template: ''
+})
+export class VfSpacerBlock {
+  private readonly host = inject(VF_PAGE_BLOCK);
+  readonly height = computed(() => SPACES[this.host.block().settings?.['size']] ?? '2rem');
+}
 
 @Component({
   selector: 'vf-html-block',
@@ -172,13 +186,16 @@ export const VF_BUILT_IN_PAGE_BLOCKS: readonly VfPageBlockType[] = [
     settings: [{ ...TARGET, label: 'See all opens' }, field('empty', 'Data', 'Text when empty', { placeholder: 'Nothing here.' }), REFRESH] },
   { type: 'Shortcut', label: 'Shortcut', component: VfShortcutBlock, loads: true, width: 'quarter',
     settings: [TARGET, COUNT, TONE, REFRESH] },
-  { type: 'Links', label: 'Links', component: VfListBlock, width: 'half',
+  { type: 'Links', label: 'Links', component: VfListBlock, width: 'half', rows: { fieldname: 'links', label: 'link' },
     settings: [field('links', 'Table', 'Links', { table_fields: [
       { id: 'label', fieldname: 'label', fieldtype: 'Data', label: 'Label', mandatory: true, in_list_view: true },
       { id: 'target', fieldname: 'target', fieldtype: 'Data', label: 'Opens', mandatory: true, in_list_view: true },
       { id: 'description', fieldname: 'description', fieldtype: 'Data', label: 'Description' }] })] },
-  { type: 'Heading', label: 'Heading', component: VfHeadingBlock, width: 'full' },
-  { type: 'Text', label: 'Text', component: VfTextBlock, width: 'full', settings: [field('options', 'Text', 'Text')] },
+  { type: 'Text', label: 'Text', component: VfTextBlock, width: 'full', untitled: true, settings: [
+    { ...field('options', 'Text', 'Text'), mandatory: true },
+    field('style', 'Select', 'Style', { placeholder: 'Normal text', options: 'heading | Heading\nsubheading | Subheading\nsubtitle | Subtitle' })] },
+  { type: 'Spacer', label: 'Spacer', component: VfSpacerBlock, width: 'full', untitled: true, settings: [
+    field('size', 'Select', 'Height', { placeholder: 'Medium', options: 'small | Small\nlarge | Large' })] },
   { type: 'Html', label: 'HTML', component: VfHtmlBlock, width: 'half', code: true, settings: [field('options', 'Code', 'HTML', { options: 'html' })] },
 ];
 

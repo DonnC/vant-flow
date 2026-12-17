@@ -31,8 +31,8 @@ import { VfIconButton } from './shared/icon-button.component';
               [mediaHandler]="mediaHandler ? contextualMediaHandler : undefined"
               [mediaResolver]="mediaResolver ? contextualMediaResolver : undefined"
               [secretHandler]="secretHandler ? contextualSecretHandler : undefined"
-              [linkDataSource]="linkDataSource"
-              [linkRequestObserver]="linkRequestObserver"
+              [linkDataSource]="linkDataSource ? contextualLinkDataSource : undefined"
+              [linkRequestObserver]="linkRequestObserver ? contextualLinkObserver : undefined"
               [formMetadata]="formMetadata"
               (valueChange)="updateValue(field.fieldname, $event)">
             </vf-field>
@@ -74,6 +74,8 @@ export class VfPromptModal {
   @Input() frm!: VfFormContext;
   readonly contextualMediaHandler: VfMediaHandler = (payload, context) => this.mediaHandler!(payload, { ...context, frm: this.frm });
   readonly contextualMediaResolver: VfMediaResolver = (media, context) => this.mediaResolver!(media, { ...context, frm: this.frm });
+  readonly contextualLinkDataSource: VfLinkDataSource = request => this.linkDataSource!({ ...request, frm: this.frm });
+  readonly contextualLinkObserver: VfLinkRequestObserver = state => this.linkRequestObserver!({ ...state, frm: this.frm });
   readonly contextualSecretHandler: VfSecretHandler = {
     save: (value, context) => this.secretHandler!.save(value, { ...context, frm: this.frm }),
     clear: context => this.secretHandler!.clear ? this.secretHandler!.clear({ ...context, frm: this.frm }) : null

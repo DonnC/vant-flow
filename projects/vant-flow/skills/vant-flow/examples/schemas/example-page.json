@@ -10,7 +10,7 @@
     { "id": "b2", "fieldname": "overdue", "type": "Number", "label": "Overdue", "settings": { "target": "/tasks?overdue", "tone": "danger" } },
     { "id": "b3", "fieldname": "projects", "type": "Number", "label": "Active projects", "settings": { "target": "/projects" } },
     { "id": "b4", "fieldname": "rate", "type": "Number", "label": "USD rate", "description": "From a script, kept for 10 minutes" },
-    { "id": "b5", "fieldname": "work", "type": "Heading", "label": "My work" },
+    { "id": "b5", "fieldname": "work", "type": "Text", "options": "My work", "settings": { "style": "subheading" } },
     { "id": "b6", "fieldname": "next", "type": "List", "label": "Next 5 overdue", "width": "half", "depends_on": "doc.overdue > 0", "settings": { "target": "/tasks?overdue" } },
     { "id": "b7", "fieldname": "links", "type": "Links", "label": "Reports", "width": "half", "settings": { "links": [
       { "label": "Tasks by person", "target": "/reports/people" }, { "label": "Hours this month", "description": "Approved timesheets only", "target": "/reports/hours" } ] } },

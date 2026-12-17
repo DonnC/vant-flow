@@ -16,3 +16,19 @@ vf-page { display: block; }
 /* The panel has its own title and edge. */
 .vf-panel-form ::ng-deep .vf-card__header { display: none; }
 .vf-panel-form ::ng-deep .vf-form-card { border: 0; box-shadow: none; }
+
+.vf-more { min-height: 2.5rem; border: 1px dashed rgb(var(--vf-neutral-300)); border-radius: 0.75rem; color: rgb(var(--vf-neutral-500)); font-size: 0.8125rem; }
+.vf-more:hover, .vf-more:focus-visible { border-color: rgb(var(--vf-primary-400)); color: rgb(var(--vf-primary-600)); outline: none; }
+.vf-more-row { position: relative; z-index: 1; display: block; width: calc(100% - 2rem); min-height: 2rem; margin: 0 1rem 0.75rem; background: rgb(var(--vf-surface)); }
+.cdk-drop-list-dragging .vf-more { visibility: hidden; }
+.vf-editing[data-type='Spacer'] .vf-editing-content::after { content: 'Space'; position: absolute; inset: 0; display: grid; place-items: center; font-size: 0.75rem; color: rgb(var(--vf-neutral-400)); }
+
+/* Each width is drawn as the part of a row it takes. */
+.vf-width { display: flex; flex-direction: column; align-items: center; gap: 0.25rem; font-size: 0.75rem; color: rgb(var(--vf-neutral-600)); cursor: pointer; }
+.vf-width input { position: absolute; opacity: 0; }
+.vf-width-row { display: flex; width: 100%; height: 2.25rem; padding: 4px; border: 1px solid rgb(var(--vf-neutral-200)); border-radius: 0.5rem; background: rgb(var(--vf-neutral-50)); }
+.vf-width-row > span { border-radius: 0.25rem; background: rgb(var(--vf-neutral-300)); }
+.vf-width:hover .vf-width-row { border-color: rgb(var(--vf-neutral-400)); }
+.vf-width input:checked + .vf-width-row { border-color: rgb(var(--vf-primary-500)); box-shadow: 0 0 0 1px rgb(var(--vf-primary-500)); }
+.vf-width input:checked + .vf-width-row > span { background: rgb(var(--vf-primary-500)); }
+.vf-width input:focus-visible + .vf-width-row { outline: 2px solid rgb(var(--vf-primary-600)); outline-offset: 2px; }

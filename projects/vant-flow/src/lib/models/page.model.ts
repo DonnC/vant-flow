@@ -8,7 +8,7 @@ export type VfBlockWidth = 'quarter' | 'third' | 'half' | 'full';
 export interface VfPageBlock {
   id: string;
   fieldname: string;
-  /** A built-in block (`Heading`, `Text`, `Html`, `Number`, `List`, `Links`) or one given to `provideVfFlow({ pageBlocks })`. */
+  /** A built-in block (`Text`, `Spacer`, `Html`, `Number`, `List`, `Shortcut`, `Links`) or one given to `provideVfFlow({ pageBlocks })`. */
   type: string;
   label?: string;
   description?: string;
@@ -89,6 +89,10 @@ export interface VfPageBlockType {
   width?: VfBlockWidth;
   /** Fields of the block's settings, as a form shows them. They fill `settings`, except `options`, the block's content. */
   settings?: DocumentField[];
+  /** Has no label or help text, such as a spacer. */
+  untitled?: boolean;
+  /** A setting that holds rows, so the builder offers to add one on the block itself. */
+  rows?: { fieldname: string; label: string };
   /** Holds HTML or scripts, so the builder offers it only with `allowCode`. */
   code?: boolean;
 }

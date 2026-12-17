@@ -48,6 +48,15 @@ describe('VfPage', () => {
     expect(tiles.map(tile => tile.getAttribute('href'))).toEqual(['/late', '/new', '/mine']);
   });
 
+  it('shows text in a style, and leaves room', async () => {
+    const { fixture } = await show(page({ blocks: [
+      { id: '1', fieldname: 'a', type: 'Text', options: 'My work', settings: { style: 'subheading' } }, { id: '2', fieldname: 'b', type: 'Text', options: 'Plain' },
+      { id: '3', fieldname: 'c', type: 'Spacer', settings: { size: 'large' } }] }));
+    expect(fixture.nativeElement.querySelector('h3').textContent).toBe('My work');
+    expect(fixture.nativeElement.querySelector('p').textContent).toBe('Plain');
+    expect(fixture.nativeElement.querySelector('vf-spacer-block').style.height).toBe('4rem');
+  });
+
   it('hides a block by the values of others', async () => {
     const { text } = await show(page(), vi.fn(async () => answers(0)));
     expect(text()).not.toContain('Overdue');

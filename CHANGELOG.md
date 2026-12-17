@@ -22,6 +22,7 @@
 
 ### Fixed
 
+- Link and MultiSelect fields in the row editor and in script dialogs give `linkDataSource` the form as `request.frm`. It was empty there.
 - Typing quickly in a Text Editor no longer moves the cursor and mixes up the text.
 - The text editor uses the toolbar and table settings of `provideVfFlow` also when it is provided on a lazy route. It showed Quill's default toolbar there.
 - Without zone.js, values set with `frm.set_value` from a timer or a server answer, and errors found by validation started from code, show at once.

@@ -50,7 +50,8 @@ describe('VfPageBuilder', () => {
     const { press, fill, changes, last, root } = await build();
     await press('Add block'); expect(root.textContent).not.toContain('HTML');
     await press('Number'); expect(changes).toEqual([]);
-    await fill({ label: 'Open', document: 'Project', width: 'half' });
+    await fill({ label: 'Open', document: 'Project' });
+    root.querySelector<HTMLInputElement>('.vf-width input[value=half]')!.click();
     await press('Apply');
     expect(last().blocks[3]).toMatchObject({ fieldname: 'open_2', type: 'Number', label: 'Open', width: 'half', settings: { document: 'Project' } });
     expect(root.querySelector('[role=dialog]')).toBeNull();
@@ -63,6 +64,19 @@ describe('VfPageBuilder', () => {
     await press('Set up Open'); await fill({ label: 'My open tasks' }); await press('Apply');
     expect(last().blocks[0]).toMatchObject({ fieldname: 'open', label: 'My open tasks', settings: { document: 'Task', kept: 'as is' } });
     expect(start.blocks[0].label).toBe('Open');
+  });
+
+  it('offers one more after like blocks, and one more row in a list of links', async () => {
+    const { press, fill, last, root, fixture } = await build();
+    const offers = () => [...root.querySelectorAll('.vf-more')].map(item => item.textContent!.trim());
+    expect(offers()).toEqual(['+ Add number']);
+    await press('+ Add number'); await fill({ label: 'New' }); await press('Apply');
+    expect(last().blocks.map(block => block.fieldname)).toEqual(['open', 'late', 'new', 'note']);
+
+    await press('Add block'); await press('Links'); await press('Apply');
+    expect(offers()).toEqual(['+ Add number', '+ Add link']);
+    await press('+ Add link');
+    expect((fixture.componentInstance as any).settings().formData.links).toEqual([expect.objectContaining({})]);
   });
 
   it('offers HTML, conditions and scripts only to people trusted with code', async () => {

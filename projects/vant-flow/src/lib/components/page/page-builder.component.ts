@@ -1,17 +1,17 @@
 import { CdkDrag, CdkDragDrop, CdkDragPlaceholder, CdkDropList } from '@angular/cdk/drag-drop';
 import { ChangeDetectionStrategy, Component, computed, ElementRef, inject, input, linkedSignal, output, signal, viewChild } from '@angular/core';
 import { DocumentDefinition, VfLinkDataSource } from '../../models/document.model';
-import { VfPageBlock, VfPageBlockType, VfPageDataSource, VfPageDefinition } from '../../models/page.model';
+import { VfBlockWidth, VfPageBlock, VfPageBlockType, VfPageDataSource, VfPageDefinition } from '../../models/page.model';
 import { moveItem, toFieldname, uniqueName } from '../../utils/document-tree';
 import { VfScriptEditorSupportOptions } from '../../utils/script-editor-support';
 import { VfRenderer } from '../form-renderer/form-renderer.component';
 import { VfIconButton } from '../shared/icon-button.component';
-import { blockSettings, blockSettingsForm, pageSettingsForm, withBlockSettings, withPageSettings } from './block-settings';
+import { BLOCK_WIDTHS, blockSettings, blockSettingsForm, pageSettingsForm, withBlockSettings, withPageSettings } from './block-settings';
 import { provideBlockTypes, VF_BLOCK_TYPES } from './page-blocks';
 import { VfPageBlockView } from './page-block.component';
 import { VfPage } from './page.component';
 
-interface Panel { form: DocumentDefinition; values: Record<string, unknown>; apply(values: Record<string, unknown>): void; }
+interface Panel { form: DocumentDefinition; values: Record<string, unknown>; width?: VfBlockWidth; apply(values: Record<string, unknown>): void; }
 
 /**
  * Edits a page in place: drag blocks, add and remove them, and set each up in a form. The blocks show their real data.
@@ -45,15 +45,21 @@ interface Panel { form: DocumentDefinition; values: Record<string, unknown>; app
     <ng-template #canvas let-page>
       <div class="vf-page-grid" cdkDropList cdkDropListOrientation="mixed" (cdkDropListDropped)="move($event.previousIndex, $event.currentIndex)">
         @for (block of draft().blocks; track block.id; let i = $index) {
-          <div cdkDrag class="vf-editing group" [attr.data-width]="widthOf(block)" [attr.data-block]="block.fieldname" [class.vf-selected]="selected() === block.id">
+          <div cdkDrag class="vf-editing group" [attr.data-width]="widthOf(block)" [attr.data-block]="block.fieldname" [attr.data-type]="block.type" [class.vf-selected]="selected() === block.id">
             <div class="vf-editing-content" inert><vf-page-block [page]="page" [source]="block" /></div>
             <button type="button" class="vf-editing-cover" [attr.aria-label]="'Set up ' + nameOf(block) + '. Arrow keys move it.'"
               (click)="editBlock(block)" (keydown)="onKey($event, i)"></button>
+            @if (typeOf(block)?.rows; as rows) {
+              <button type="button" class="vf-more vf-more-row" (click)="editBlock(block, rows.fieldname)">+ Add {{ rows.label }}</button>
+            }
             <vf-icon-button class="vf-editing-remove" title="Remove {{ nameOf(block) }}" tone="danger" (pressed)="remove(block)">
               <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
             </vf-icon-button>
             <div *cdkDragPlaceholder class="vf-editing-place" [attr.data-width]="widthOf(block)"></div>
           </div>
+          @if (another(i); as type) {
+            <button type="button" class="vf-more" [attr.data-width]="type.width ?? 'full'" (click)="addBlock(type, i + 1)">+ Add {{ (type.label ?? type.type).toLowerCase() }}</button>
+          }
         } @empty { <p class="rounded-xl border-2 border-dashed border-vf-neutral-200 py-12 text-center text-sm text-vf-neutral-400">Add a block to start.</p> }
       </div>
     </ng-template>
@@ -67,6 +73,20 @@ interface Panel { form: DocumentDefinition; values: Record<string, unknown>; app
         </div>
         <vf-renderer class="vf-panel-form" density="compact" [document]="open.form" [initialData]="open.values" [showActions]="false" [showVersion]="false"
           [metadata]="metadata()" [linkDataSource]="linkDataSource()" #settings />
+        @if (open.width) {
+          <fieldset class="px-6 pb-5">
+            <legend class="mb-1.5 text-xs font-medium text-vf-neutral-700">Width</legend>
+            <div class="grid grid-cols-4 gap-2">
+              @for (choice of widths; track choice.value) {
+                <label class="vf-width">
+                  <input type="radio" name="vf-block-width" [value]="choice.value" [checked]="width() === choice.value" (change)="width.set(choice.value)">
+                  <span class="vf-width-row"><span [style.width.%]="choice.share"></span></span>
+                  {{ choice.label }}
+                </label>
+              }
+            </div>
+          </fieldset>
+        }
         <div class="sticky bottom-0 flex justify-end gap-2 border-t border-vf-neutral-100 bg-vf-surface px-5 py-3">
           <button type="button" class="vf-btn" (click)="close()">Cancel</button>
           <button type="button" class="vf-btn vf-btn--primary" (click)="applyPanel()">Apply</button>
@@ -100,10 +120,19 @@ export class VfPageBuilder {
   readonly adding = signal(false);
   readonly panel = signal<Panel | null>(null);
   readonly selected = signal<string | null>(null);
+  readonly width = signal<VfBlockWidth>('full');
+  protected readonly widths = BLOCK_WIDTHS;
   readonly offered = computed(() => this.types.filter(type => this.allowCode() || !type.code));
 
-  nameOf(block: VfPageBlock): string { return block.label || this.typeOf(block)?.label || block.type; }
-  widthOf(block: VfPageBlock): string { return block.width ?? this.typeOf(block)?.width ?? 'full'; }
+  nameOf(block: VfPageBlock): string { return block.label || (block.type === 'Text' && block.options?.slice(0, 40)) || this.typeOf(block)?.label || block.type; }
+  widthOf(block: VfPageBlock): VfBlockWidth { return block.width ?? this.typeOf(block)?.width ?? 'full'; }
+
+  /** The kind to offer after the last of several like blocks, so it is clear how to add one more. */
+  another(index: number): VfPageBlockType | null {
+    const { type } = this.draft().blocks[index];
+    const kind = this.offered().find(item => item.type === type);
+    return !kind || kind.untitled || kind.rows || kind.code || this.draft().blocks[index + 1]?.type === type ? null : kind;
+  }
 
   move(from: number, to: number) {
     const blocks = this.draft().blocks;
@@ -124,22 +153,23 @@ export class VfPageBuilder {
     this.change({ ...this.draft(), blocks: this.draft().blocks.filter(item => item.id !== block.id) });
   }
 
-  addBlock(type: VfPageBlockType) {
+  addBlock(type: VfPageBlockType, at = this.draft().blocks.length) {
     this.adding.set(false);
     const block: VfPageBlock = { id: crypto.randomUUID?.() ?? `${Date.now()}-${Math.random()}`, fieldname: '', type: type.type };
     this.openSettings(block, type, added => {
       const taken = new Set(this.draft().blocks.map(item => item.fieldname));
       const fieldname = uniqueName(toFieldname(added.label || type.type), taken);
-      this.change({ ...this.draft(), blocks: [...this.draft().blocks, { ...added, fieldname }] }, true);
+      this.change({ ...this.draft(), blocks: [...this.draft().blocks.slice(0, at), { ...added, fieldname }, ...this.draft().blocks.slice(at)] }, true);
     });
   }
 
-  editBlock(block: VfPageBlock) {
+  /** Opens the settings of a block, with a new empty row in `addRowTo` when given. */
+  editBlock(block: VfPageBlock, addRowTo?: string) {
     const type = this.typeOf(block);
     if (!type || (type.code && !this.allowCode())) return;
     this.selected.set(block.id);
     this.openSettings(block, type, changed =>
-      this.change({ ...this.draft(), blocks: this.draft().blocks.map(item => item.id === block.id ? changed : item) }, true));
+      this.change({ ...this.draft(), blocks: this.draft().blocks.map(item => item.id === block.id ? changed : item) }, true), addRowTo);
   }
 
   editPage() {
@@ -155,7 +185,7 @@ export class VfPageBuilder {
     const settings = this.settings();
     const panel = this.panel();
     if (!panel || !settings?.validate()) return;
-    panel.apply(structuredClone(settings.formData));
+    panel.apply({ ...structuredClone(settings.formData), ...(panel.width ? { width: this.width() } : {}) });
     this.close();
   }
 
@@ -170,8 +200,11 @@ export class VfPageBuilder {
     this.selected.set(null);
   }
 
-  private openSettings(block: VfPageBlock, type: VfPageBlockType, done: (block: VfPageBlock) => void) {
-    this.panel.set({ form: blockSettingsForm(type, this.allowCode()), values: blockSettings(block, type), apply: values => done(withBlockSettings(block, values)) });
+  private openSettings(block: VfPageBlock, type: VfPageBlockType, done: (block: VfPageBlock) => void, addRowTo?: string) {
+    const values = blockSettings(block);
+    if (addRowTo) values[addRowTo] = [...(values[addRowTo] as unknown[] | undefined ?? []), {}];
+    this.width.set(this.widthOf(block));
+    this.panel.set({ form: blockSettingsForm(type, this.allowCode()), values, width: this.width(), apply: values => done(withBlockSettings(block, values)) });
   }
 
   private change(page: VfPageDefinition, run = false) {
@@ -181,5 +214,5 @@ export class VfPageBuilder {
     this.pageChange.emit(page);
   }
 
-  private typeOf(block: VfPageBlock) { return this.types.find(type => type.type === block.type); }
+  protected typeOf(block: VfPageBlock) { return this.types.find(type => type.type === block.type); }
 }
