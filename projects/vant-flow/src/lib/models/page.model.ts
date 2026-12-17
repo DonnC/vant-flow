@@ -51,6 +51,12 @@ export interface VfPageLink {
   target?: string;
 }
 
+/** What a List block shows when its rows have a page of their own, opened by "See all". A plain list of rows does too. */
+export interface VfListValue {
+  rows: VfPageLink[];
+  target?: string;
+}
+
 /** What the host answers for one block: its value, or why there is none. */
 export type VfPageData = { value: unknown } | { error: string };
 

@@ -86,6 +86,20 @@ describe('VfPage', () => {
     expect(text()).toContain('Chart of sales'); expect(text()).toContain('Unknown block type Nope');
   });
 
+  it('a list can come with the address of all its rows', async () => {
+    const { fixture, frm } = await show(page({ blocks: [{ id: '1', fieldname: 'next', type: 'List', label: 'Next' }] }));
+    frm.set_value('next', { rows: [{ label: 'One' }], target: '/tasks' }); await fixture.whenStable();
+    expect(fixture.nativeElement.textContent).toContain('One');
+    expect(fixture.nativeElement.querySelector('.vf-page-more').getAttribute('href')).toBe('/tasks');
+  });
+
+  it('a block colour waits for something to count', async () => {
+    const { fixture, frm } = await show(page({ blocks: [{ id: '1', fieldname: 'late', type: 'Number', settings: { tone: 'danger' } }] }));
+    const red = () => !!fixture.nativeElement.querySelector('.text-vf-danger-600');
+    frm.set_value('late', 0); await fixture.whenStable(); expect(red()).toBe(false);
+    frm.set_value('late', 2); await fixture.whenStable(); expect(red()).toBe(true);
+  });
+
   describe('live data', () => {
     const hide = (hidden: boolean) => {
       vi.spyOn(document, 'hidden', 'get').mockReturnValue(hidden);

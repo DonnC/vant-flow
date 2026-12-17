@@ -60,7 +60,8 @@ export class VfNumberBlock {
     return value && typeof value === 'object' ? value : { value };
   });
   readonly target = computed(() => this.number().target ?? this.host.block().settings?.['target']);
-  readonly tone = computed(() => TONES[this.number().tone ?? this.host.block().settings?.['tone']] ?? 'text-vf-neutral-900');
+  /** A colour set on the block marks something to look at, so nothing to look at (0) stays plain. */
+  readonly tone = computed(() => TONES[this.number().tone ?? (this.number().value ? this.host.block().settings?.['tone'] : '')] ?? 'text-vf-neutral-900');
   readonly text = computed(() => {
     const value = this.number().value;
     return typeof value === 'number' ? value.toLocaleString() : value ?? '–';
@@ -77,7 +78,7 @@ export class VfNumberBlock {
       @if (host.block().label; as label) {
         <div class="flex items-baseline justify-between gap-3 px-4 pb-1.5">
           <h3 class="text-xs font-semibold text-vf-neutral-700">{{ label }}</h3>
-          @if (host.block().settings?.['target']; as target) {
+          @if (target(); as target) {
             <a class="vf-page-more text-xs" [attr.href]="host.href(target)" (click)="host.open(target, $event)">See all</a>
           }
         </div>
@@ -110,9 +111,11 @@ export class VfNumberBlock {
 export class VfListBlock {
   readonly host = inject(VF_PAGE_BLOCK);
   readonly rows = computed<VfPageLink[]>(() => {
-    const rows = this.host.value() ?? this.host.block().settings?.['links'];
+    const value = this.host.value();
+    const rows = value?.rows ?? value ?? this.host.block().settings?.['links'];
     return Array.isArray(rows) ? rows : [];
   });
+  readonly target = computed<string | undefined>(() => this.host.value()?.target ?? this.host.block().settings?.['target']);
 }
 
 const field = (fieldname: string, fieldtype: DocumentField['fieldtype'], label: string, extra: Partial<DocumentField> = {}): DocumentField =>
