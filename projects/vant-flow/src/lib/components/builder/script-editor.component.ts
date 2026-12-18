@@ -7,40 +7,6 @@ import { VfUiPrimitivesModule } from '../../ui/ui-primitives.module';
 import { registerVfScriptEditorSupport } from '../../utils/script-editor-support';
 import { VfEyebrow } from '../shared/eyebrow.component';
 
-const FRM_METHOD_COMPLETIONS = [
-  { label: 'on', insertText: "on('${1:event}', (${2:val}, ${3:frm}) => {\n  $0\n})", documentation: 'Listen to field or form events.' },
-  { label: 'validate', insertText: 'validate()', documentation: 'Run full-form validation.' },
-  { label: 'validate_step', insertText: 'validate_step()', documentation: 'Run current step validation.' },
-  { label: 'set_value', insertText: "set_value('${1:fieldname}', ${2:value})", documentation: 'Set a field value.' },
-  { label: 'get_value', insertText: "get_value('${1:fieldname}')", documentation: 'Read a field value.' },
-  { label: 'has_field', insertText: "has_field('${1:fieldname}')", documentation: 'Check whether a field exists. Also supports arrays with { mode: \"all\" | \"any\" }.' },
-  { label: 'set_df_property', insertText: "set_df_property('${1:fieldname}', '${2:read_only}', ${3:true})", documentation: 'Change runtime field properties.' },
-  { label: 'set_filter', insertText: "set_filter('${1:fieldname}', { ${2:key}: ${3:value} })", documentation: 'Replace a Url lookup field filter set.' },
-  { label: 'refresh_link', insertText: "refresh_link('${1:fieldname}')", documentation: 'Force a Url lookup field to reload.' },
-  { label: 'is_new', insertText: 'is_new()', documentation: 'Check whether the form is a brand new unsaved record.' },
-  { label: 'set_section_property', insertText: "set_section_property('${1:sectionId}', '${2:hidden}', ${3:true})", documentation: 'Change section runtime properties.' },
-  { label: 'set_intro', insertText: "set_intro('${1:message}', '${2:blue}')", documentation: 'Show a top intro banner.' },
-  { label: 'msgprint', insertText: "msgprint('${1:message}', '${2:info}')", documentation: 'Show a toast message.' },
-  { label: 'confirm', insertText: "confirm('${1:message}', () => {\n  $0\n})", documentation: 'Show a confirm dialog.' },
-  { label: 'prompt', insertText: "prompt([\n  { label: '${1:Reason}', fieldname: '${2:reason}', fieldtype: 'Data', mandatory: 1 }\n], undefined, '${3:Provide Reason}')", documentation: 'Show a prompt dialog and resolve entered values.' },
-  { label: 'throw', insertText: "throw('${1:message}')", documentation: 'Show an error and stop execution.' },
-  { label: 'set_readonly', insertText: 'set_readonly(true)', documentation: 'Toggle whole-form readonly mode.' },
-  { label: 'add_custom_button', insertText: "add_custom_button('${1:Label}', async (frm) => {\n  $0\n}, '${2:primary}')", documentation: 'Add a custom action button to the renderer header.' },
-  { label: 'clear_custom_buttons', insertText: 'clear_custom_buttons()', documentation: 'Remove all custom buttons.' },
-  { label: 'set_button_label', insertText: "set_button_label('${1:submit}', '${2:New Label}')", documentation: 'Change a default button label.' },
-  { label: 'set_button_action', insertText: "set_button_action('${1:decline}', async (frm) => {\n  $0\n})", documentation: 'Override a default action button handler.' },
-  { label: 'set_button_property', insertText: "set_button_property('${1:submit}', '${2:visible}', ${3:false})", documentation: 'Change default action button properties.' },
-  { label: 'call', insertText: "call({\n  method: '${1:my_method}',\n  args: { ${2:key}: ${3:value} }\n})", documentation: 'Call a host/backend method.' },
-  { label: 'reset', insertText: 'reset()', documentation: 'Reset the form to defaults.' },
-  { label: 'add_row', insertText: "add_row('${1:tableFieldname}', { ${2:key}: ${3:value} })", documentation: 'Add a row to a table field.' },
-  { label: 'remove_row', insertText: "remove_row('${1:tableFieldname}', ${2:index})", documentation: 'Remove a table row.' },
-  { label: 'next_step', insertText: 'next_step()', documentation: 'Go to the next visible step.' },
-  { label: 'prev_step', insertText: 'prev_step()', documentation: 'Go to the previous visible step.' },
-  { label: 'go_to_step', insertText: "go_to_step('${1:step_id}')", documentation: 'Jump to a step by id or index.' },
-  { label: 'set_step_hidden', insertText: "set_step_hidden('${1:step_id}', true)", documentation: 'Hide or show a step.' },
-  { label: 'freeze', insertText: "freeze('${1:Loading...}')", documentation: 'Show a global loading overlay.' },
-  { label: 'unfreeze', insertText: 'unfreeze()', documentation: 'Hide the global loading overlay.' }
-] as const;
 
 @Component({
   selector: 'vf-script-editor',
@@ -59,7 +25,7 @@ const FRM_METHOD_COMPLETIONS = [
         </div>
         <div class="flex items-center gap-3">
           <span class="text-[10px] text-vf-neutral-600 font-mono">JS / Monaco</span>
-          <span class="px-1.5 py-0.5 rounded border border-vf-neutral-700 bg-vf-neutral-800 text-vf-neutral-500 font-mono text-[9px]">v1.2.0</span>
+          <span class="px-1.5 py-0.5 rounded-sm border border-vf-neutral-700 bg-vf-neutral-800 text-vf-neutral-500 font-mono text-[9px]">v1.2.0</span>
         </div>
       </div>
 
@@ -87,7 +53,7 @@ const FRM_METHOD_COMPLETIONS = [
           <select 
             #snippetSelect
             (change)="insertSnippet(snippetSelect.value); snippetSelect.value = ''"
-            class="flex-1 bg-vf-neutral-800 border border-vf-neutral-700 text-vf-neutral-300 text-xs rounded-lg px-3 py-2 outline-none focus:border-vf-success-500/50 transition-all cursor-pointer">
+            class="flex-1 bg-vf-neutral-800 border border-vf-neutral-700 text-vf-neutral-300 text-xs rounded-lg px-3 py-2 outline-hidden focus:border-vf-success-500/50 transition-all cursor-pointer">
             <option value="" disabled selected>Search for a method...</option>
             @for (group of snippetGroups; track group.name) {
               <optgroup [label]="group.name">
@@ -109,8 +75,8 @@ const FRM_METHOD_COMPLETIONS = [
   styles: [`
     :host { display: block; height: 100%; }
     ngx-monaco-editor { height: 100%; }
-    select optgroup { @apply bg-vf-neutral-900 text-vf-neutral-500 font-bold uppercase tracking-wider text-[10px]; }
-    select option { @apply bg-vf-neutral-800 text-vf-neutral-300 py-2; }
+    select optgroup { background: rgb(var(--vf-neutral-900)); color: rgb(var(--vf-neutral-500)); font-size: 10px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; }
+    select option { padding-block: 0.5rem; background: rgb(var(--vf-neutral-800)); color: rgb(var(--vf-neutral-300)); }
   `]
 })
 export class VfScriptEditor {

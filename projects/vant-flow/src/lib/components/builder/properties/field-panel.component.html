@@ -104,6 +104,17 @@
       </div>
     }
 
+    @if (['Data', 'Text', 'Text Editor'].includes(field()!.fieldtype)) {
+      @for (highlight of textHighlights; track highlight.name) {
+        <div class="flex items-center justify-between">
+          <label class="text-sm font-medium text-vf-neutral-700">{{ highlight.label }}</label>
+          <button role="switch" class="vf-switch" [attr.aria-label]="highlight.label" [attr.aria-checked]="edits.highlights(highlight.name) ? 'true' : 'false'" (click)="edits.toggleHighlight(highlight.name)" data-vf-highlight-toggle>
+            <span class="vf-switch__thumb" [class.translate-x-4]="edits.highlights(highlight.name)" [class.translate-x-0]="!edits.highlights(highlight.name)"></span>
+          </button>
+        </div>
+      }
+    }
+
     @if (isTable()) {
       <div class="flex items-center justify-between">
         <label class="text-sm font-medium text-vf-neutral-700">Paginate Rows</label>
@@ -186,7 +197,7 @@
             <span class="w-1.5 h-1.5 rounded-full bg-vf-primary-500"></span>
             UI Manipulation (API)
           </p>
-          <div class="bg-vf-neutral-900 text-vf-primary-300 p-2 rounded font-mono text-[10px] space-y-1 overflow-x-auto">
+          <div class="bg-vf-neutral-900 text-vf-primary-300 p-2 rounded-sm font-mono text-[10px] space-y-1 overflow-x-auto">
             <div><span class="text-vf-neutral-500">// Read Only / Hidden</span></div>
             <div>frm.set_df_property('fieldname', 'read_only', 1);</div>
             <div>frm.set_df_property(['field_a', 'field_b'], 'hidden', 1);</div>
@@ -203,7 +214,7 @@
             <span class="w-1.5 h-1.5 rounded-full bg-vf-primary-500"></span>
             Event Listeners
           </p>
-          <div class="bg-vf-neutral-900 text-vf-primary-300 p-2 rounded font-mono text-[10px] space-y-2 overflow-x-auto">
+          <div class="bg-vf-neutral-900 text-vf-primary-300 p-2 rounded-sm font-mono text-[10px] space-y-2 overflow-x-auto">
             <div><span class="text-vf-neutral-500">// Runs on form load</span>
             <br>frm.on('refresh', () => {{ '{' }} ... {{ '}' }});</div>
             <div><span class="text-vf-neutral-500">// Runs on field change</span>
@@ -217,7 +228,7 @@
             <span class="w-1.5 h-1.5 rounded-full bg-vf-primary-500"></span>
             Prompts & Alerts
           </p>
-           <div class="bg-vf-neutral-900 text-vf-primary-300 p-2 rounded font-mono text-[10px] space-y-2 overflow-x-auto">
+           <div class="bg-vf-neutral-900 text-vf-primary-300 p-2 rounded-sm font-mono text-[10px] space-y-2 overflow-x-auto">
              <div>frm.msgprint('Success!', 'success');</div>
              <div>frm.prompt([
                <br>&nbsp;&nbsp;{{ '{' }} label: 'Name', fieldname: 'n', fieldtype: 'Data' {{ '}' }}

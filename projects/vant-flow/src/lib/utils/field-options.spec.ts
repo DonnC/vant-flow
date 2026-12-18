@@ -1,6 +1,15 @@
-import { canFormatCode, codeLanguage, isChecked, isValidCode, parseSelectOptions, selectOptionLabel, toMultiSelectValue } from './field-options';
+import { canFormatCode, codeLanguage, hasUnknownChoice, isChecked, isValidCode, parseSelectOptions, selectOptionLabel, toMultiSelectValue } from './field-options';
 
 describe('field options', () => {
+  it('finds values the options do not offer', () => {
+    expect(hasUnknownChoice('Select', 'Todo\nDone', 'Open')).toBe(true);
+    expect(hasUnknownChoice('Select', 'todo | To do', 'todo')).toBe(false);
+    expect(hasUnknownChoice('Select', 'Todo', '')).toBe(false);
+    expect(hasUnknownChoice('Select', '', 'Anything')).toBe(false);
+    expect(hasUnknownChoice('MultiSelect', 'red\nblue', ['red', 'green'])).toBe(true);
+    expect(hasUnknownChoice('Data', 'Todo', 'Open')).toBe(false);
+  });
+
   it('reads plain and labelled options', () => {
     expect(parseSelectOptions('open\nin_review | In review\n\nclosed|Closed | done\nopen | Again')).toEqual([
       { value: 'open', label: 'open' },
@@ -29,12 +38,12 @@ describe('field options', () => {
   it('checks Code languages', () => {
     expect(codeLanguage(' JSON ')).toBe('json');
     expect(codeLanguage('')).toBe('plaintext');
-    expect(canFormatCode('json')).toBeTrue();
-    expect(canFormatCode('python')).toBeFalse();
-    expect(isValidCode('json', '[["status", "=", "Open"]]')).toBeTrue();
-    expect(isValidCode('json', '[["status", "=" "Open"]]')).toBeFalse();
-    expect(isValidCode('json', '  ')).toBeTrue();
-    expect(isValidCode('python', 'def (')).toBeTrue();
+    expect(canFormatCode('json')).toBe(true);
+    expect(canFormatCode('python')).toBe(false);
+    expect(isValidCode('json', '[["status", "=", "Open"]]')).toBe(true);
+    expect(isValidCode('json', '[["status", "=" "Open"]]')).toBe(false);
+    expect(isValidCode('json', '  ')).toBe(true);
+    expect(isValidCode('python', 'def (')).toBe(true);
   });
 
   it('reads Check values and defaults', () => {

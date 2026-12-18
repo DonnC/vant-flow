@@ -17,6 +17,7 @@ import { VfDashedAction } from '../shared/dashed-action.component';
 import { VfEmptyState } from '../shared/empty-state.component';
 import { VfIconButton } from '../shared/icon-button.component';
 import { VfTopSheet } from '../shared/top-sheet.component';
+import { copyForm, pasteForm, readCopied } from '../../utils/clipboard';
 
 type RightTab = 'properties' | 'script';
 
@@ -181,6 +182,7 @@ export class VfBuilder implements OnInit, OnChanges, OnDestroy {
   addSection() { this.state.addSection(); }
 
   handleImport(json: string) {
+    this.clearSchemaStabilizeHandle();
     if (this.state.importDocument(json)) {
       this.showImport = false;
     } else {
@@ -276,6 +278,20 @@ export class VfBuilder implements OnInit, OnChanges, OnDestroy {
   @HostListener('window:mouseup')
   onMouseUp() {
     this.isResizing.set(false);
+  }
+
+  async copyDesign() {
+    await copyForm(this.state.document());
+    this.utils.show_alert('Form copied. Paste it in another builder.', 'success');
+  }
+
+  @HostListener('document:paste', ['$event'])
+  onPaste(event: ClipboardEvent) {
+    const pasted = this.state.mode() === 'builder' && !this.state.isCustomizing() ? readCopied(event) : null;
+    if (pasted?.copied !== 'form') return;
+    event.preventDefault();
+    this.clearSchemaStabilizeHandle();
+    this.state.importDocument(JSON.stringify(pasteForm(this.state.document(), pasted.form, () => crypto.randomUUID())));
   }
 
   downloadJson() {

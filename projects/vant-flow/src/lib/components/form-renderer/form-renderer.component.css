@@ -26,27 +26,42 @@
   box-shadow: 0 10px 40px -10px rgba(0, 0, 0, 0.05), 0 0 1px rgba(0, 0, 0, 0.1);
 }
 
-.vf-control, .vf-control, .vf-control {
-  @apply bg-vf-neutral-50/50 border-vf-neutral-200 focus:bg-vf-surface focus:ring-4 focus:ring-vf-primary-500/10 transition-all duration-300;
+.vf-control {
+  border-color: rgb(var(--vf-neutral-200));
   border-radius: 0.75rem;
+  background-color: rgb(var(--vf-neutral-50) / 0.5);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.vf-control:focus {
+  background-color: rgb(var(--vf-surface));
+  box-shadow: 0 0 0 4px rgb(var(--vf-primary-500) / 0.1);
 }
 
-.regex-error .vf-control, .regex-error .vf-control, .regex-error .vf-control, .regex-error .ql-container {
-  @apply border-vf-danger-500 bg-vf-danger-50/30 focus:ring-vf-danger-500/10 !important;
+.regex-error .vf-control, .regex-error .ql-container {
+  border-color: rgb(var(--vf-danger-500)) !important;
+  background-color: rgb(var(--vf-danger-50) / 0.3) !important;
+}
+.regex-error .vf-control:focus {
+  box-shadow: 0 0 0 4px rgb(var(--vf-danger-500) / 0.1) !important;
 }
 
 .ql-vf-style .ql-toolbar {
-  @apply bg-vf-neutral-50 border-0 border-b border-vf-neutral-200 py-3 px-4 !important;
+  padding: 0.75rem 1rem !important;
+  border: 0 solid rgb(var(--vf-neutral-200)) !important;
+  border-bottom-width: 1px !important;
+  background-color: rgb(var(--vf-neutral-50)) !important;
   border-top-left-radius: 0.5rem;
   border-top-right-radius: 0.5rem;
 }
 
 .ql-vf-style.ql-snow {
-  @apply border-0 !important;
+  border-width: 0 !important;
 }
 
 .ql-vf-style .ql-container {
-  @apply border-0 text-vf-neutral-700 font-sans !important;
+  border-width: 0 !important;
+  color: rgb(var(--vf-neutral-700)) !important;
+  font-family: inherit !important;
   font-size: 14px;
   height: auto !important;
   min-height: 200px !important;
@@ -58,7 +73,8 @@
 }
 
 .ql-vf-style .ql-editor {
-  @apply px-6 py-5 leading-relaxed;
+  padding: 1.25rem 1.5rem;
+  line-height: 1.625;
   min-height: 200px;
   height: auto !important;
   overflow-y: visible;
@@ -134,31 +150,35 @@
 }
 
 .ql-vf-style .ql-editor.ql-blank::before {
-  @apply left-6 text-vf-neutral-300 italic;
+  left: 1.5rem;
+  color: rgb(var(--vf-neutral-300));
+  font-style: italic;
 }
 
 .ql-vf-style .ql-picker-label {
-  @apply text-vf-neutral-600 !important;
+  color: rgb(var(--vf-neutral-600)) !important;
 }
 
 .ql-vf-style .ql-stroke {
-  @apply stroke-vf-neutral-500 !important;
+  stroke: rgb(var(--vf-neutral-500)) !important;
 }
 
 .ql-vf-style .ql-fill {
-  @apply fill-vf-neutral-500 !important;
+  fill: rgb(var(--vf-neutral-500)) !important;
 }
 
 .form-readonly .canvas-field {
-  @apply pointer-events-none opacity-90;
+  pointer-events: none;
+  opacity: 0.9;
 }
 
 .form-readonly .ql-toolbar {
-  @apply hidden !important;
+  display: none !important;
 }
 
 .form-readonly .ql-container {
-  @apply border-vf-neutral-100 bg-vf-neutral-50/50 !important;
+  border-color: rgb(var(--vf-neutral-100)) !important;
+  background-color: rgb(var(--vf-neutral-50) / 0.5) !important;
   resize: none;
 }
 

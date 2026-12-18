@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, effect, ElementRef, EventEmitter, HostBinding, inject, Input, NgZone, OnChanges, OnDestroy, OnInit, Output, QueryList, SimpleChanges, ViewChildren, ChangeDetectionStrategy, signal } from '@angular/core';
+import { AfterViewInit, ChangeDetectorRef, Component, effect, ElementRef, EventEmitter, HostBinding, inject, Input, OnChanges, OnDestroy, OnInit, Output, QueryList, SimpleChanges, ViewChildren, ChangeDetectionStrategy, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
@@ -76,23 +76,27 @@ export class VfRenderer implements OnInit, OnChanges, OnDestroy, AfterViewInit {
   @ViewChildren(VfTableGrid) tableGrids!: QueryList<VfTableGrid>;
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
-  private readonly zone = inject(NgZone);
   private readonly http = inject(HttpClient);
+  private readonly changes = inject(ChangeDetectorRef);
   private static rendererSequence = 0;
   readonly sectionPrefix = `vf-form-${++VfRenderer.rendererSequence}-section-`;
   private previousStep: number | null = null;
   /** A field to reveal once it is on screen, after failed validation. */
   pendingInvalidField: string | null = null;
   formData: any = {};
-  validationErrors: string[] = [];
   ctx = inject(VfFormContext);
   utils = inject(VfUtilityService);
-  private readonly scroller = new VfSectionScroller(this.host.nativeElement, this.zone, this.ctx, this);
+  private readonly scroller = new VfSectionScroller(this.host.nativeElement, this.ctx, this);
 
   private appliedReadonlyFields = new Set<string>();
   private appliedHiddenFields = new Set<string>();
   private appliedDisabledActionButtons = new Set<string>();
   private appliedHiddenActionButtons = new Set<string>();
+
+  /** Signals, because scripts and the host change these outside an event the page refreshes for. */
+  private readonly errors = signal<string[]>([]);
+  get validationErrors() { return this.errors(); }
+  set validationErrors(errors: string[]) { this.errors.set(errors); }
 
   /** A signal, because scrolling changes it outside change detection and the host page may be OnPush. */
   private readonly activeSection = signal<string | null>(null);
@@ -154,7 +158,8 @@ export class VfRenderer implements OnInit, OnChanges, OnDestroy, AfterViewInit {
   constructor() {
     effect(() => {
       this.evaluateDependsOn();
-    }, { allowSignalWrites: true });
+      this.changes.markForCheck(); // values are plain data, so a script's change has to ask for the refresh
+    });
 
     effect(() => {
       const step = this.ctx.currentStepIndex();
@@ -420,7 +425,7 @@ export class VfRenderer implements OnInit, OnChanges, OnDestroy, AfterViewInit {
   }
 
   markFieldsSubmitted() {
-    this.fieldComponents?.forEach(field => field.submitted = true);
+    this.fieldComponents?.forEach(field => { field.submitted = true; field.markForCheck(); });
     this.tableGrids?.forEach(grid => grid.markSubmitted());
   }
 

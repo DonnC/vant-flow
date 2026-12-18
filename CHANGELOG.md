@@ -1,6 +1,34 @@
 # Changelog
 
-## Unreleased
+## 6.0.0 - 2026-12-18
+
+### Added
+
+- **Pages**: `vf-page` shows numbers, lists, shortcuts, links, text and HTML in a grid, for an app's home or a dashboard. The host answers all blocks in one call, and client scripts use the same `frm` as forms. Add your own blocks with `provideVfFlow({ pageBlocks })`.
+- `vf-page-builder` edits a page in place: drag blocks or move them with the arrow keys, and set each one up in a form.
+- Pages stay up to date: `changed()` loads the affected blocks again when your server announces a change, and `refresh_every` does so on a timer.
+- A Code field with `script_api` suggests `frm` and your own names as people type.
+- `frm.cache(name, load, { minutes })` reuses an answer in client scripts, and `frm.clear_cache` forgets it. `clearVfLinkCaches` clears these answers too.
+- Highlight text while people type: `text_highlights: ['placeholder']` marks `{{ name }}` in Data, Text and Text Editor fields. Add your own named highlights with `provideVfFlow({ textHighlights })`, or write a pattern on the field.
+- Copy a filled record or a whole form and paste it elsewhere: `copyRecord`, `copyForm`, `readCopied`, `copyableValues` and `pasteForm`, and **Copy form** in the builder. **No Copy** (`no_copy`) keeps a field out.
+- A MultiSelect with a `link_config.data_source` searches there as people type, for lists too long to offer whole. It stores the ids.
+
+### Changed
+
+- **Breaking:** hosts that compile Vant Flow's templates with Tailwind need Tailwind CSS 4. Import `vant-flow/theme/tailwind.css` after `tailwindcss` and use `provideVfFlow({ injectTheme: false })`. It replaces `vant-flow/theme/tailwind-preset.cjs`. Hosts without Tailwind need no change.
+- A form marks a Select or MultiSelect, also in a table row, whose value is not one of its options, and does not submit until it is changed. Options a script sets with `frm.set_df_property` count, also for table columns. Fields without options and read-only fields are not checked.
+- A Link field searches when typing pauses for a fifth of a second, so a word is one request instead of one per letter. Results it already has still show at once.
+- The text editor (Quill) is downloaded only when a form shows an editable Text Editor, so forms without one load about 500 kB less. Hosts change nothing, unless they pass their own `quill` config with table keys: `keyboard` is now filled in when the `table-better` module is on.
+- Vant Flow no longer uses zones. It works the same in hosts with and without zone.js.
+
+### Fixed
+
+- Link and MultiSelect fields in the row editor and in script dialogs give `linkDataSource` the form as `request.frm`. It was empty there.
+- Typing quickly in a Text Editor no longer moves the cursor and mixes up the text.
+- The text editor uses the toolbar and table settings of `provideVfFlow` also when it is provided on a lazy route. It showed Quill's default toolbar there.
+- Without zone.js, values set with `frm.set_value` from a timer or a server answer, and errors found by validation started from code, show at once.
+- The camera message of an Attach field appears as soon as the browser refuses or grants access.
+- Long text, Code and JSON in a read-only form can be scrolled and copied.
 
 ## 5.1.0 - 2026-12-16
 

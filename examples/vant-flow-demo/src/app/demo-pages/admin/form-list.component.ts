@@ -34,7 +34,7 @@ import { DemoMediaService, DemoUploadedReferenceFile } from '../../core/services
         <div class="flex items-center gap-3">
         <div class="h-6 w-px bg-zinc-200 mx-2"></div>
 
-          <button (click)="openAiPrompt()" class="bg-indigo-50 border border-indigo-200 text-indigo-700 hover:bg-indigo-100 hover:border-indigo-300 text-[11px] font-bold px-5 py-2.5 rounded-xl transition-all shadow-sm active:scale-95 flex items-center gap-2">
+          <button (click)="openAiPrompt()" class="bg-indigo-50 border border-indigo-200 text-indigo-700 hover:bg-indigo-100 hover:border-indigo-300 text-[11px] font-bold px-5 py-2.5 rounded-xl transition-all shadow-xs active:scale-95 flex items-center gap-2">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 2v4m0 12v4M4.93 4.93l2.83 2.83m8.48 8.48l2.83 2.83M2 12h4m12 0h4M4.93 19.07l2.83-2.83m8.48-8.48l2.83-2.83"/></svg>
             AI GENERATE
           </button>
@@ -75,7 +75,7 @@ import { DemoMediaService, DemoUploadedReferenceFile } from '../../core/services
                 <div class="flex items-start justify-between mb-1">
                   <h3 class="font-bold text-zinc-800 text-base max-w-[70%] line-clamp-1 truncate" title="{{ form.schema.name }}">{{ form.schema.name }}</h3>
                   @if (form.schema.metadata?.['is_ai_generated']) {
-                    <span class="flex items-center gap-1 bg-amber-50 text-amber-600 border border-amber-200 text-[9px] font-black uppercase tracking-widest px-2 py-0.5 rounded-full shrink-0 shadow-sm">
+                    <span class="flex items-center gap-1 bg-amber-50 text-amber-600 border border-amber-200 text-[9px] font-black uppercase tracking-widest px-2 py-0.5 rounded-full shrink-0 shadow-xs">
                       <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 2a2 2 0 0 1 2 2c0 1.1-.9 2-2 2s-2-.9-2-2a2 2 0 0 1 2-2"/><path d="M3 8v4c0 1.1.9 2 2 2h3v6c0 1.1.9 2 2 2h4c1.1 0 2-.9 2-2v-6h3c1.1 0 2-.9 2-2V8"/><path d="M9 14v4"/><path d="M15 14v4"/></svg>
                       AI
                     </span>
@@ -112,7 +112,7 @@ import { DemoMediaService, DemoUploadedReferenceFile } from '../../core/services
 
        <!-- Simple AI Prompt Dialog Overlay -->
        @if (showAiDialog) {
-         <div class="fixed inset-0 bg-zinc-900/40 backdrop-blur-sm z-[100] flex items-center justify-center p-4">
+         <div class="fixed inset-0 bg-zinc-900/40 backdrop-blur-xs z-[100] flex items-center justify-center p-4">
             <div class="bg-white rounded-3xl w-full max-w-lg shadow-2xl border border-zinc-200 overflow-hidden animate-in zoom-in-95 duration-200">
                <div class="p-6 border-b border-zinc-100 flex items-center gap-4">
                   <div class="w-10 h-10 rounded-full bg-indigo-50 flex items-center justify-center shrink-0">
@@ -128,7 +128,7 @@ import { DemoMediaService, DemoUploadedReferenceFile } from '../../core/services
                  <label class="block text-xs font-bold text-zinc-700 uppercase tracking-widest mb-2">Describe the form you need</label>
                  <textarea 
                    #promptInput
-                   class="w-full bg-zinc-50 border border-zinc-200 rounded-xl p-4 text-sm text-zinc-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all resize-none h-32 ui-custom-scrollbar"
+                   class="w-full bg-zinc-50 border border-zinc-200 rounded-xl p-4 text-sm text-zinc-700 focus:outline-hidden focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all resize-none h-32 ui-custom-scrollbar"
                    placeholder="Optional if you upload a form image or PDF. Example: Turn this paper onboarding form into a digital flow and add a final approval signature step."
                  ></textarea>
 
@@ -136,7 +136,7 @@ import { DemoMediaService, DemoUploadedReferenceFile } from '../../core/services
                    <label class="block text-xs font-bold text-zinc-700 uppercase tracking-widest mb-2">Reference Form Image Or PDF</label>
                    <label class="flex flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-zinc-300 bg-zinc-50 px-6 py-6 text-center cursor-pointer hover:border-indigo-300 hover:bg-indigo-50/50 transition-colors">
                      <input type="file" class="hidden" accept="image/*,.pdf,application/pdf" (change)="onReferenceFileSelected($event)">
-                     <div class="w-12 h-12 rounded-2xl bg-white border border-zinc-200 flex items-center justify-center text-zinc-500 shadow-sm">
+                     <div class="w-12 h-12 rounded-2xl bg-white border border-zinc-200 flex items-center justify-center text-zinc-500 shadow-xs">
                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
                      </div>
                      <div>

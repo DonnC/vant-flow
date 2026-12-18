@@ -14,11 +14,11 @@
       (click)="toggleMenu()"
       (keydown)="onKeydown($event)">
       @for (opt of visible; track opt.value) {
-        <span class="vf-token inline-flex h-5 max-w-[10rem] shrink-0 items-center gap-0.5 rounded border border-vf-primary-200 bg-vf-primary-50 pl-1.5 text-[11px] font-medium leading-none text-vf-primary-700"
+        <span class="vf-token inline-flex h-5 max-w-[10rem] shrink-0 items-center gap-0.5 rounded-sm border border-vf-primary-200 bg-vf-primary-50 pl-1.5 text-[11px] font-medium leading-none text-vf-primary-700"
           [class.pr-1.5]="host.disabled" [attr.data-vf-token]="opt.value">
           <span class="truncate">{{ opt.label }}</span>
           @if (!host.disabled) {
-            <button type="button" class="flex h-4 w-4 items-center justify-center rounded-sm text-vf-primary-500 hover:bg-vf-primary-100 hover:text-vf-primary-700"
+            <button type="button" class="flex h-4 w-4 items-center justify-center rounded-xs text-vf-primary-500 hover:bg-vf-primary-100 hover:text-vf-primary-700"
               [attr.aria-label]="'Remove ' + opt.label"
               (mousedown)="$event.preventDefault()"
               (click)="$event.stopPropagation(); toggle(opt.value)">
@@ -30,7 +30,7 @@
         <span class="truncate text-vf-neutral-400">{{ host.placeholder || (host.disabled ? '—' : 'Select…') }}</span>
       }
       @if (hidden > 0) {
-        <span class="shrink-0 rounded px-1 text-[11px] font-medium text-vf-neutral-500" data-vf-more>+{{ hidden }}</span>
+        <span class="shrink-0 rounded-sm px-1 text-[11px] font-medium text-vf-neutral-500" data-vf-more>+{{ hidden }}</span>
       }
     </div>
     <svg class="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-vf-neutral-400 transition-transform" [class.rotate-180]="open"
@@ -41,8 +41,8 @@
         role="listbox" aria-multiselectable="true" [ngStyle]="menuStyles" data-vf-multiselect-menu>
         @if (searchable) {
           <div class="border-b border-vf-neutral-100 p-1.5">
-            <input #multiSelectSearchEl type="text" class="w-full rounded-md bg-vf-neutral-50 px-2 py-1 text-vf-sm outline-none placeholder:text-vf-neutral-400"
-              placeholder="Filter…" aria-label="Filter options"
+            <input #multiSelectSearchEl type="text" class="w-full rounded-md bg-vf-neutral-50 px-2 py-1 text-vf-sm outline-hidden placeholder:text-vf-neutral-400"
+              [placeholder]="remote ? 'Search…' : 'Filter…'" [attr.aria-label]="remote ? 'Search options' : 'Filter options'"
               [ngModel]="query" (ngModelChange)="onQuery($event)"
               (keydown)="onKeydown($event)" data-vf-multiselect-search>
           </div>
@@ -65,14 +65,17 @@
                 }
               </span>
               <span class="truncate">{{ opt.label }}</span>
+              @if (opt.detail && opt.detail !== opt.label) {
+                <span class="ml-auto truncate pl-2 text-[11px] text-vf-neutral-400">{{ opt.detail }}</span>
+              }
             </button>
           } @empty {
-            <div class="px-2.5 py-1.5 text-vf-sm text-vf-neutral-400">No matches</div>
+            <div class="px-2.5 py-1.5 text-vf-sm text-vf-neutral-400">{{ loading ? 'Searching…' : error || 'No matches' }}</div>
           }
         </div>
         @if (host.hasValue) {
           <div class="flex justify-end border-t border-vf-neutral-100 px-2 py-1">
-            <button type="button" class="rounded px-1.5 py-0.5 text-[11px] font-medium text-vf-neutral-500 hover:bg-vf-neutral-50 hover:text-vf-neutral-700"
+            <button type="button" class="rounded-sm px-1.5 py-0.5 text-[11px] font-medium text-vf-neutral-500 hover:bg-vf-neutral-50 hover:text-vf-neutral-700"
               (mousedown)="$event.preventDefault()" (click)="clear()" data-vf-multiselect-clear>Clear</button>
           </div>
         }

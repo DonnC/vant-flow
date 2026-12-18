@@ -1,12 +1,8 @@
 import { Component, Input, inject, ChangeDetectionStrategy } from '@angular/core';
-import { FormsModule } from '@angular/forms';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
-import { QuillModule } from 'ngx-quill';
-import QuillTableBetter from 'quill-table-better';
-import Quill from 'quill';
 import { VF_FIELD_HOST } from './field-host';
-
-Quill.register({ 'modules/table-better': QuillTableBetter }, true);
+import { VfHighlights } from './text-highlights';
+import { VfQuillEditor } from './quill-editor.component';
 
 /**
  * Formatted text: a Text Editor (Quill while editable, rendered HTML while read-only) or an Html block, which shows
@@ -15,7 +11,7 @@ Quill.register({ 'modules/table-better': QuillTableBetter }, true);
 @Component({
   selector: 'vf-rich-text-field',
   standalone: true,
-  imports: [FormsModule, QuillModule],
+  imports: [VfQuillEditor, VfHighlights],
   styleUrl: './rich-text-field.component.css',
   changeDetection: ChangeDetectionStrategy.Eager,
   template: `
@@ -31,18 +27,15 @@ Quill.register({ 'modules/table-better': QuillTableBetter }, true);
       } @else {
         @if (host.disabled) {
           <div class="editor-preview rounded-lg overflow-hidden bg-vf-surface transition-all border border-vf-neutral-200">
-            <div class="editor-preview__content" [innerHTML]="trusted(host.value)"></div>
+            <div class="editor-preview__content" [vfHighlights]="host.highlights" [innerHTML]="trusted(host.value)"></div>
           </div>
         } @else {
-          <div class="rounded-lg overflow-hidden bg-vf-surface focus-within:ring-2 focus-within:ring-vf-primary-50/50 transition-all border border-vf-neutral-200">
-            <quill-editor
-              class="ql-vf-style"
-              [ngModel]="host.value"
-              (onContentChanged)="host.onValueChange(ordinarySpaces($event.html))"
-              [readOnly]="false"
-              [placeholder]="host.placeholder || 'Type here...'"
-              theme="snow"
-            ></quill-editor>
+          <div [vfHighlights]="host.highlights" class="rounded-lg overflow-hidden bg-vf-surface focus-within:ring-2 focus-within:ring-vf-primary-50/50 transition-all border border-vf-neutral-200">
+            @defer (on immediate) {
+              <vf-quill-editor />
+            } @placeholder {
+              <div class="editor-preview__content min-h-32" [innerHTML]="trusted(host.value)"></div>
+            }
           </div>
         }
       }
@@ -57,11 +50,6 @@ export class VfRichTextField {
   /** Field HTML comes from the form author or a script, never from the person filling the form. */
   trusted(value: unknown): SafeHtml | '' {
     return value ? this.sanitizer.bypassSecurityTrustHtml(String(value)) : '';
-  }
-
-  /** Quill saves every space as &nbsp;, which stops text wrapping and breaks {{ placeholders }}; runs are kept. */
-  ordinarySpaces(html: string | null): string | null {
-    return html ? html.replace(/(?<!&nbsp;)&nbsp;(?!&nbsp;)/g, ' ') : html;
   }
 
   plainText(html: unknown): string {

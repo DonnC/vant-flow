@@ -11,6 +11,7 @@ import { VF_TABLE_SEARCH, tableSearches } from '../../../table-search';
 import { VfFieldTypeOptions } from './field-type-options.component';
 import { VfDefaultValueInput } from './default-value-input.component';
 import { VfFetchFromInput } from './fetch-from-input.component';
+import { VF_TEXT_HIGHLIGHTS } from '../../../text-highlights';
 
 /** Properties of the selected field: label, type, type options, flags, rules and script help. */
 @Component({
@@ -51,11 +52,13 @@ export class VfFieldPanel {
     const type = this.field()?.fieldtype;
     return PALETTE_ITEMS.find(item => item.fieldtype === (type === 'Table' ? 'JSONTable' : type))?.desc || '';
   });
+  readonly textHighlights = inject(VF_TEXT_HIGHLIGHTS);
   readonly toggles: Array<{ label: string; prop: keyof DocumentField }> = [
     { label: 'Mandatory / Required', prop: 'mandatory' },
     { label: 'Indexed', prop: 'indexed' },
     { label: 'In List View', prop: 'in_list_view' },
     { label: 'Unique', prop: 'unique' },
+    { label: 'No Copy', prop: 'no_copy' },
     { label: 'Virtual', prop: 'virtual' },
     { label: 'Hidden', prop: 'hidden' },
     { label: 'Read Only', prop: 'read_only' },

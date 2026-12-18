@@ -13,6 +13,7 @@ const sources = [
   'src/lib/utils/script-editor-support.ts', 'src/lib/utils/field-options.ts', 'src/lib/services/form-context.ts',
   'src/lib/components/form-renderer/form-renderer.component.ts',
   'src/lib/components/builder/builder-container.component.ts',
+  'src/lib/models/page.model.ts', 'src/lib/components/page/page.component.ts', 'src/lib/components/page/page-builder.component.ts',
   'src/public-api.ts', 'baobab/src/public-api.ts',
   'baobab/src/lib/field-config.ts', 'baobab/src/lib/script-namespace.ts', 'baobab/src/lib/link-href.ts'
 ].map(file => `projects/vant-flow/${file}`);
@@ -47,9 +48,21 @@ for (const name of fs.readdirSync(path.join(root, 'data/examples')).filter(name 
   files.set(`${skill}/examples/schemas/${name}`, data);
 }
 files.set(`${skill}/references/release.json`, JSON.stringify({ skillVersion: '1.0.0', libraryVersion: version, sources }, null, 2) + '\n');
+// The package's README is the repository's, with links that work outside it.
+const repository = 'https://github.com/DonnC/vant-flow/blob/main/';
+const images = 'https://raw.githubusercontent.com/DonnC/vant-flow/main/';
+files.set('projects/vant-flow/README.md', read('README.md')
+  .replace(/(!?)\]\((?!https?:|#|mailto:)([^)]+)\)/g, (_, _bang, target) => `](${/\.(png|svg|gif|jpe?g)$/.test(target) ? images : repository}${target})`)
+  .replace(/src="(?!https?:)([^"]+)"/g, (_, target) => `src="${images}${target}"`));
 const mode = process.argv[2];
 if (!['generate', 'check'].includes(mode)) throw new Error('Usage: node scripts/vant-skills.mjs generate|check');
 const stale = [];
+// What people reach for first must be in the MCP server's reference too.
+const mcp = read('projects/vant-mcp/src/docs.ts');
+const fieldTypes = [...read('projects/vant-flow/src/lib/models/document.model.ts').match(/export type FieldType =([^;]+);/)[1].matchAll(/'([^']+)'/g)].map(match => match[1]);
+const blocks = [...read('projects/vant-flow/src/lib/components/page/page-blocks.ts').matchAll(/\{ type: '(\w+)', label/g)].map(match => match[1]);
+const unknown = [...fieldTypes, ...blocks].filter(name => !new RegExp(`\\b${name}\\b`).test(mcp));
+if (unknown.length) throw new Error(`Describe these in projects/vant-mcp/src/docs.ts: ${unknown.join(', ')}`);
 for (const [file, contents] of files) {
   if (mode === 'generate') {
     fs.mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
@@ -58,7 +71,7 @@ for (const [file, contents] of files) {
 }
 const entry = read(`${skill}/SKILL.md`);
 if (!entry.includes(`vant-flow-version: ${version}`)) throw new Error('Update the skill supported library version.');
-for (const file of ['SKILL.md', 'references/integration.md', 'references/runtime.md', 'references/maintenance.md']) {
+for (const file of ['SKILL.md', 'references/integration.md', 'references/runtime.md', 'references/pages.md', 'references/maintenance.md']) {
   const content = read(`${skill}/${file}`);
   for (const match of content.matchAll(/\]\(([^)]+)\)/g)) {
     if (!/^(https?:|#)/.test(match[1]) && !fs.existsSync(path.resolve(root, skill, path.dirname(file), match[1]))) {

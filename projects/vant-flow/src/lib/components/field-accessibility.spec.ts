@@ -25,7 +25,7 @@ describe('Field accessibility', () => {
       const two = await render({ id: 'a', fieldname: 'a', fieldtype, label: 'Customer', options: 'One\nTwo' });
       const label = q(one, 'label');
       const control = q(one, 'input, select, textarea');
-      expect(label.getAttribute('for')).withContext(fieldtype).toBe(control.id);
+      expect(label.getAttribute('for'), fieldtype).toBe(control.id);
       expect(control.id).not.toBe(q(two, 'input, select, textarea').id); // unique, also for repeated table rows
       expect(control.getAttribute('aria-label')).toBeNull(); // the visible label names it
     }
@@ -41,6 +41,7 @@ describe('Field accessibility', () => {
     expect(q(field, `#${input.getAttribute('aria-describedby')}`).textContent!.trim()).toBe('Work address');
     expect(input.getAttribute('aria-invalid')).toBeNull();
     field.componentInstance.submitted = true;
+    field.componentInstance.markForCheck();
     field.detectChanges();
     expect(input.getAttribute('aria-invalid')).toBe('true');
   });

@@ -1,10 +1,11 @@
 import { EnvironmentProviders, makeEnvironmentProviders, provideEnvironmentInitializer } from '@angular/core';
 import { provideMonacoEditor, NgxMonacoEditorConfig } from 'ngx-monaco-editor-v2';
-import { provideQuillConfig, QuillConfig } from 'ngx-quill';
-import QuillTableBetter from "quill-table-better";
+import { provideQuillConfig, QuillConfig } from 'ngx-quill/config';
 import { VF_LINK_HREF, VfLinkHrefResolver } from './link-href';
 import { VF_TABLE_PAGINATION, tablePaginationDefaults } from './table-pagination';
 import { VF_TABLE_SEARCH } from './table-search';
+import { VF_PAGE_BLOCK_TYPES, VfPageBlockType } from './models/page.model';
+import { VF_PLACEHOLDER_HIGHLIGHT, VF_TEXT_HIGHLIGHTS, VfTextHighlight } from './text-highlights';
 import { installVfTheme } from './theme/theme';
 
 /**
@@ -29,9 +30,6 @@ export const DEFAULT_QUILL_CONFIG: QuillConfig = {
             language: 'en_US',
             menus: ['column', 'row', 'merge', 'table', 'cell', 'wrap', 'copy', 'delete'],
             toolbarTable: true,
-        },
-        keyboard: {
-            bindings: (QuillTableBetter as any).keyboardBindings,
         },
         toolbar: [
             [{ header: [1, 2, 3, 4, 5, 6, false] }],
@@ -65,8 +63,8 @@ export interface VfFlowConfig {
     /** Where a Link field's "open" button goes. Without it, Link fields have no open button. */
     linkHref?: VfLinkHrefResolver;
     /**
-     * Add Vant Flow's theme stylesheet to the page (default true). Turn it off only when the host compiles
-     * Vant's templates with `vant-flow/theme/tailwind-preset.cjs` and imports `vant-flow/theme/tokens.css` itself.
+     * Add Vant Flow's theme stylesheet to the page (default true). Turn it off in a host on Tailwind CSS 4 that
+     * imports `vant-flow/theme/tailwind.css`, which brings the theme in Tailwind's own layers.
      */
     injectTheme?: boolean;
     /**
@@ -74,6 +72,10 @@ export interface VfFlowConfig {
      * `{ pageSize }`. Off by default; a field can still turn it on with `pagination: true`.
      */
     tablePagination?: boolean | { pageSize?: number };
+    /** Named text highlights for Data, Text and Text Editor fields, besides the built-in `placeholder`. The builder offers each. */
+    textHighlights?: readonly VfTextHighlight[];
+    /** Kinds of page blocks besides the built-in ones, for `vf-page`. One with a built-in `type` replaces it. */
+    pageBlocks?: readonly VfPageBlockType[];
     /** Offer a search box on paged tables unless a field sets `searchable: false`. Off by default. */
     tableSearch?: boolean;
 }
@@ -91,6 +93,8 @@ export function provideVfFlow(config?: VfFlowConfig): EnvironmentProviders {
         ...(config?.linkHref ? [{ provide: VF_LINK_HREF, useValue: config.linkHref }] : []),
         ...(config?.tablePagination === undefined ? [] : [{ provide: VF_TABLE_PAGINATION, useValue: tablePaginationDefaults(config.tablePagination) }]),
         ...(config?.tableSearch === undefined ? [] : [{ provide: VF_TABLE_SEARCH, useValue: config.tableSearch }]),
+        ...(config?.textHighlights ? [{ provide: VF_TEXT_HIGHLIGHTS, useValue: [VF_PLACEHOLDER_HIGHLIGHT, ...config.textHighlights] }] : []),
+        ...(config?.pageBlocks ? [{ provide: VF_PAGE_BLOCK_TYPES, useValue: config.pageBlocks }] : []),
         ...(config?.injectTheme === false ? [] : [provideEnvironmentInitializer(() => installVfTheme())])
     ]);
 }

@@ -27,7 +27,15 @@ Supply `linkDataSource` to resolve host-backed choices and `linkRequestObserver`
 
 Use `set_filter` and `refresh_link` when dependencies change. Investigate pending promises, change detection, clipping, and mappings before introducing host-side DOM workarounds.
 
-For table rows, verify configured column types/options, compact grid display, row-dialog editing, validation, packed row data, and reload behavior together. `add_row`/`remove_row` change runtime rows; persistence belongs to the host. Media callbacks inside row prompts receive the owning form context.
+For table rows, verify configured column types/options, compact grid display, row-dialog editing, validation, packed row data, and reload behavior together. `add_row`/`remove_row` change runtime rows; persistence belongs to the host. Media, secret and link callbacks inside row prompts receive the owning form context.
+
+## Answers, highlights and copies
+
+- `frm.cache(name, load, { minutes })` runs `load` once and shares its answer in forms and pages; `frm.clear_cache(name)` forgets it. Use a list as the name when the answer depends on something.
+- `text_highlights: ['placeholder']` on Data, Text and Text Editor marks `{{ name }}`; hosts add named patterns with `provideVfFlow({ textHighlights })`.
+- `copyRecord`, `copyForm`, `readCopied`, `copyableValues` and `pasteForm` copy records and forms; `no_copy` keeps a field out.
+- `script_api` on a Code field suggests `frm` and the host's names while typing.
+- A Select or MultiSelect value that is not offered blocks submit. Options set with `frm.set_df_property` count.
 
 ## Media
 

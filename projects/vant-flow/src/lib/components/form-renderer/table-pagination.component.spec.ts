@@ -10,6 +10,8 @@ import { matchingRows } from '../../table-search';
 import { VfRenderer } from './form-renderer.component';
 
 describe('Table pagination', () => {
+  afterEach(() => vi.dynamicImportSettled()); // a row's dialog loads on first use
+
   let fixture: ComponentFixture<VfRenderer>;
   let form: VfRenderer;
   let frm: VfFormContext;
@@ -60,14 +62,14 @@ describe('Table pagination', () => {
     expect(rowNumbers()).toEqual(['1', '2', '3', '4', '5', '6', '7', '8', '9', '10']);
     expect(el('[data-vf-page-label]')!.textContent!.trim()).toBe('1 / 3');
     expect(el('[data-vf-page-total]')!.textContent!.trim()).toBe('Total 25');
-    expect((el('[data-vf-page-prev] button') as HTMLButtonElement).disabled).toBeTrue();
+    expect((el('[data-vf-page-prev] button') as HTMLButtonElement).disabled).toBe(true);
     expect(el('[data-vf-page-prev] button')!.getAttribute('title')).toBe('Previous page');
 
     press('[data-vf-page-next]');
     press('[data-vf-page-next]');
     expect(rowNumbers()).toEqual(['21', '22', '23', '24', '25']);
     expect(el('[data-vf-page-label]')!.textContent!.trim()).toBe('3 / 3');
-    expect((el('[data-vf-page-next] button') as HTMLButtonElement).disabled).toBeTrue();
+    expect((el('[data-vf-page-next] button') as HTMLButtonElement).disabled).toBe(true);
   });
 
   it('edits and removes rows by their place in the whole table', async () => {
@@ -112,7 +114,7 @@ describe('Table pagination', () => {
     const lines = rows(25);
     lines[17].code = '';
     await render(tableField({ pagination: true, page_size: 10 }), { lines });
-    expect(form.validateForm()).toBeFalse();
+    expect(form.validateForm()).toBe(false);
     fixture.detectChanges();
     expect(el('[data-vf-page-label]')!.textContent!.trim()).toBe('2 / 3');
   });

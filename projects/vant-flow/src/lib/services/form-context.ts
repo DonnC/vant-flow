@@ -6,6 +6,7 @@ import { VfCallOptions, VfUtilityService } from './app-utility.service';
 import { VfBuilderState } from './builder-state.service';
 import { applyRowDefaults, defaultFieldValue, isTableField, toMultiSelectValue } from '../utils/field-options';
 import { allFields } from '../utils/document-tree';
+import { cached, clearCached } from '../utils/script-cache';
 
 @Injectable()
 export class VfFormContext {
@@ -344,6 +345,10 @@ export class VfFormContext {
         });
     }
 
+    /** Keeps an answer for a while: `frm.cache('rates', () => frm.call({ method: 'rates' }), { minutes: 10 })`. */
+    readonly cache = cached;
+    readonly clear_cache = clearCached;
+
     freeze(message?: string) {
         this.appUtility.freeze(message);
     }
@@ -360,11 +365,7 @@ export class VfFormContext {
         this.patchButtons([id], { label });
     }
 
-    set_button_property(
-        id: string | string[],
-        prop: keyof Pick<FormActionButton, 'label' | 'visible' | 'type' | 'disable_on_readonly'>,
-        value: any
-    ) {
+    set_button_property(id: string | string[], prop: 'label' | 'visible' | 'type' | 'disable_on_readonly', value: any) {
         this.patchButtons(Array.isArray(id) ? id : [id], { [prop]: value });
     }
 
@@ -495,5 +496,4 @@ export class VfFormContext {
 
         return true;
     }
-
 }

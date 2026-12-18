@@ -10,11 +10,11 @@
       <div class="relative flex items-center" data-vf-table-search>
         <svg class="pointer-events-none absolute left-2 text-vf-neutral-400" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
         <input type="search" aria-label="Search rows" placeholder="Search rows"
-          class="h-8 w-48 rounded-vf border border-vf-neutral-200 bg-vf-surface pl-7 pr-7 text-[12px] text-vf-neutral-700 outline-none focus:border-vf-primary-300 [&::-webkit-search-cancel-button]:hidden"
+          class="h-8 w-48 rounded-vf border border-vf-neutral-200 bg-vf-surface pl-7 pr-7 text-[12px] text-vf-neutral-700 outline-hidden focus:border-vf-primary-300 [&::-webkit-search-cancel-button]:hidden"
           [value]="query" (input)="setQuery($any($event.target).value)" (keydown.escape)="clearSearch()">
         @if (query) {
           <button type="button" title="Clear search" (click)="clearSearch()" data-vf-search-clear
-            class="absolute right-1.5 inline-flex h-5 w-5 items-center justify-center rounded text-vf-neutral-400 hover:text-vf-neutral-700">
+            class="absolute right-1.5 inline-flex h-5 w-5 items-center justify-center rounded-sm text-vf-neutral-400 hover:text-vf-neutral-700">
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>
           </button>
         }
@@ -79,7 +79,7 @@
                   </vf-field>
                   @if (!editsInline(col)) {
                     <vf-icon-button title="Open row" (pressed)="$event.stopPropagation(); edit.emit(entry.index)"
-                            class="absolute right-1 top-1/2 -translate-y-1/2 opacity-0 group-hover/cell:opacity-100 transition-all bg-vf-surface/80 backdrop-blur-sm shadow-sm border border-vf-neutral-100 rounded-md"
+                            class="absolute right-1 top-1/2 -translate-y-1/2 opacity-0 group-hover/cell:opacity-100 transition-all bg-vf-surface/80 backdrop-blur-xs shadow-xs border border-vf-neutral-100 rounded-md"
                             tone="brand" [soft]="true">
                       <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
                     </vf-icon-button>

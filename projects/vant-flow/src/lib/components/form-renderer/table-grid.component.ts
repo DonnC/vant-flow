@@ -8,6 +8,7 @@ import { VF_TABLE_PAGINATION, tablePageSize, tablePaginates } from '../../table-
 import { VF_TABLE_SEARCH, matchingRows, tableSearches } from '../../table-search';
 import { fillFromLink } from '../../utils/link-fetch';
 import { matchesPattern } from './renderer-support';
+import { hasUnknownChoice } from '../../utils/field-options';
 
 /** At most this many columns show in the grid; the row dialog shows the rest. */
 const MAX_COLUMNS = 6;
@@ -196,6 +197,7 @@ export class VfTableGrid implements OnChanges {
   private cellInvalid(column: TableColumnDef, value: any): boolean {
     const empty = value === undefined || value === null || value === '';
     if (column.mandatory && empty) return true;
+    if (hasUnknownChoice(column.fieldtype, column.options, value)) return true;
     return !!column.regex && !empty && typeof value === 'string' && !matchesPattern(column.regex, value);
   }
 }

@@ -420,7 +420,7 @@ That allows teams to separate preview URLs from download URLs when the backing s
 
 ## Link Field Runtime Model
 
-The `Link` field is a remote autocomplete field.
+The `Link` field is a remote autocomplete field. It searches when typing pauses for 200 ms, and shows results it already has at once.
 
 ### Configuration Surface
 
@@ -479,6 +479,24 @@ In built-in `POST` mode, it sends a body containing:
 - `filters`
 
 The default parameter names are `q` and `limit`, but they can be renamed with `search_param` and `limit_param`.
+
+### Highlighting Text
+
+`text_highlights` on a Data, Text or Text Editor field lists what to highlight while people type. It is only a look; the value stays as typed.
+
+- `'placeholder'` is built in and marks `{{ doc.name }}`.
+- A host adds named ones, and the builder then offers a switch for each: `provideVfFlow({ textHighlights: [{ name: 'ticket', label: 'Highlight tickets', pattern: /T-\d+/, tone: 'warning' }] })`.
+- A form can carry its own, without the host knowing it: `text_highlights: [{ pattern: '#\\w+', tone: 'success' }]`. A script sets them with `frm.set_df_property('body', 'text_highlights', [...])`.
+
+Tones are `primary`, `success`, `warning`, `danger` and `neutral`, from the theme. A match stays within one line or paragraph, and where two overlap the first listed wins. Table cells show plain text.
+
+### Copying Records and Forms
+
+`copyRecord(form, documentType, values)` puts a record on the clipboard as JSON. A host listens for `paste`, reads it with `readCopied(event)` and passes the values through `copyableValues(form, values)` before opening a new form with them.
+
+`copyableValues` keeps what fits and drops the rest: fields the form does not have, `no_copy` and `unique` fields, passwords, and choices or numbers that are not valid for the field. Table rows keep their matching columns.
+
+The builder has **Copy form**. Pasting into another builder fills an empty form, which keeps its own name, or adds the sections to the end of one that has fields.
 
 ### Filling Fields From the Chosen Record
 

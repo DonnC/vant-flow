@@ -1,3 +1,4 @@
+import type { MockedObject } from "vitest";
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideHttpClient, withXhr } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
@@ -9,17 +10,36 @@ import { signal } from '@angular/core';
 describe('VfRenderer', () => {
     let component: VfRenderer;
     let fixture: ComponentFixture<VfRenderer>;
-    let mockFormContext: jasmine.SpyObj<VfFormContext>;
-    let mockUtils: jasmine.SpyObj<VfUtilityService>;
+    let mockFormContext: MockedObject<VfFormContext>;
+    let mockUtils: MockedObject<VfUtilityService>;
 
     beforeEach(async () => {
-        mockFormContext = jasmine.createSpyObj('VfFormContext', [
-            'getFieldSignal', 'getSectionSignal', 'getStepSignal', 'set_section_property',
-            'initialize', 'useFormData', 'execute',
-            'trigger', 'triggerChange', 'destroy', 'set_df_property', 'set_button_property',
-            'set_validation_handlers', 'begin_validation_hook', 'end_validation_hook', 'on',
-            'set_readonly', 'remove_row', 'add_row', 'prompt', 'print', 'prev_step', 'next_step', 'go_to_step'
-        ]);
+        mockFormContext = {
+            getFieldSignal: vi.fn().mockName("VfFormContext.getFieldSignal"),
+            getSectionSignal: vi.fn().mockName("VfFormContext.getSectionSignal"),
+            getStepSignal: vi.fn().mockName("VfFormContext.getStepSignal"),
+            set_section_property: vi.fn().mockName("VfFormContext.set_section_property"),
+            initialize: vi.fn().mockName("VfFormContext.initialize"),
+            useFormData: vi.fn().mockName("VfFormContext.useFormData"),
+            execute: vi.fn().mockName("VfFormContext.execute"),
+            trigger: vi.fn().mockName("VfFormContext.trigger"),
+            triggerChange: vi.fn().mockName("VfFormContext.triggerChange"),
+            destroy: vi.fn().mockName("VfFormContext.destroy"),
+            set_df_property: vi.fn().mockName("VfFormContext.set_df_property"),
+            set_button_property: vi.fn().mockName("VfFormContext.set_button_property"),
+            set_validation_handlers: vi.fn().mockName("VfFormContext.set_validation_handlers"),
+            begin_validation_hook: vi.fn().mockName("VfFormContext.begin_validation_hook"),
+            end_validation_hook: vi.fn().mockName("VfFormContext.end_validation_hook"),
+            on: vi.fn().mockName("VfFormContext.on"),
+            set_readonly: vi.fn().mockName("VfFormContext.set_readonly"),
+            remove_row: vi.fn().mockName("VfFormContext.remove_row"),
+            add_row: vi.fn().mockName("VfFormContext.add_row"),
+            prompt: vi.fn().mockName("VfFormContext.prompt"),
+            print: vi.fn().mockName("VfFormContext.print"),
+            prev_step: vi.fn().mockName("VfFormContext.prev_step"),
+            next_step: vi.fn().mockName("VfFormContext.next_step"),
+            go_to_step: vi.fn().mockName("VfFormContext.go_to_step")
+        } as unknown as MockedObject<VfFormContext>;
 
         (mockFormContext as any).valueUpdateSignal = signal(0);
         (mockFormContext as any).currentStepIndex = signal(0);
@@ -30,16 +50,19 @@ describe('VfRenderer', () => {
         (mockFormContext as any).metadata = undefined;
         (mockFormContext as any).mediaHandler = undefined;
 
-        mockFormContext.getFieldSignal.and.returnValue(signal(false));
-        mockFormContext.getSectionSignal.and.returnValue(signal(false));
-        mockFormContext.getStepSignal.and.returnValue(signal(false));
-        mockFormContext.trigger.and.returnValue(true);
-        mockFormContext.execute.and.stub();
+        mockFormContext.getFieldSignal.mockReturnValue(signal(false));
+        mockFormContext.getSectionSignal.mockReturnValue(signal(false));
+        mockFormContext.getStepSignal.mockReturnValue(signal(false));
+        mockFormContext.trigger.mockReturnValue(true);
+        mockFormContext.execute.mockImplementation(() => {
+        });
 
-        mockUtils = jasmine.createSpyObj('VfUtilityService', [
-            'show_alert', 'getDeepValue', 'setDeepValue'
-        ]);
-        mockUtils.getDeepValue.and.returnValue(undefined);
+        mockUtils = {
+            show_alert: vi.fn().mockName("VfUtilityService.show_alert"),
+            getDeepValue: vi.fn().mockName("VfUtilityService.getDeepValue"),
+            setDeepValue: vi.fn().mockName("VfUtilityService.setDeepValue")
+        } as unknown as MockedObject<VfUtilityService>;
+        mockUtils.getDeepValue.mockReturnValue(undefined);
 
         await TestBed.configureTestingModule({
             imports: [VfRenderer],
@@ -70,12 +93,12 @@ describe('VfRenderer', () => {
             name: 'Sections', show_section_navigator: true,
             sections: ['overview', 'details', 'private'].map(id => ({ id, label: id, columns: [] }))
         };
-        mockFormContext.getSectionSignal.and.callFake((id, prop) => signal(prop === 'hidden' && id === 'private'));
+        mockFormContext.getSectionSignal.mockImplementation((id, prop) => signal(prop === 'hidden' && id === 'private'));
         fixture.detectChanges();
         const links: HTMLAnchorElement[] = Array.from(fixture.nativeElement.querySelectorAll('vf-section-navigation .anchors a'));
         expect(links.map(link => link.textContent?.trim())).toEqual(['overview', 'details']);
         const section: HTMLElement = fixture.nativeElement.querySelector('#' + component.sectionPrefix + 'details');
-        const scroll = spyOn(section, 'scrollIntoView');
+        const scroll = vi.spyOn(section, 'scrollIntoView').mockReturnValue(undefined);
         links[1].click();
         expect(scroll).toHaveBeenCalledWith({ behavior: 'smooth', block: 'start' });
         expect(component.activeSectionId).toBe('details');
@@ -89,10 +112,11 @@ describe('VfRenderer', () => {
         ] };
         fixture.detectChanges();
         expect(fixture.nativeElement.querySelector('.vf-section-navigator')).toBeNull();
-        component.showSectionNavigator = true;
+        fixture.componentRef.setInput('showSectionNavigator', true);
         fixture.detectChanges();
         expect(fixture.nativeElement.querySelector('.vf-section-navigator')).not.toBeNull();
-        mockFormContext.getSectionSignal.and.callFake((id, prop) => signal(prop === 'hidden' && id === 'two'));
+        mockFormContext.getSectionSignal.mockImplementation((id, prop) => signal(prop === 'hidden' && id === 'two'));
+        fixture.changeDetectorRef.markForCheck();
         fixture.detectChanges();
         expect(fixture.nativeElement.querySelector('.vf-section-navigator')).toBeNull();
     });
@@ -126,9 +150,9 @@ describe('VfRenderer', () => {
         component.density = 'compact';
         fixture.detectChanges();
         expect(fixture.nativeElement.getAttribute('data-vf-density')).toBe('compact');
-        component.density = 'comfortable';
+        fixture.componentRef.setInput('density', 'comfortable');
         fixture.detectChanges();
-        expect(fixture.nativeElement.hasAttribute('data-vf-density')).toBeFalse();
+        expect(fixture.nativeElement.hasAttribute('data-vf-density')).toBe(false);
     });
 
     it('builds a plain subtitle from module and description without repeating them', () => {
@@ -180,9 +204,9 @@ describe('VfRenderer', () => {
 
     it('exposes validate() as a public renderer helper', () => {
         fixture.detectChanges();
-        mockFormContext.trigger.calls.reset();
+        mockFormContext.trigger.mockClear();
 
-        expect(component.validate()).toBeTrue();
+        expect(component.validate()).toBe(true);
         expect(mockFormContext.begin_validation_hook).toHaveBeenCalled();
         expect(mockFormContext.trigger).toHaveBeenCalledWith('validate');
         expect(mockFormContext.end_validation_hook).toHaveBeenCalled();
@@ -198,7 +222,7 @@ describe('VfRenderer', () => {
     });
 
     it('should assign mediaHandler to the form context', () => {
-        const mediaHandler = jasmine.createSpy('mediaHandler');
+        const mediaHandler = vi.fn().mockName('mediaHandler');
         component.mediaHandler = mediaHandler as any;
 
         fixture.detectChanges();
@@ -236,10 +260,10 @@ describe('VfRenderer', () => {
     it('updates host field overrides when renderer inputs change', () => {
         component.readonlyFields = ['reviewer_notes'];
         fixture.detectChanges();
-        mockFormContext.set_df_property.calls.reset();
+        mockFormContext.set_df_property.mockClear();
 
-        component.readonlyFields = ['finance_notes'];
-        component.hiddenFields = ['internal_comment'];
+        fixture.componentRef.setInput('readonlyFields', ['finance_notes']);
+        fixture.componentRef.setInput('hiddenFields', ['internal_comment']);
         component.ngOnChanges({
             readonlyFields: {
                 currentValue: component.readonlyFields,
@@ -268,7 +292,7 @@ describe('VfRenderer', () => {
         expect(mockFormContext.set_button_property).toHaveBeenCalledWith('submit', 'disable_on_readonly', true);
         expect(mockFormContext.set_button_property).toHaveBeenCalledWith('approve', 'visible', false);
 
-        mockFormContext.set_button_property.calls.reset();
+        mockFormContext.set_button_property.mockClear();
         component.hiddenActionButtons = [];
         component.ngOnChanges({
             hiddenActionButtons: {
@@ -301,7 +325,7 @@ describe('VfRenderer', () => {
             component.formData = { first_name: 'John', age: 30, city: 'Harare' };
 
             // Mock setDeepValue to actually set deep paths
-            mockUtils.setDeepValue.and.callFake((obj: any, path: string, val: any) => {
+            mockUtils.setDeepValue.mockImplementation((obj: any, path: string, val: any) => {
                 const parts = path.split('.');
                 let cur = obj;
                 for (let i = 0; i < parts.length - 1; i++) {
@@ -311,16 +335,16 @@ describe('VfRenderer', () => {
                 cur[parts[parts.length - 1]] = val;
             });
 
-            mockFormContext.trigger.and.returnValue(true);
+            mockFormContext.trigger.mockReturnValue(true);
 
             let emitted: any;
             component.formAction.subscribe((d: unknown) => emitted = d);
 
             component.submit();
 
-            expect(mockUtils.setDeepValue).toHaveBeenCalledWith(jasmine.any(Object), 'user.first_name', 'John');
-            expect(mockUtils.setDeepValue).toHaveBeenCalledWith(jasmine.any(Object), 'user.details.age', 30);
-            expect(mockUtils.setDeepValue).toHaveBeenCalledWith(jasmine.any(Object), 'city', 'Harare');
+            expect(mockUtils.setDeepValue).toHaveBeenCalledWith(expect.any(Object), 'user.first_name', 'John');
+            expect(mockUtils.setDeepValue).toHaveBeenCalledWith(expect.any(Object), 'user.details.age', 30);
+            expect(mockUtils.setDeepValue).toHaveBeenCalledWith(expect.any(Object), 'city', 'Harare');
             expect(emitted.action).toBe('submit');
             expect(emitted.buttonName).toBe('Submit');
             expect(emitted.data).toEqual({
@@ -350,12 +374,12 @@ describe('VfRenderer', () => {
             };
             fixture.detectChanges();
 
-            const runtimeAction = jasmine.createSpy('runtimeAction');
+            const runtimeAction = vi.fn().mockName('runtimeAction');
             (mockFormContext as any).actionsConfig.set({
                 submit: { label: 'Submit', visible: true, type: 'primary' },
                 approve: { label: 'Approve', visible: true, runtimeAction }
             });
-            mockUtils.setDeepValue.and.callFake((obj: any, path: string, val: any) => {
+            mockUtils.setDeepValue.mockImplementation((obj: any, path: string, val: any) => {
                 const parts = path.split('.');
                 let cur = obj;
                 for (let i = 0; i < parts.length - 1; i++) {
@@ -407,7 +431,7 @@ describe('VfRenderer', () => {
                 approve: { label: 'Approve', visible: true, action: "frm.msgprint('approved')" }
             });
 
-            mockFormContext.execute.calls.reset();
+            mockFormContext.execute.mockClear();
             component.runFormScripts = false;
 
             await component.onAction('approve');
@@ -418,7 +442,7 @@ describe('VfRenderer', () => {
         it('does not emit when a runtime action returns false', async () => {
             fixture.detectChanges();
 
-            const runtimeAction = jasmine.createSpy('runtimeAction').and.returnValue(false);
+            const runtimeAction = vi.fn().mockName('runtimeAction').mockReturnValue(false);
             (mockFormContext as any).actionsConfig.set({
                 submit: { label: 'Submit', visible: true, type: 'primary' },
                 approve: { label: 'Approve', visible: true, runtimeAction }
@@ -440,7 +464,7 @@ describe('VfRenderer', () => {
         it('waits for async runtime actions before emitting to the host', async () => {
             fixture.detectChanges();
 
-            const runtimeAction = jasmine.createSpy('runtimeAction').and.returnValue(Promise.resolve(false));
+            const runtimeAction = vi.fn().mockName('runtimeAction').mockResolvedValue(false);
             (mockFormContext as any).actionsConfig.set({
                 submit: { label: 'Submit', visible: true, type: 'primary' },
                 decline: { label: 'Decline', visible: true, runtimeAction }
@@ -462,10 +486,10 @@ describe('VfRenderer', () => {
 
     it('rebuilds runtime context when runFormScripts changes after init', () => {
         fixture.detectChanges();
-        mockFormContext.initialize.calls.reset();
-        mockFormContext.execute.calls.reset();
-        mockFormContext.trigger.calls.reset();
-        mockFormContext.destroy.calls.reset();
+        mockFormContext.initialize.mockClear();
+        mockFormContext.execute.mockClear();
+        mockFormContext.trigger.mockClear();
+        mockFormContext.destroy.mockClear();
 
         component.runFormScripts = false;
         component.ngOnChanges({
@@ -499,8 +523,9 @@ describe('VfRenderer', () => {
         it('should toggle collapsed state via set_section_property', () => {
             // Return false (not collapsed) as current state
             const collapsedSignal = signal(false);
-            mockFormContext.getSectionSignal.and.callFake((id, prop) => {
-                if (prop === 'collapsed') return collapsedSignal;
+            mockFormContext.getSectionSignal.mockImplementation((id, prop) => {
+                if (prop === 'collapsed')
+                    return collapsedSignal;
                 return signal(false);
             });
 
@@ -523,13 +548,14 @@ describe('VfRenderer', () => {
                 }]
             };
 
-            mockFormContext.getFieldSignal.and.returnValue(signal(false)); // hidden = false
-            mockFormContext.getSectionSignal.and.returnValue(signal(false)); // hidden = false
+            mockFormContext.getFieldSignal.mockReturnValue(signal(false)); // hidden = false
+            mockFormContext.getSectionSignal.mockReturnValue(signal(false)); // hidden = false
 
             // Spy mandatory signal
             const mandatorySignal = signal(true);
-            mockFormContext.getFieldSignal.and.callFake((fn: string, prop: string) => {
-                if (prop === 'mandatory') return mandatorySignal;
+            mockFormContext.getFieldSignal.mockImplementation((fn: string, prop: string) => {
+                if (prop === 'mandatory')
+                    return mandatorySignal;
                 return signal(false);
             });
 
@@ -537,8 +563,8 @@ describe('VfRenderer', () => {
             fixture.detectChanges();
 
             const result = component.validateForm();
-            expect(result).toBeFalse();
-            expect(mockUtils.show_alert).toHaveBeenCalledWith(jasmine.any(String), 'error');
+            expect(result).toBe(false);
+            expect(mockUtils.show_alert).toHaveBeenCalledWith(expect.any(String), 'error');
         });
     });
 
@@ -556,57 +582,77 @@ describe('VfRenderer', () => {
             expect(component.formData['tags']).toEqual(['x']);
         });
 
+        it('rejects values the options do not offer, in fields and rows, unless the field is read-only', () => {
+            component.document = doc([
+                { id: 'a', fieldtype: 'Select', fieldname: 'status', label: 'Status', options: 'Todo\nDone' },
+                { id: 'b', fieldtype: 'ChildTable', fieldname: 'parts', label: 'Parts', table_fields: [
+                    { id: 'c', fieldtype: 'Select', fieldname: 'state', label: 'State', options: 'Todo\nDone' }] }
+            ]);
+            let locked = false;
+            mockFormContext.getFieldSignal.mockImplementation((fn: string, prop: string) => signal(prop === 'options' ? undefined : prop === 'read_only' && locked));
+            fixture.detectChanges();
+            component.formData = { status: 'Open', parts: [{ state: 'Open' }] };
+            expect(component.validateForm()).toBe(false);
+            expect(component.validationErrors).toEqual(['status', 'parts.state']);
+            locked = true;
+            expect(component.validateForm()).toBe(true);
+            locked = false;
+            component.formData = { status: 'Done', parts: [{ state: 'Todo' }] };
+            expect(component.validateForm()).toBe(true);
+        });
+
         it('rejects an empty mandatory MultiSelect and invalid JSON in a Code field', () => {
             component.document = doc([
                 { id: 'a', fieldtype: 'MultiSelect', fieldname: 'channels', label: 'Channels', options: 'email', mandatory: true },
                 { id: 'b', fieldtype: 'Code', fieldname: 'conditions', label: 'Conditions', options: 'json' }
             ]);
-            mockFormContext.getFieldSignal.and.callFake((fn: string, prop: string) => signal(prop === 'mandatory' ? fn === 'channels' : false));
+            mockFormContext.getFieldSignal.mockImplementation((fn: string, prop: string) => signal(prop === 'options' ? undefined : prop === 'mandatory' && fn === 'channels'));
             fixture.detectChanges();
             component.formData = { channels: [], conditions: '[1,' };
-            expect(component.validateForm()).toBeFalse();
+            expect(component.validateForm()).toBe(false);
             component.formData = { channels: ['email'], conditions: '[1]' };
-            expect(component.validateForm()).toBeTrue();
+            expect(component.validateForm()).toBe(true);
         });
     });
 
     describe('isValidRegex()', () => {
         it('should return true for empty value', () => {
-            expect(component.isValidRegex('f', '[0-9]+', '')).toBeTrue();
+            expect(component.isValidRegex('f', '[0-9]+', '')).toBe(true);
         });
 
         it('resolves built-in regex presets such as Url', () => {
             component.formData['website'] = 'example.com/path';
-            expect(component.isValidRegex('website', 'Url')).toBeTrue();
+            expect(component.isValidRegex('website', 'Url')).toBe(true);
             component.formData['website'] = 'not a valid address';
-            expect(component.isValidRegex('website', 'Url')).toBeFalse();
+            expect(component.isValidRegex('website', 'Url')).toBe(false);
         });
 
         it('should return true when value matches regex', () => {
             component.formData['phone'] = '12345';
-            expect(component.isValidRegex('phone', '^[0-9]+$')).toBeTrue();
+            expect(component.isValidRegex('phone', '^[0-9]+$')).toBe(true);
         });
 
         it('should return false when value does not match regex', () => {
             component.formData['phone'] = 'abc';
-            expect(component.isValidRegex('phone', '^[0-9]+$')).toBeFalse();
+            expect(component.isValidRegex('phone', '^[0-9]+$')).toBe(false);
         });
     });
 
     describe('readonly preset links', () => {
         it('keeps populated readonly document links navigable and empty links locked', () => {
-            mockFormContext.getFieldSignal.and.returnValue(signal(true));
-            const field: any = {id:'ref',fieldtype:'Link',fieldname:'reference',label:'Record',options:'Project',read_only:true};
-            component.formData = {reference:'project-id'};
-            expect(component.shouldShowReadonlyOverlay(field)).toBeFalse();
-            component.formData = {reference:''};
-            expect(component.shouldShowReadonlyOverlay(field)).toBeTrue();
+            mockFormContext.getFieldSignal.mockReturnValue(signal(true));
+            const field: any = { id: 'ref', fieldtype: 'Link', fieldname: 'reference', label: 'Record', options: 'Project', read_only: true };
+            component.formData = { reference: 'project-id' };
+            expect(component.shouldShowReadonlyOverlay(field)).toBe(false);
+            component.formData = { reference: '' };
+            expect(component.shouldShowReadonlyOverlay(field)).toBe(true);
         });
 
         it('does not add a blocking readonly overlay for readonly url preset fields', () => {
             const readonlySignal = signal(true);
-            mockFormContext.getFieldSignal.and.callFake((fieldname: string, prop: string) => {
-                if (fieldname === 'website' && prop === 'read_only') return readonlySignal;
+            mockFormContext.getFieldSignal.mockImplementation((fieldname: string, prop: string) => {
+                if (fieldname === 'website' && prop === 'read_only')
+                    return readonlySignal;
                 return signal(false);
             });
 
@@ -624,7 +670,7 @@ describe('VfRenderer', () => {
             };
             component.formData = { website: 'example.com' };
 
-            expect(component.shouldShowReadonlyOverlay(component.document.sections[0].columns[0].fields[0])).toBeFalse();
+            expect(component.shouldShowReadonlyOverlay(component.document.sections[0].columns[0].fields[0])).toBe(false);
         });
     });
 

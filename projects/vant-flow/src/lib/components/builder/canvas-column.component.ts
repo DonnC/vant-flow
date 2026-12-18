@@ -52,7 +52,7 @@ import { VfIconButton } from '../shared/icon-button.component';
           [cdkDragData]="field"
           [cdkDragDisabled]="!state.canEditField(field.id)"
           (click)="selectField($event, field)"
-          class="group relative border rounded-xl p-3 shadow-sm hover:shadow-md hover:border-vf-primary-400 transition-all active:ring-2 active:ring-vf-primary-500/10"
+          class="group relative border rounded-xl p-3 shadow-xs hover:shadow-md hover:border-vf-primary-400 transition-all active:ring-2 active:ring-vf-primary-500/10"
           [ngClass]="[
             isSelected(field) ? 'border-vf-primary-500 ring-2 ring-vf-primary-500/10' : 'border-vf-neutral-200',
             state.canEditField(field.id) ? 'cursor-grab active:cursor-grabbing bg-vf-surface' : 'cursor-pointer bg-vf-neutral-50',
@@ -102,7 +102,7 @@ import { VfIconButton } from '../shared/icon-button.component';
                </div>
              } @else if (field.fieldtype === 'Check') {
                <div class="flex items-center gap-2 py-1">
-                 <div class="w-4 h-4 border-2 border-vf-neutral-200 rounded"></div>
+                 <div class="w-4 h-4 border-2 border-vf-neutral-200 rounded-sm"></div>
                  <span class="text-[11px] text-vf-neutral-400">Toggle</span>
                </div>
              } @else {

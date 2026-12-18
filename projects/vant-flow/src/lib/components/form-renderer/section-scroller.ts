@@ -1,4 +1,3 @@
-import { NgZone } from '@angular/core';
 import { DocumentSection } from '../../models/document.model';
 import { VfFormContext } from '../../services/form-context';
 
@@ -28,19 +27,17 @@ export class VfSectionScroller {
     if (target === this.host.ownerDocument || (target instanceof Element && target.contains(this.host))) this.schedule();
   };
 
-  constructor(private readonly host: HTMLElement, private readonly zone: NgZone,
+  constructor(private readonly host: HTMLElement,
               private readonly ctx: VfFormContext, private readonly target: VfScrollTarget) {}
 
   attach() {
     this.ready = true;
-    this.zone.runOutsideAngular(() => {
-      this.host.ownerDocument.addEventListener('scroll', this.ancestorScroll, true);
-      if (typeof ResizeObserver !== 'undefined') {
-        this.resize = new ResizeObserver(() => this.schedule());
-        const navigation = this.navigation();
-        if (navigation) this.resize.observe(navigation);
-      }
-    });
+    this.host.ownerDocument.addEventListener('scroll', this.ancestorScroll, true);
+    if (typeof ResizeObserver !== 'undefined') {
+      this.resize = new ResizeObserver(() => this.schedule());
+      const navigation = this.navigation();
+      if (navigation) this.resize.observe(navigation);
+    }
     this.schedule();
   }
 
@@ -68,17 +65,15 @@ export class VfSectionScroller {
   schedule(focusStep = false) {
     if (!this.ready) return;
     if (this.frame) cancelAnimationFrame(this.frame);
-    this.zone.runOutsideAngular(() => {
-      this.frame = requestAnimationFrame(() => {
-        this.frame = 0;
-        this.measure();
-        if (focusStep) {
-          this.host.querySelector<HTMLElement>('.vf-current-step-title')?.focus({ preventScroll: true });
-          this.navigation()?.scrollIntoView({ block: 'start', behavior: 'instant' });
-        }
-        this.revealPendingField();
-        this.track();
-      });
+    this.frame = requestAnimationFrame(() => {
+      this.frame = 0;
+      this.measure();
+      if (focusStep) {
+        this.host.querySelector<HTMLElement>('.vf-current-step-title')?.focus({ preventScroll: true });
+        this.navigation()?.scrollIntoView({ block: 'start', behavior: 'instant' });
+      }
+      this.revealPendingField();
+      this.track();
     });
   }
 
@@ -98,7 +93,7 @@ export class VfSectionScroller {
     }
     const card = this.host.querySelector('.vf-form-card')?.getBoundingClientRect();
     if (card && card.top < top && card.bottom <= bottom + 2) current = target.visibleSections.at(-1)?.id || current;
-    if (current !== target.activeSectionId) this.zone.run(() => { target.activeSectionId = current; });
+    if (current !== target.activeSectionId) target.activeSectionId = current;
   }
 
   private revealPendingField() {

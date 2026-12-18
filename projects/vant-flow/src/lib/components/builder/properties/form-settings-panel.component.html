@@ -95,7 +95,7 @@
             <span class="text-[10px] font-bold uppercase text-vf-neutral-500 tracking-tighter">{{ btnId }}</span>
             <label class="flex items-center gap-2 cursor-pointer select-none">
               <input type="checkbox" 
-                class="w-3.5 h-3.5 rounded border-vf-neutral-300 text-vf-primary-600 focus:ring-vf-primary-500" 
+                class="w-3.5 h-3.5 rounded-sm border-vf-neutral-300 text-vf-primary-600 focus:ring-vf-primary-500" 
                 [ngModel]="btn.visible" 
                 (ngModelChange)="state.updateAction(btnId, { visible: $event })">
               <span class="text-[10px] font-bold text-vf-neutral-400 uppercase">Visible</span>

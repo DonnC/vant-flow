@@ -33,6 +33,7 @@ Methods:
 - frm.reset(): Reset all form fields to default values.
 - frm.freeze(message?): Freeze the form UI.
 - frm.unfreeze(): Unfreeze the form UI.
+- frm.cache(name, load, { minutes }): Run load once and reuse its answer; frm.clear_cache(name) forgets it.
 - frm.metadata: Access arbitrary runtime metadata injected by the host.
 `;
 
@@ -91,8 +92,32 @@ DocumentField common properties:
 - searchable?: boolean (paged tables: offer a row search)
 - fetch_from?: string ("customer.email" copies email of the record chosen in the Link field customer)
 - data_group?: string
+- no_copy?: boolean (left out when a record is copied)
+- text_highlights?: string[] (Data, Text, Text Editor: mark patterns such as "placeholder" for {{ name }})
+- script_api?: object (Code: suggest frm and the host's own names)
 - link_config?: VfLinkFieldConfig
 - attach_config?: VfAttachFieldConfig
+
+VfPageDefinition (a page shown by vf-page: no record, nothing to submit):
+- name: string [required]
+- title?: string
+- blocks: VfPageBlock[] [required]
+- client_script?: string (the same frm as forms; each block is a field)
+
+VfPageBlock:
+- id, fieldname, type: string [required]
+- label?, description?, options?, depends_on?: string
+- width?: "quarter" | "third" | "half" | "full"
+- settings?: Record<string, any>
+
+Page block types:
+- Text: options is the text; settings.style is heading, subheading or subtitle
+- Spacer: settings.size is small or large
+- Number: one value; settings.target, tone (success, warning, danger), refresh_every
+- List: rows of { label, description, badge, target }; settings.target, empty, refresh_every
+- Shortcut: a tile that opens settings.target; settings.count such as "{} open" shows a number
+- Links: settings.links, rows of { label, target, description }
+- Html: options is HTML, not sanitized
 `;
 
 export const RENDERER_CONTRACT_DOCS = `
@@ -222,6 +247,11 @@ Field types:
 16. Table - repeating child-row grid; requires table_fields and does not support nested Table
 17. MultiSelect - pick several options; same options format as Select; stores a list of values
 18. Code - code editor with highlighting; options is the language (json, python, sql, javascript, yaml...); json is syntax-checked
+19. Color - colour picker; stores a hex value
+20. Html - display content set by options or a script; not sanitized
+21. Url - remote lookup through link_config that stores the chosen value
+22. JSONTable - child rows kept in the record itself; requires table_fields
+23. ChildTable - child rows that are documents of their own; options names the child document
 
 Link field config:
 - link_config.data_source [required]

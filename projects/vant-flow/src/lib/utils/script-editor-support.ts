@@ -26,6 +26,8 @@ export interface VfScriptEditorSupportOptions {
   /** Extra script globals with their completions and typings. */
   namespaces?: readonly VfScriptNamespace[];
   extraDeclarations?: string;
+  /** The only `frm` members to suggest, where not all of them apply. */
+  frmMembers?: readonly string[];
 }
 
 export interface VfScriptEditorCompletionMatch {
@@ -83,6 +85,8 @@ export const VF_FRM_METHOD_COMPLETIONS: readonly VfScriptEditorCompletion[] = [
   { label: 'set_button_action', insertText: "set_button_action('${1:decline}', async (frm) => {\n  $0\n})", documentation: 'Override a default action button handler.' },
   { label: 'set_button_property', insertText: "set_button_property('${1:submit}', '${2:visible}', ${3:false})", documentation: 'Change default action button properties.' },
   { label: 'call', insertText: "call({\n  method: '${1:my_method}',\n  args: { ${2:key}: ${3:value} }\n})", documentation: 'Call a host/backend method.' },
+  { label: 'cache', insertText: "cache('${1:name}', () => frm.call({ method: '${2:my_method}' }), { minutes: ${3:10} })", documentation: 'Reuse an answer for a while. Everything that asks while it loads shares one request; failures are not kept.' },
+  { label: 'clear_cache', insertText: "clear_cache('${1:name}')", documentation: 'Forget a cached answer, or all of them without a name.' },
   { label: 'reset', insertText: 'reset()', documentation: 'Reset the form to defaults.' },
   { label: 'add_row', insertText: "add_row('${1:tableFieldname}', { ${2:key}: ${3:value} })", documentation: 'Add a row to a table field.' },
   { label: 'remove_row', insertText: "remove_row('${1:tableFieldname}', ${2:index})", documentation: 'Remove a table row.' },
@@ -95,14 +99,21 @@ export const VF_FRM_METHOD_COMPLETIONS: readonly VfScriptEditorCompletion[] = [
   { label: 'metadata', insertText: 'metadata', documentation: 'Read the injected runtime metadata object for current user, tenant, permissions, and host context.', kind: 'property' }
 ] as const;
 
+/** What a page's script uses; the rest of `frm` is about a form's values, steps and saving. */
+export const VF_PAGE_FRM_MEMBERS: readonly string[] = [
+  'on', 'call', 'cache', 'clear_cache', 'set_value', 'get_value', 'has_field', 'set_df_property', 'refresh_link', 'set_intro', 'msgprint',
+  'confirm', 'prompt', 'throw', 'add_custom_button', 'clear_custom_buttons', 'freeze', 'unfreeze', 'metadata'
+];
+
 const FRM_NAMESPACE: VfScriptNamespace = { name: 'frm', completions: VF_FRM_METHOD_COMPLETIONS };
 
 /** The completion for the `name.prefix` being typed at the end of `linePrefix`, if any namespace matches. */
 export function matchVfScriptEditorCompletion(
   linePrefix: string,
-  namespaces: readonly VfScriptNamespace[] = []
+  namespaces: readonly VfScriptNamespace[] = [],
+  frm: VfScriptNamespace = FRM_NAMESPACE
 ): VfScriptEditorCompletionMatch | null {
-  for (const namespace of [FRM_NAMESPACE, ...namespaces]) {
+  for (const namespace of [frm, ...namespaces]) {
     const match = linePrefix.match(new RegExp(`\\b${escapeRegExp(namespace.name)}\\.(\\w*)$`));
     if (!match || namespace.completions.length === 0) {
       continue;
@@ -236,6 +247,9 @@ export function buildVfScriptEditorApiTypings(options: VfScriptEditorSupportOpti
         freeze?: boolean;
         freeze_message?: string;
       }): Promise<unknown>;
+      /** Reuse an answer for a while (5 minutes unless set). Use a list when it depends on something: ['rate', currency]. */
+      cache<T>(key: string | readonly unknown[], load: () => T | Promise<T>, options?: { seconds?: number; minutes?: number; hours?: number }): Promise<T>;
+      clear_cache(key?: string | readonly unknown[]): void;
       reset(): void;
       add_row(fieldname: string, row?: Record<string, unknown>): void;
       remove_row(fieldname: string, index: number): void;
@@ -260,6 +274,8 @@ export function registerVfScriptEditorSupport(
 ): VfScriptEditorSupportRegistration {
   const language = options.language ?? 'javascript';
   const namespaces = options.namespaces ?? [];
+  const { frmMembers } = options;
+  const frm = frmMembers ? { ...FRM_NAMESPACE, completions: VF_FRM_METHOD_COMPLETIONS.filter(item => frmMembers.includes(item.label)) } : FRM_NAMESPACE;
   const javascriptDefaults = monaco.languages.typescript?.javascriptDefaults;
 
   javascriptDefaults?.setDiagnosticsOptions?.({
@@ -293,7 +309,7 @@ export function registerVfScriptEditorSupport(
       position: { lineNumber: number; column: number }
     ) => {
       const linePrefix = model.getLineContent(position.lineNumber).slice(0, position.column - 1);
-      const match = matchVfScriptEditorCompletion(linePrefix, namespaces);
+      const match = matchVfScriptEditorCompletion(linePrefix, namespaces, frm);
       if (!match) {
         return { suggestions: [] };
       }
@@ -305,7 +321,7 @@ export function registerVfScriptEditorSupport(
         position.lineNumber,
         word.endColumn
       );
-      const completions = [FRM_NAMESPACE, ...namespaces].find(namespace => namespace.name === match.namespace)?.completions ?? [];
+      const completions = [frm, ...namespaces].find(namespace => namespace.name === match.namespace)?.completions ?? [];
       const suggestionsSource = completions.map(item => ({ ...item, label: `${match.namespace}.${item.label}` }));
 
       return {

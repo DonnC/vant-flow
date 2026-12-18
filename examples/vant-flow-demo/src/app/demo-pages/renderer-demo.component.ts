@@ -12,8 +12,8 @@ import { DETACHED_CLIENT_SCRIPT, EXAMPLE_DOCUMENT } from './example-data';
   template: `
     <div class="h-screen flex overflow-hidden bg-white selection:bg-indigo-500/20 text-zinc-900">
       <!-- Left Sidebar: Controls -->
-      <aside class="w-[340px] flex-shrink-0 border-r border-zinc-200 bg-zinc-50/50 flex flex-col z-20 overflow-hidden">
-        <header class="h-16 flex-shrink-0 px-6 flex items-center justify-between border-b border-zinc-200 bg-white">
+      <aside class="w-[340px] shrink-0 border-r border-zinc-200 bg-zinc-50/50 flex flex-col z-20 overflow-hidden">
+        <header class="h-16 shrink-0 px-6 flex items-center justify-between border-b border-zinc-200 bg-white">
           <div class="flex items-center gap-3">
             <a routerLink="/" class="p-1.5 hover:bg-zinc-100 rounded-lg transition-colors text-zinc-500">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
@@ -43,9 +43,9 @@ import { DETACHED_CLIENT_SCRIPT, EXAMPLE_DOCUMENT } from './example-data';
                   <span class="text-[9px] text-zinc-400 font-medium">Enable/disable client-side JS</span>
                 </div>
                 <button type="button" (click)="runFormScripts = !runFormScripts"
-                  class="relative w-9 h-5 rounded-full transition-colors duration-200 focus:outline-none flex-shrink-0"
+                  class="relative w-9 h-5 rounded-full transition-colors duration-200 focus:outline-hidden shrink-0"
                   [class.bg-zinc-900]="runFormScripts" [class.bg-zinc-200]="!runFormScripts">
-                  <span class="absolute top-0.5 left-0.5 w-4 h-4 rounded-full bg-white shadow-sm transition-transform duration-200"
+                  <span class="absolute top-0.5 left-0.5 w-4 h-4 rounded-full bg-white shadow-xs transition-transform duration-200"
                     [class.translate-x-4]="runFormScripts"></span>
                 </button>
               </div>
@@ -56,9 +56,9 @@ import { DETACHED_CLIENT_SCRIPT, EXAMPLE_DOCUMENT } from './example-data';
                   <span class="text-[9px] text-zinc-400 font-medium">Lock all fields from the host</span>
                 </div>
                 <button type="button" (click)="hostReadonly = !hostReadonly"
-                  class="relative w-9 h-5 rounded-full transition-colors duration-200 focus:outline-none flex-shrink-0"
+                  class="relative w-9 h-5 rounded-full transition-colors duration-200 focus:outline-hidden shrink-0"
                   [class.bg-zinc-900]="hostReadonly" [class.bg-zinc-200]="!hostReadonly">
-                  <span class="absolute top-0.5 left-0.5 w-4 h-4 rounded-full bg-white shadow-sm transition-transform duration-200"
+                  <span class="absolute top-0.5 left-0.5 w-4 h-4 rounded-full bg-white shadow-xs transition-transform duration-200"
                     [class.translate-x-4]="hostReadonly"></span>
                 </button>
               </div>
@@ -69,9 +69,9 @@ import { DETACHED_CLIENT_SCRIPT, EXAMPLE_DOCUMENT } from './example-data';
                   <span class="text-[9px] text-zinc-400 font-medium">Readonly batch/score fields</span>
                 </div>
                 <button type="button" (click)="lockReviewFields = !lockReviewFields"
-                  class="relative w-9 h-5 rounded-full transition-colors duration-200 focus:outline-none flex-shrink-0"
+                  class="relative w-9 h-5 rounded-full transition-colors duration-200 focus:outline-hidden shrink-0"
                   [class.bg-zinc-900]="lockReviewFields" [class.bg-zinc-200]="!lockReviewFields">
-                  <span class="absolute top-0.5 left-0.5 w-4 h-4 rounded-full bg-white shadow-sm transition-transform duration-200"
+                  <span class="absolute top-0.5 left-0.5 w-4 h-4 rounded-full bg-white shadow-xs transition-transform duration-200"
                     [class.translate-x-4]="lockReviewFields"></span>
                 </button>
               </div>
@@ -82,9 +82,9 @@ import { DETACHED_CLIENT_SCRIPT, EXAMPLE_DOCUMENT } from './example-data';
                   <span class="text-[9px] text-zinc-400 font-medium">Hide sensitive section fields</span>
                 </div>
                 <button type="button" (click)="hideClearanceSectionFields = !hideClearanceSectionFields"
-                  class="relative w-9 h-5 rounded-full transition-colors duration-200 focus:outline-none flex-shrink-0"
+                  class="relative w-9 h-5 rounded-full transition-colors duration-200 focus:outline-hidden shrink-0"
                   [class.bg-zinc-900]="hideClearanceSectionFields" [class.bg-zinc-200]="!hideClearanceSectionFields">
-                  <span class="absolute top-0.5 left-0.5 w-4 h-4 rounded-full bg-white shadow-sm transition-transform duration-200"
+                  <span class="absolute top-0.5 left-0.5 w-4 h-4 rounded-full bg-white shadow-xs transition-transform duration-200"
                     [class.translate-x-4]="hideClearanceSectionFields"></span>
                 </button>
               </div>
@@ -95,9 +95,9 @@ import { DETACHED_CLIENT_SCRIPT, EXAMPLE_DOCUMENT } from './example-data';
                   <span class="text-[9px] text-zinc-400 font-medium">Remove submit from header</span>
                 </div>
                 <button type="button" (click)="hideSubmitAction = !hideSubmitAction"
-                  class="relative w-9 h-5 rounded-full transition-colors duration-200 focus:outline-none flex-shrink-0"
+                  class="relative w-9 h-5 rounded-full transition-colors duration-200 focus:outline-hidden shrink-0"
                   [class.bg-zinc-900]="hideSubmitAction" [class.bg-zinc-200]="!hideSubmitAction">
-                  <span class="absolute top-0.5 left-0.5 w-4 h-4 rounded-full bg-white shadow-sm transition-transform duration-200"
+                  <span class="absolute top-0.5 left-0.5 w-4 h-4 rounded-full bg-white shadow-xs transition-transform duration-200"
                     [class.translate-x-4]="hideSubmitAction"></span>
                 </button>
               </div>
@@ -108,9 +108,9 @@ import { DETACHED_CLIENT_SCRIPT, EXAMPLE_DOCUMENT } from './example-data';
                   <span class="text-[9px] text-zinc-400 font-medium">Disable instead of hide</span>
                 </div>
                 <button type="button" (click)="disableSubmitWhileReadonly = !disableSubmitWhileReadonly"
-                  class="relative w-9 h-5 rounded-full transition-colors duration-200 focus:outline-none flex-shrink-0"
+                  class="relative w-9 h-5 rounded-full transition-colors duration-200 focus:outline-hidden shrink-0"
                   [class.bg-zinc-900]="disableSubmitWhileReadonly" [class.bg-zinc-200]="!disableSubmitWhileReadonly">
-                  <span class="absolute top-0.5 left-0.5 w-4 h-4 rounded-full bg-white shadow-sm transition-transform duration-200"
+                  <span class="absolute top-0.5 left-0.5 w-4 h-4 rounded-full bg-white shadow-xs transition-transform duration-200"
                     [class.translate-x-4]="disableSubmitWhileReadonly"></span>
                 </button>
               </div>
@@ -122,9 +122,9 @@ import { DETACHED_CLIENT_SCRIPT, EXAMPLE_DOCUMENT } from './example-data';
                   <span class="text-[9px] text-zinc-400 font-medium">Compact section picker</span>
                 </div>
                 <button type="button" (click)="showSectionNavigator = !showSectionNavigator"
-                  class="relative w-9 h-5 rounded-full transition-colors duration-200 focus:outline-none flex-shrink-0"
+                  class="relative w-9 h-5 rounded-full transition-colors duration-200 focus:outline-hidden shrink-0"
                   [class.bg-zinc-900]="showSectionNavigator" [class.bg-zinc-200]="!showSectionNavigator">
-                  <span class="absolute top-0.5 left-0.5 w-4 h-4 rounded-full bg-white shadow-sm transition-transform duration-200"
+                  <span class="absolute top-0.5 left-0.5 w-4 h-4 rounded-full bg-white shadow-xs transition-transform duration-200"
                     [class.translate-x-4]="showSectionNavigator"></span>
                 </button>
               </div>
@@ -142,7 +142,7 @@ import { DETACHED_CLIENT_SCRIPT, EXAMPLE_DOCUMENT } from './example-data';
             </div>
             <div class="relative group">
               <textarea
-                class="w-full h-52 rounded-2xl border bg-[#0a0c10] text-emerald-400 font-mono text-[10px] leading-relaxed p-4 outline-none transition-all border-zinc-800 focus:border-indigo-500/50 shadow-inner custom-scrollbar"
+                class="w-full h-52 rounded-2xl border bg-[#0a0c10] text-emerald-400 font-mono text-[10px] leading-relaxed p-4 outline-hidden transition-all border-zinc-800 focus:border-indigo-500/50 shadow-inner custom-scrollbar"
                 [ngModel]="metadataInput"
                 (ngModelChange)="onMetadataInput($event)">
               </textarea>
@@ -159,7 +159,7 @@ import { DETACHED_CLIENT_SCRIPT, EXAMPLE_DOCUMENT } from './example-data';
 
       <!-- Main Canvas -->
       <main class="flex-1 flex flex-col overflow-hidden bg-zinc-50 relative min-w-0">
-        <header class="h-16 flex-shrink-0 px-8 flex items-center justify-between border-b border-zinc-100 bg-white/80 backdrop-blur-md z-10">
+        <header class="h-16 shrink-0 px-8 flex items-center justify-between border-b border-zinc-100 bg-white/80 backdrop-blur-md z-10">
            <div class="flex items-center gap-4">
              <div class="h-8 w-8 rounded-xl bg-zinc-900 flex items-center justify-center text-[10px] font-black text-white shadow-md">VF</div>
              <h1 class="text-xs font-black uppercase tracking-[0.1em] text-zinc-900 italic">Quality Inspection
@@ -173,13 +173,13 @@ import { DETACHED_CLIENT_SCRIPT, EXAMPLE_DOCUMENT } from './example-data';
                <button (click)="activeView = 'form'"
                  class="h-7 px-4 rounded-lg text-[10px] font-black uppercase tracking-widest transition-all"
                  [class.bg-white]="activeView === 'form'" [class.text-zinc-900]="activeView === 'form'"
-                 [class.shadow-sm]="activeView === 'form'" [class.text-zinc-400]="activeView !== 'form'">
+                 [class.shadow-xs]="activeView === 'form'" [class.text-zinc-400]="activeView !== 'form'">
                  Form
                </button>
                <button (click)="activeView = 'builder'"
                  class="h-7 px-4 rounded-lg text-[10px] font-black uppercase tracking-widest transition-all"
                  [class.bg-white]="activeView === 'builder'" [class.text-zinc-900]="activeView === 'builder'"
-                 [class.shadow-sm]="activeView === 'builder'" [class.text-zinc-400]="activeView !== 'builder'">
+                 [class.shadow-xs]="activeView === 'builder'" [class.text-zinc-400]="activeView !== 'builder'">
                  Builder
                </button>
              </div>
@@ -239,7 +239,7 @@ import { DETACHED_CLIENT_SCRIPT, EXAMPLE_DOCUMENT } from './example-data';
 
         <!-- Submitted Data Overlay -->
         @if (submittedData) {
-          <div class="absolute inset-0 z-50 flex items-center justify-center p-6 bg-zinc-950/40 backdrop-blur-sm animate-in fade-in duration-300">
+          <div class="absolute inset-0 z-50 flex items-center justify-center p-6 bg-zinc-950/40 backdrop-blur-xs animate-in fade-in duration-300">
             <div class="w-full max-w-2xl bg-zinc-950 rounded-[2.5rem] border border-zinc-800 shadow-[0_32px_80px_rgba(0,0,0,0.5)] overflow-hidden">
               <div class="px-8 py-6 border-b border-zinc-800 flex items-center justify-between">
                 <div>
@@ -274,10 +274,11 @@ import { DETACHED_CLIENT_SCRIPT, EXAMPLE_DOCUMENT } from './example-data';
       background: transparent;
     }
     .custom-scrollbar::-webkit-scrollbar-thumb {
-      @apply bg-zinc-200 rounded-full;
+      background: #e4e4e7;
+      border-radius: 9999px;
     }
     .custom-scrollbar:hover::-webkit-scrollbar-thumb {
-      @apply bg-zinc-300;
+      background: #d4d4d8;
     }
   `]
 })

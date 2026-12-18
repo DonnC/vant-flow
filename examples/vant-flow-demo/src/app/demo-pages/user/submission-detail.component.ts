@@ -11,7 +11,7 @@ import { VfRenderer } from 'vant-flow';
    changeDetection: ChangeDetectionStrategy.Eager,
    template: `
     <div class="min-h-screen bg-zinc-50 flex flex-col">
-      <header class="h-14 bg-white border-b border-zinc-200 flex items-center px-6 gap-4 shrink-0 shadow-sm z-50">
+      <header class="h-14 bg-white border-b border-zinc-200 flex items-center px-6 gap-4 shrink-0 shadow-xs z-50">
         <a routerLink="/user" class="p-2 hover:bg-zinc-100 rounded-lg transition-colors">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
         </a>
@@ -45,12 +45,12 @@ import { VfRenderer } from 'vant-flow';
         <div class="flex-1 overflow-y-auto pt-10 pb-20 px-8 relative">
           @if (submission && formDesign) {
             <div class="max-w-4xl mx-auto">
-               <div class="mb-10 bg-white border border-zinc-200 rounded-2xl p-8 shadow-sm flex items-center justify-between">
+               <div class="mb-10 bg-white border border-zinc-200 rounded-2xl p-8 shadow-xs flex items-center justify-between">
                   <div>
                      <div class="flex items-center gap-3">
                         <h2 class="text-2xl font-black text-zinc-800 tracking-tight">{{ submission.formName }}</h2>
                         @if (submission.metadata?.['ai_submitted']) {
-                          <span class="flex items-center gap-1 bg-violet-50 text-violet-600 border border-violet-200 text-[10px] font-black uppercase tracking-widest px-2.5 py-1 rounded-full shrink-0 shadow-sm mt-1">
+                          <span class="flex items-center gap-1 bg-violet-50 text-violet-600 border border-violet-200 text-[10px] font-black uppercase tracking-widest px-2.5 py-1 rounded-full shrink-0 shadow-xs mt-1">
                             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 2a2 2 0 0 1 2 2c0 1.1-.9 2-2 2s-2-.9-2-2a2 2 0 0 1 2-2"/><path d="M3 8v4c0 1.1.9 2 2 2h3v6c0 1.1.9 2 2 2h4c1.1 0 2-.9 2-2v-6h3c1.1 0 2-.9 2-2V8"/><path d="M9 14v4"/><path d="M15 14v4"/></svg>
                             AI Submitted
                           </span>

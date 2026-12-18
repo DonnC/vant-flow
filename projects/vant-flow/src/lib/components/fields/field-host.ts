@@ -1,3 +1,4 @@
+import { VfHighlightRule } from '../../text-highlights';
 import { InjectionToken } from '@angular/core';
 import { DocumentField, VfLinkDataSource, VfLinkRequestObserver, VfMediaHandler, VfMediaResolver, VfSecretHandler } from '../../models/document.model';
 import { VfFormContext } from '../../services/form-context';
@@ -27,6 +28,8 @@ export interface VfFieldHost {
   readonly ariaInvalid: 'true' | null;
   /** The field's options with runtime overrides applied. */
   readonly fieldOptions: string | undefined;
+  /** What to highlight in the field's text. */
+  readonly highlights: readonly VfHighlightRule[];
   readonly ctx: VfFormContext | null;
   readonly formMetadata?: any;
   readonly mediaHandler?: VfMediaHandler;

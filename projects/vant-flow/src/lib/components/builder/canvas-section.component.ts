@@ -17,7 +17,7 @@ import { VfIconButton } from '../shared/icon-button.component';
   template: `
     <div 
       (click)="selectSection($event)"
-      class="border rounded-xl bg-vf-surface shadow-sm overflow-hidden mb-4 transition-all duration-200"
+      class="border rounded-xl bg-vf-surface shadow-xs overflow-hidden mb-4 transition-all duration-200"
       [ngClass]="isSelected() ? 'border-vf-primary-500 ring-2 ring-vf-primary-500/10' : 'border-vf-neutral-200'"
     >
       <!-- Section Header -->
@@ -26,7 +26,7 @@ import { VfIconButton } from '../shared/icon-button.component';
         @if (editing() && canEdit()) {
           <input
             #labelInput
-            class="flex-1 text-sm font-medium bg-transparent border-none outline-none text-vf-neutral-700"
+            class="flex-1 text-sm font-medium bg-transparent border-none outline-hidden text-vf-neutral-700"
             [(ngModel)]="editValue"
             (blur)="saveLabel()"
             (keydown.enter)="saveLabel()"

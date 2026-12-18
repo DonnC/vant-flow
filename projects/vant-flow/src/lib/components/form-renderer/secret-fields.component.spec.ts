@@ -9,7 +9,10 @@ import { VfRenderer } from './form-renderer.component';
 
 describe('Password fields with a host secret handler', () => {
   let fixture: ComponentFixture<VfRenderer>;
-  let saved: Array<{ value: string; context: VfSecretContext }>;
+  let saved: Array<{
+    value: string;
+    context: VfSecretContext;
+  }>;
   let handler: VfSecretHandler;
 
   const schema = (): DocumentDefinition => ({
@@ -74,13 +77,13 @@ describe('Password fields with a host secret handler', () => {
     expect(saved[0].context.frm).toBe(form.ctx);
     expect(form.formData['api_password']).toEqual({ isSet: true, ref: 'staged-1', hint: '•••• ry' });
     expect(JSON.stringify(changes.map(change => change.data))).not.toContain('correct-horse-battery');
-    expect(form.ctx.get_value('api_password')).toEqual(jasmine.objectContaining({ isSet: true }));
+    expect(form.ctx.get_value('api_password')).toEqual(expect.objectContaining({ isSet: true }));
     expect(fixture.nativeElement.querySelector('[data-vf-secret="set"]')).not.toBeNull();
     expect(fixture.nativeElement.innerHTML).not.toContain('correct-horse-battery');
   });
 
   it('never keeps a plain value from initial data or scripts', () => {
-    const warn = spyOn(console, 'warn');
+    const warn = vi.spyOn(console, 'warn').mockReturnValue(undefined);
     const form = fixture.componentInstance;
     form.document = schema();
     form.secretHandler = handler;
@@ -101,11 +104,11 @@ describe('Password fields with a host secret handler', () => {
     form.document = schema();
     form.secretHandler = handler;
     fixture.detectChanges();
-    expect(form.validate()).toBeFalse();
+    expect(form.validate()).toBe(false);
     expect(form.validationErrors).toContain('api_password');
 
     form.onFieldChange('api_password', { isSet: true, ref: 'r' } as VfSecretState);
-    expect(form.validate()).toBeTrue();
+    expect(form.validate()).toBe(true);
   });
 
   it('shows only set or not set in read-only forms', () => {
@@ -141,11 +144,11 @@ describe('Password fields with a host secret handler', () => {
     const cells = fixture.nativeElement.querySelectorAll('[data-vf-field="keys"] tbody input[type="password"]');
     await typeSecret(cells[1], 'row-two-secret');
     expect(saved[0].context.table).toEqual({ fieldname: 'keys', rowIndex: 1 });
-    expect(form.formData['keys'][1].secret).toEqual(jasmine.objectContaining({ isSet: true, ref: 'staged-1' }));
+    expect(form.formData['keys'][1].secret).toEqual(expect.objectContaining({ isSet: true, ref: 'staged-1' }));
   });
 
   it('keeps the current value and reports an error when the handler fails', async () => {
-    const error = spyOn(console, 'error');
+    const error = vi.spyOn(console, 'error').mockReturnValue(undefined);
     const form = fixture.componentInstance;
     form.document = schema();
     form.secretHandler = { save: () => Promise.reject(new Error('offline')) };
@@ -162,13 +165,13 @@ describe('Password fields with a host secret handler', () => {
     form.secretHandler = handler;
     form.initialData = { keys: [{ name: 'one', secret: '' }] };
     fixture.detectChanges();
-    const prompt = spyOn((form.ctx as any).appUtility, 'prompt').and.returnValue(Promise.resolve(null));
+    const prompt = vi.spyOn((form.ctx as any).appUtility, 'prompt').mockResolvedValue(null);
 
     form.ctx.prompt([{ id: 'p', fieldname: 'code', fieldtype: 'Password', label: 'Code' }]);
-    expect(prompt.calls.mostRecent().args[9]).toBeUndefined();
+    expect(vi.mocked(prompt).mock.lastCall![9]).toBeUndefined();
 
     form.editTableRow(form.document.sections![0].columns[0].fields[2], 0);
-    const rowHandler = prompt.calls.mostRecent().args[9] as VfSecretHandler;
+    const rowHandler = vi.mocked(prompt).mock.lastCall![9] as VfSecretHandler;
     await rowHandler.save('row-secret', { field: {} as any, fieldname: 'secret', currentValue: null, frm: form.ctx });
     expect(saved[0].context.table).toEqual({ fieldname: 'keys', rowIndex: 0 });
   });

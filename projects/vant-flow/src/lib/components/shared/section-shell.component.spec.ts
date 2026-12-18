@@ -16,7 +16,7 @@ describe('VfSectionShell', () => {
 
     it('toggles from the keyboard only when collapsible', () => {
         const fixture = render({ title: 'Details', collapsible: true });
-        const toggled = spyOn(fixture.componentInstance.toggled, 'emit');
+        const toggled = vi.spyOn(fixture.componentInstance.toggled, 'emit').mockReturnValue(undefined);
         const header = fixture.nativeElement.querySelector('.vf-section__header') as HTMLElement;
         expect(header.getAttribute('role')).toBe('button');
         header.dispatchEvent(new KeyboardEvent('keydown', { key: ' ' }));

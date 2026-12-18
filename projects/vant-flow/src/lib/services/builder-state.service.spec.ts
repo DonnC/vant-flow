@@ -21,7 +21,7 @@ describe('VfBuilderState', () => {
 
     const result = state.importDocument(raw);
 
-    expect(result).toBeTrue();
+    expect(result).toBe(true);
     expect(state.document().name).toBe('Imported Form');
     expect(state.document().actions?.submit?.label).toBe('Submit');
     expect(state.selectedFieldId()).toBeNull();
@@ -30,11 +30,11 @@ describe('VfBuilderState', () => {
   });
 
   it('rejects invalid JSON payloads', () => {
-    spyOn(console, 'error');
+    vi.spyOn(console, 'error').mockReturnValue(undefined);
 
     const result = state.importDocument('{bad json');
 
-    expect(result).toBeFalse();
+    expect(result).toBe(false);
     expect(state.document().name).toBe('New Document');
   });
 
@@ -140,8 +140,8 @@ describe('VfBuilderState', () => {
 
     const field = state.addField('section_1', 'column_1', 'Data');
 
-    expect(field.indexed).toBeFalse();
-    expect(state.document().sections[0].columns[0].fields[0].indexed).toBeFalse();
+    expect(field.indexed).toBe(false);
+    expect(state.document().sections[0].columns[0].fields[0].indexed).toBe(false);
   });
 
   it('defaults new child tables to non-virtual and hides them from list view by default', () => {
@@ -158,8 +158,8 @@ describe('VfBuilderState', () => {
 
     const field = state.addField('section_1', 'column_1', 'ChildTable');
 
-    expect(field.virtual).toBeFalse();
-    expect(field.in_list_view).toBeFalse();
+    expect(field.virtual).toBe(false);
+    expect(field.in_list_view).toBe(false);
     expect(field.label).toBe('Child Rows');
   });
 
@@ -229,7 +229,7 @@ describe('VfBuilderState', () => {
     expect(section.columns_count).toBe(2);
     expect(section.columns.length).toBe(2);
     expect(section.columns[0].fields.map(field => field.fieldname)).toEqual(['alpha']);
-    expect(section.columns.some(column => column.fields.some(field => field.fieldname === 'beta'))).toBeFalse();
+    expect(section.columns.some(column => column.fields.some(field => field.fieldname === 'beta'))).toBe(false);
   });
 });
 
@@ -242,7 +242,8 @@ describe('Builder form-flow conversion', () => {
     ] });
     state.setFormFlow(false);
     expect(state.document().sections.map(section => section.id)).toEqual(['general', 'notes']);
-    state.selectField('name'); state.updateField('name', { label: 'Full name' });
+    state.selectField('name');
+    state.updateField('name', { label: 'Full name' });
     state.setFormFlow(true);
     expect(state.document().steps?.map(step => step.id)).toEqual(['details', 'review']);
     expect(state.document().steps?.[0].sections[0].columns[0].fields[0].label).toBe('Full name');
@@ -283,8 +284,8 @@ describe('VfBuilderState customize mode', () => {
       state.addStep();
 
       expect(state.document()).toEqual(base());
-      expect(state.canEditField('f_email')).toBeFalse();
-      expect(state.importDocument('{"name":"x","sections":[]}')).toBeFalse();
+      expect(state.canEditField('f_email')).toBe(false);
+      expect(state.importDocument('{"name":"x","sections":[]}')).toBe(false);
     });
 
     it('marks new fields and sections as the owner\'s and prefixes their names', () => {
@@ -297,7 +298,7 @@ describe('VfBuilderState customize mode', () => {
       const added = fields().find(entry => entry.id === field.id)!;
       expect(added.fieldname).toBe('custom_hr_branch');
       expect(added.custom).toEqual({ owner: 'hr', label: 'HR' });
-      expect(state.canEditField(field.id)).toBeTrue();
+      expect(state.canEditField(field.id)).toBe(true);
       expect(state.createUniqueFieldname('custom_hr_branch')).toBe('custom_hr_branch_2');
       expect(state.document().sections[1].custom).toEqual({ owner: 'hr', label: 'HR' });
     });
@@ -311,7 +312,7 @@ describe('VfBuilderState customize mode', () => {
 
       const customization = state.currentCustomization()!;
       expect(customization.fields).toEqual([{
-        field: jasmine.objectContaining({ id: 'custom_hr_branch', fieldname: 'custom_hr_branch', label: 'Branch' }),
+          field: expect.objectContaining({ id: 'custom_hr_branch', fieldname: 'custom_hr_branch', label: 'Branch' }),
         placement: { after: 'email' }
       }]);
       expect(customization.sections![0].section.id).toBe('custom_hr_section_organisation');
@@ -329,8 +330,8 @@ describe('VfBuilderState customize mode', () => {
 
       expect(fields().map(entry => entry.fieldname)).toEqual(['email', 'custom_hr_branch', 'full_name', 'custom_payroll_grade']);
       expect(fields()[1].label).toBe('Office');
-      expect(state.isFieldnameFixed('custom_hr_branch')).toBeTrue();
-      expect(state.canEditField('custom_payroll_grade')).toBeFalse();
+      expect(state.isFieldnameFixed('custom_hr_branch')).toBe(true);
+      expect(state.canEditField('custom_payroll_grade')).toBe(false);
       expect(state.currentCustomization()!.fields.map(entry => entry.field.fieldname)).toEqual(['custom_hr_branch']);
     });
 

@@ -28,7 +28,7 @@ export class VfIconButton {
   @Output() pressed = new EventEmitter<Event>();
 
   get className() {
-    const sizeClass = this.size === 'md' ? 'w-8 h-8 rounded-lg' : 'w-6 h-6 rounded';
+    const sizeClass = this.size === 'md' ? 'w-8 h-8 rounded-lg' : 'w-6 h-6 rounded-sm';
     const toneClass = {
       neutral: this.soft
         ? 'text-vf-neutral-400 hover:text-vf-neutral-600 hover:bg-vf-neutral-100'

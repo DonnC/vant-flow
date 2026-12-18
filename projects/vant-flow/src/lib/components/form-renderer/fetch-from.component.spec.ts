@@ -30,7 +30,8 @@ describe('fetch_from', () => {
         { id: 'city', fieldname: 'city', fieldtype: 'Data', label: 'City', fetch_from: 'customer.address.city' },
         { id: 'pin', fieldname: 'pin', fieldtype: 'Password', label: 'PIN', fetch_from: 'customer.email' },
         { id: 'lines', fieldname: 'lines', fieldtype: 'JSONTable', label: 'Lines', table_fields: [
-          customer, { id: 'e', fieldname: 'email', fieldtype: 'Data', label: 'Email', fetch_from: 'customer.email' }] }
+                    customer, { id: 'e', fieldname: 'email', fieldtype: 'Data', label: 'Email', fetch_from: 'customer.email' }
+                  ] }
       ] }] }]
     } as unknown as DocumentDefinition;
     fixture = TestBed.createComponent(VfRenderer);
@@ -62,13 +63,13 @@ describe('fetch_from', () => {
     clearVfLinkCaches(); // a record nobody browsed to yet
     form().ctx.set_value('customer', 'C-1');
     await settle();
-    expect(form().formData).toEqual(jasmine.objectContaining({ email: 'hi@acme.test', vip: 1, city: 'Harare' }));
+    expect(form().formData).toEqual(expect.objectContaining({ email: 'hi@acme.test', vip: 1, city: 'Harare' }));
     expect(form().formData.pin).toBeFalsy();
     expect(asked).toContain('C-1');
 
     form().onFieldChange('customer', 'C-2');
     await settle();
-    expect(form().formData).toEqual(jasmine.objectContaining({ email: 'hi@globex.test', vip: 0, city: null }));
+    expect(form().formData).toEqual(expect.objectContaining({ email: 'hi@globex.test', vip: 0, city: null }));
 
     form().onFieldChange('customer', null);
     await settle();
@@ -91,7 +92,7 @@ describe('fetch_from', () => {
 
     await render();
     clearVfLinkCaches();
-    let release = () => {};
+    let release = () => { };
     hold = new Promise<void>(resolve => release = resolve);
     form().ctx.set_value('customer', 'C-1');
     form().ctx.set_value('customer', 'C-2');

@@ -1,8 +1,7 @@
 import { DocumentDefinition, DocumentField } from '../models/document.model';
 import { composeForm, extractCustomization, stripCustomization, VfFormCustomization, vfIsOwnedBy } from './form-customization';
 
-const field = (fieldname: string, extra: Partial<DocumentField> = {}): DocumentField =>
-  ({ id: fieldname, fieldname, fieldtype: 'Data', label: fieldname, ...extra });
+const field = (fieldname: string, extra: Partial<DocumentField> = {}): DocumentField => ({ id: fieldname, fieldname, fieldtype: 'Data', label: fieldname, ...extra });
 
 const userForm = (): DocumentDefinition => ({
   name: 'User',
@@ -12,8 +11,7 @@ const userForm = (): DocumentDefinition => ({
   ]
 });
 
-const fieldnames = (document: DocumentDefinition, section = 0, column = 0) =>
-  document.sections[section].columns[column].fields.map(entry => entry.fieldname);
+const fieldnames = (document: DocumentDefinition, section = 0, column = 0) => document.sections[section].columns[column].fields.map(entry => entry.fieldname);
 
 describe('form customization', () => {
   const hr: VfFormCustomization = {
@@ -192,7 +190,7 @@ describe('form customization', () => {
 
     expect(fieldnames(stripped)).toEqual(['email', 'full_name']);
     expect(fieldnames(stripped, 1)).toEqual(['language', 'custom_payroll_grade']);
-    expect(vfIsOwnedBy(stripped.sections[1].columns[0].fields[1], 'payroll')).toBeTrue();
+    expect(vfIsOwnedBy(stripped.sections[1].columns[0].fields[1], 'payroll')).toBe(true);
   });
 
   it('anchors only on elements that exist when the owner applies', () => {

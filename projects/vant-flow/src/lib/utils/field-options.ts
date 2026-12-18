@@ -45,6 +45,15 @@ export function toMultiSelectValue(value: unknown): string[] {
   return [...new Set(list.map(entry => String(entry ?? '').trim()).filter(Boolean))];
 }
 
+/** Whether a Select or MultiSelect holds a value its options do not offer. Without options, any value is fine. */
+export function hasUnknownChoice(fieldtype: string | undefined, options: unknown, value: unknown): boolean {
+  if (fieldtype !== 'Select' && fieldtype !== 'MultiSelect') return false;
+  const offered = parseSelectOptions(options).map(option => option.value);
+  if (!offered.length) return false;
+  const chosen = fieldtype === 'MultiSelect' ? toMultiSelectValue(value) : value == null || value === '' ? [] : [String(value)];
+  return chosen.some(choice => !offered.includes(choice));
+}
+
 const splitText = (text: string): string[] => text.split(/[,\n]/);
 
 const parseJsonList = (text: string): unknown[] | null => {

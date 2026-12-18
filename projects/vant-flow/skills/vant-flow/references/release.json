@@ -1,6 +1,6 @@
 {
   "skillVersion": "1.0.0",
-  "libraryVersion": "5.1.0",
+  "libraryVersion": "6.0.0",
   "sources": [
     "projects/vant-flow/src/lib/models/document.model.ts",
     "projects/vant-flow/src/lib/config.ts",
@@ -10,6 +10,9 @@
     "projects/vant-flow/src/lib/services/form-context.ts",
     "projects/vant-flow/src/lib/components/form-renderer/form-renderer.component.ts",
     "projects/vant-flow/src/lib/components/builder/builder-container.component.ts",
+    "projects/vant-flow/src/lib/models/page.model.ts",
+    "projects/vant-flow/src/lib/components/page/page.component.ts",
+    "projects/vant-flow/src/lib/components/page/page-builder.component.ts",
     "projects/vant-flow/src/public-api.ts",
     "projects/vant-flow/baobab/src/public-api.ts",
     "projects/vant-flow/baobab/src/lib/field-config.ts",

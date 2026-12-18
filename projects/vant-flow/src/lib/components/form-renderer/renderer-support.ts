@@ -1,10 +1,10 @@
 import { getRegexPresetOption } from '../../utils/regex-presets';
-import { DocumentDefinition, DocumentField, DocumentSection, VfSecretHandler } from '../../models/document.model';
+import { DocumentDefinition, DocumentField, DocumentSection, VfSecretHandler, TableColumnDef } from '../../models/document.model';
 import { isVfSecretState, toSecretFormValue } from '../../secret-field';
 import { VfFormContext } from '../../services/form-context';
 import { VfUtilityService } from '../../services/app-utility.service';
 import { resolveRegexPattern } from '../../utils/regex-presets';
-import { codeLanguage, defaultFieldValue, isChecked, isValidCode, toMultiSelectValue } from '../../utils/field-options';
+import { codeLanguage, defaultFieldValue, isChecked, isValidCode, toMultiSelectValue, hasUnknownChoice } from '../../utils/field-options';
 
 /** Pure helpers for the renderer: walking a document's fields, building and checking form data, styling. */
 
@@ -79,7 +79,7 @@ export function packFormData(document: DocumentDefinition, formData: Record<stri
   return packed;
 }
 
-/** Field names, and `table.column` for cells, that fail mandatory, Code or pattern checks in visible sections. */
+/** Field names, and `table.column` for cells, that fail mandatory, Code, choice or pattern checks in visible sections. */
 export function collectValidationErrors(sections: DocumentSection[], formData: Record<string, any>, ctx: VfFormContext): string[] {
   const invalid: string[] = [];
   for (const section of sections) {
@@ -92,13 +92,19 @@ export function collectValidationErrors(sections: DocumentSection[], formData: R
       if (field.fieldtype === 'Code' && !isValidCode(codeLanguage(ctx.getFieldSignal(field.fieldname, 'options')() || field.options), value)) {
         invalid.push(field.fieldname);
       }
+      const locked = ctx.isReadOnly() || field.read_only || ctx.getFieldSignal(field.fieldname, 'read_only')();
+      if (!locked && hasUnknownChoice(field.fieldtype, ctx.getFieldSignal(field.fieldname, 'options')() ?? field.options, value)) {
+        invalid.push(field.fieldname);
+      }
       if (field.regex && value && !isVfSecretState(value) && !matchesPattern(field.regex, value)) invalid.push(field.fieldname);
       if (!isTableField(field.fieldtype) || !value) continue;
+      const columns: TableColumnDef[] = ctx.getFieldSignal(field.fieldname, 'table_fields')() || field.table_fields || [];
       for (const row of value as any[]) {
-        for (const column of field.table_fields || []) {
+        for (const column of columns) {
           const cell = row[column.fieldname];
           const path = `${field.fieldname}.${column.fieldname}`;
           if (column.mandatory && (cell === undefined || cell === null || cell === '')) invalid.push(path);
+          if (!locked && hasUnknownChoice(column.fieldtype, column.options, cell)) invalid.push(path);
           if (column.regex && cell && !isVfSecretState(cell) && !matchesPattern(column.regex, cell)) invalid.push(path);
         }
       }

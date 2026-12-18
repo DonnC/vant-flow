@@ -1,6 +1,6 @@
 # Application integration
 
-Use the Angular version supported by the installed package's peer dependencies; 5.1.0 declares Angular core/common ^22.0.4 and CDK ^22.0.0. Do not rely on older marketing prerequisites when configuring an application.
+Use the Angular version supported by the installed package's peer dependencies; 6.0.0 declares Angular core/common ^22.0.4 and CDK ^22.0.0. Do not rely on older marketing prerequisites when configuring an application.
 
 Import `VfRenderer`, `VfBuilder`, `DocumentDefinition`, and `provideVfFlow` from `vant-flow`. Configure `provideVfFlow()` at application bootstrap; arrange Monaco assets and application styles as described in the package README. Do not add a second Angular runtime to work around rendering failures.
 
@@ -11,7 +11,7 @@ Every document needs a name and sections array. Each section contains columns, e
 Field groups:
 
 - Scalar entry: Data, Text, Password, Int, Float, Check, Date, Datetime, Time.
-- Choices and relations: Select, MultiSelect, Url, Link. Select and MultiSelect options are one per line, either `value` or `value | Label` (stored value, shown label; only the first `|` splits). MultiSelect values are string lists; the renderer also accepts comma/newline text or a JSON list and normalizes it, and `frm.set_value` does the same. Link options identify the target document; lookup mapping/search configuration uses `link_config`.
+- Choices and relations: Select, MultiSelect, Url, Link. Select and MultiSelect options are one per line, either `value` or `value | Label` (stored value, shown label; only the first `|` splits). A MultiSelect with a `link_config.data_source` searches there as people type and stores the ids, like a Link that holds several. MultiSelect values are string lists; the renderer also accepts comma/newline text or a JSON list and normalizes it, and `frm.set_value` does the same. Link options identify the target document; lookup mapping/search configuration uses `link_config`.
 - Rich content: Text Editor and Html. Html is script-driven display content; check renderer behavior before making security guarantees.
 - Code: `options` is a Monaco language id (`json`, `python`, `sql`, `javascript`, `yaml`...; default `plaintext`). JSON values are syntax-checked during validation, json/javascript/typescript/html/css get a Format button, and the field is a monospace text area when the host has no `provideVfFlow()` Monaco setup. Code stores a string. Use `placeholder` to show an example value instead of a description. Code is not offered as a table column.
 - Collections: JSONTable, ChildTable, and legacy Table. Table columns use `table_fields`; do not nest table/button columns against the type contract. Resolve relational child schemas through the host contract rather than fabricating columns. Long tables page client-side: field `pagination` (and optional `page_size`, default 10) or the host default `provideVfFlow({ tablePagination })`; edits and validation keep absolute row indexes. Paged tables can add a row search (field `searchable` or host `tableSearch`): every word must appear in a visible, non-secret column's displayed text.
@@ -30,7 +30,7 @@ Host renderer controls include `readonly`, `readonlyFields`, `hiddenFields`, `di
 
 ## Theming
 
-Colours are CSS variables with RGB-channel values: `--vf-neutral-*`, `--vf-primary-*`, `--vf-danger-*`, `--vf-success-*`, `--vf-warning-*`, `--vf-info-*` (50 to 950) and `--vf-surface`. `provideVfFlow()` injects the defaults and Vant's colour utilities first in `<head>`, so override variables in host CSS (on `:root`, a theme class or a container); do not edit library templates to rebrand. Hosts compiling Vant's templates with their own Tailwind may use `vant-flow/theme/tailwind-preset.cjs` and `vant-flow/theme/tokens.css` with `provideVfFlow({ injectTheme: false })`. Host-defined `ui-*` classes override Vant's primitives, so define them with the same variables.
+Colours are CSS variables with RGB-channel values: `--vf-neutral-*`, `--vf-primary-*`, `--vf-danger-*`, `--vf-success-*`, `--vf-warning-*`, `--vf-info-*` (50 to 950) and `--vf-surface`. `provideVfFlow()` injects the defaults and Vant's colour utilities first in `<head>`, so override variables in host CSS (on `:root`, a theme class or a container); do not edit library templates to rebrand. Hosts on Tailwind CSS 4 import `vant-flow/theme/tailwind.css` after `tailwindcss` and use `provideVfFlow({ injectTheme: false })`, so their own classes win over Vant's. Host-defined `ui-*` classes override Vant's primitives, so define them with the same variables.
 
 The component layer is plain CSS in `vant-flow/theme/components.css` (`vf-control`, `vf-label`, `vf-btn`, `vf-card`, `vf-section` and more), driven by size tokens such as `--vf-control-height` and `--vf-radius`. Library templates use only `vf-*` classes, so a host's own `ui-*` styles no longer restyle Vant forms. Use `.vf-compact` or `.vf-dark` on a container for density or dark surfaces.
 
