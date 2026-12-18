@@ -57,7 +57,7 @@ Explore all four combinations at **http://localhost:4300/demo/form-layouts** aft
 
 ### 1. Install
 
-Vant Flow **5.1.0 targets Angular 22**. Its peer dependencies declare Angular core/common `^22.0.4` and CDK `^22.0.0`; use Node.js 22.22.3, 24.15 or 26 and later. Applications on Angular 20 stay on Vant Flow 1.8. See the [package manifest](https://github.com/DonnC/vant-flow/blob/main/projects/vant-flow/package.json) for the editor peer dependencies.
+Vant Flow **6.0.0 targets Angular 22**. Its peer dependencies declare Angular core/common `^22.0.4` and CDK `^22.0.0`; use Node.js 22.22.3, 24.15 or 26 and later. Applications on Angular 20 stay on Vant Flow 1.8. See the [package manifest](https://github.com/DonnC/vant-flow/blob/main/projects/vant-flow/package.json) for the editor peer dependencies.
 
 ```sh
 npm install vant-flow
