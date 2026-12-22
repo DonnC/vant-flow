@@ -10,6 +10,7 @@ import { BLOCK_WIDTHS, blockSettings, blockSettingsForm, pageSettingsForm, withB
 import { provideBlockTypes, VF_BLOCK_TYPES } from './page-blocks';
 import { VfPageBlockView } from './page-block.component';
 import { VfPage } from './page.component';
+import { VfResizablePanel } from '../../ui/resizable-panel.directive';
 
 interface Panel { form: DocumentDefinition; values: Record<string, unknown>; width?: VfBlockWidth; apply(values: Record<string, unknown>): void; }
 
@@ -19,7 +20,7 @@ interface Panel { form: DocumentDefinition; values: Record<string, unknown>; wid
  */
 @Component({
   selector: 'vf-page-builder',
-  imports: [CdkDrag, CdkDragPlaceholder, CdkDropList, VfIconButton, VfPage, VfPageBlockView, VfRenderer],
+  imports: [CdkDrag, CdkDragPlaceholder, CdkDropList, VfIconButton, VfPage, VfPageBlockView, VfRenderer, VfResizablePanel],
   providers: [provideBlockTypes()],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrls: ['./page-grid.css', './page-builder.component.css'],
@@ -66,7 +67,7 @@ interface Panel { form: DocumentDefinition; values: Record<string, unknown>; wid
 
     @if (panel(); as open) {
       <div class="fixed inset-0 z-40 bg-black/20" (click)="close()"></div>
-      <aside class="vf-panel fixed inset-y-0 right-0 z-50 overflow-y-auto bg-vf-surface shadow-2xl" role="dialog" aria-modal="true" [attr.aria-label]="open.form.name">
+      <aside vfResizablePanel="page-block-settings" class="vf-panel fixed inset-y-0 right-0 z-50 overflow-y-auto bg-vf-surface shadow-2xl" role="dialog" aria-modal="true" [attr.aria-label]="open.form.name">
         <div class="flex items-center justify-between px-5 pt-4">
           <h2 class="text-base font-semibold text-vf-neutral-900">{{ open.form.name }}</h2>
           <vf-icon-button title="Close" size="md" (pressed)="close()"><span class="text-xl leading-none">&times;</span></vf-icon-button>

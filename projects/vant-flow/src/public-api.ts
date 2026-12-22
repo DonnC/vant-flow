@@ -34,6 +34,7 @@ export type { VfFieldHighlight, VfHighlightTone, VfTextHighlight } from './lib/t
 export { clearVfLinkCaches } from './lib/components/fields/link-options';
 export * from './lib/secret-field';
 export * from './lib/ui/ui-primitives.module';
+export * from './lib/ui/resizable-panel.directive';
 export * from './lib/utils/script-editor-support';
 export * from './lib/utils/form-customization';
 export * from './lib/utils/field-options';

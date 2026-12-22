@@ -28,6 +28,8 @@ For detached scripting, use renderer `[clientScript]`; it takes precedence over 
 
 Host renderer controls include `readonly`, `readonlyFields`, `hiddenFields`, `disabledActionButtons`, `hiddenActionButtons`, `showActions`, `disabled`, `showSectionNavigator`, `showVersion` (schema version label beside the title), `density` (`comfortable`/`compact`) and `sectionStyle` (`flat`/`card`). Preserve the exact input spelling; do not substitute field `read_only` for renderer `readonly`.
 
+A field or section with `locked: true` belongs to the host system (for example a workflow's state): the builder shows a lock and cannot edit, move or remove it, nor drop fields into a locked section; the host should still drop such parts from saved schemas. Any side panel can use the `vfResizablePanel="name"` directive: a drag handle on its left edge widens it up to 70% of the window, kept per name in the browser; double-click or Home resets it.
+
 ## Theming
 
 Colours are CSS variables with RGB-channel values: `--vf-neutral-*`, `--vf-primary-*`, `--vf-danger-*`, `--vf-success-*`, `--vf-warning-*`, `--vf-info-*` (50 to 950) and `--vf-surface`. `provideVfFlow()` injects the defaults and Vant's colour utilities first in `<head>`, so override variables in host CSS (on `:root`, a theme class or a container); do not edit library templates to rebrand. Hosts on Tailwind CSS 4 import `vant-flow/theme/tailwind.css` after `tailwindcss` and use `provideVfFlow({ injectTheme: false })`, so their own classes win over Vant's. Host-defined `ui-*` classes override Vant's primitives, so define them with the same variables.

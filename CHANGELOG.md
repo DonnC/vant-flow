@@ -5,6 +5,7 @@
 ### Added
 
 - `locked` on a field or section marks a part the host system owns, such as a workflow's state. The builder shows it with a lock and cannot edit, move or remove it, or drop fields into a locked section; forms render it as usual.
+- The page builder's block settings panel can be widened by dragging its left edge, up to 70% of the window; the width is kept in the browser, and a double-click on the edge resets it. The same behaviour is exported as the `vfResizablePanel` directive for any side panel.
 - In the builder, a read-only field that can still be edited in the builder has a light shade and a dashed border, so it stands out from ordinary fields.
 
 ### Fixed
