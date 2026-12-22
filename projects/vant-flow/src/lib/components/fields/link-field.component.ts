@@ -86,7 +86,8 @@ export class VfLinkField implements OnInit, DoCheck, OnDestroy {
   ngOnInit() {
     this.syncInput();
     const value = this.host.value;
-    if (this.hasDataSource && (typeof value === 'string' || typeof value === 'number')) {
+    // A saved value needs its title; an empty field asks for nothing until someone opens it.
+    if (this.hasDataSource && ((typeof value === 'string' && value.trim() !== '') || typeof value === 'number')) {
       void this.load(String(value), true);
     }
   }

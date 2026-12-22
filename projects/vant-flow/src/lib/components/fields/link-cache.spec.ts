@@ -66,4 +66,19 @@ describe('Link caches', () => {
     await type('apollo');
     expect(calls).toEqual(['apollo']);
   });
+
+  it('asks for nothing when an empty field appears, and for the title of a saved value', async () => {
+    for (const [value, expected] of [['', []], ['  ', []], ['P-7', ['P-7']]] as const) {
+      clearVfLinkCaches();
+      calls = [];
+      const another = TestBed.createComponent(VfField);
+      another.componentInstance.field = fixture.componentInstance.field;
+      another.componentInstance.linkDataSource = fixture.componentInstance.linkDataSource;
+      another.componentInstance.value = value;
+      another.detectChanges();
+      await settle();
+      expect(calls).toEqual(expected);
+    }
+  });
 });
+

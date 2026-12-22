@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- An empty Link field no longer asks its data source for options when a form opens. A saved value still loads its title; options load when someone opens the field.
+
 ## 6.0.0 - 2026-12-18
 
 ### Added
