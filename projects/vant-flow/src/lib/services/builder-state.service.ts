@@ -177,12 +177,20 @@ export class VfBuilderState {
 
     /** False for original fields and other owners' fields while customizing. */
     canEditField(fieldId: string | null | undefined): boolean {
+        const section = allSections(this.document()).find(candidate => candidate.columns.some(column => column.fields.some(field => field.id === fieldId)));
+        if (section?.locked || section?.columns.some(column => column.fields.some(field => field.id === fieldId && field.locked))) return false;
         const config = this.customize();
         if (!config) return true;
         return vfIsOwnedBy(allFields(this.document()).find(field => field.id === fieldId), config.owner);
     }
 
+    /** True for a section the host shipped locked; nothing is added to it, even while customizing. */
+    isSectionLocked(sectionId: string | null | undefined): boolean {
+        return !!allSections(this.document()).find(section => section.id === sectionId)?.locked;
+    }
+
     canEditSection(sectionId: string | null | undefined): boolean {
+        if (allSections(this.document()).find(section => section.id === sectionId)?.locked) return false;
         const config = this.customize();
         if (!config) return true;
         return vfIsOwnedBy(allSections(this.document()).find(section => section.id === sectionId), config.owner);
@@ -314,7 +322,7 @@ export class VfBuilderState {
         for (const section of allSections(doc)) {
             for (const column of section.columns) {
                 const index = column.fields.findIndex(field => field.id === selectedId);
-                if (index >= 0) {
+                if (index >= 0 && !section.locked) {
                     this.addField(section.id, column.id, fieldtype, index + 1);
                     return this.selectedFieldId();
                 }
@@ -323,7 +331,7 @@ export class VfBuilderState {
         const sections = doc.is_stepper
             ? (doc.steps?.find(step => step.id === this.selectedStepId()) ?? doc.steps?.[doc.steps.length - 1])?.sections ?? []
             : doc.sections ?? [];
-        const section = sections[sections.length - 1];
+        const section = [...sections].reverse().find(candidate => !candidate.locked);
         const column = section?.columns[section.columns.length - 1];
         if (!section || !column) return null;
         this.addField(section.id, column.id, fieldtype, column.fields.length);
@@ -389,12 +397,11 @@ export class VfBuilderState {
         fromSectionId: string, fromColId: string, fromIndex: number,
         toSectionId: string, toColId: string, toIndex: number
     ) {
-        if (this.isCustomizing()) {
-            const moving = allSections(this.document())
-                .find(section => section.id === fromSectionId)?.columns
-                .find(column => column.id === fromColId)?.fields[fromIndex];
-            if (!moving || !this.canEditField(moving.id)) return;
-        }
+        const moving = allSections(this.document())
+            .find(section => section.id === fromSectionId)?.columns
+            .find(column => column.id === fromColId)?.fields[fromIndex];
+        if (!moving || !this.canEditField(moving.id)) return;
+        if (allSections(this.document()).find(section => section.id === toSectionId)?.locked) return;
         this.document.update(doc => {
             const field = allSections(doc).find(section => section.id === fromSectionId)?.columns
                 .find(column => column.id === fromColId)?.fields[fromIndex];
@@ -409,11 +416,9 @@ export class VfBuilderState {
     }
 
     moveSection(fromIndex: number, toIndex: number, stepId?: string) {
-        if (this.isCustomizing()) {
-            const doc = this.document();
-            const container = doc.is_stepper ? doc.steps?.find(step => step.id === stepId)?.sections : doc.sections;
-            if (!this.canEditSection(container?.[fromIndex]?.id)) return;
-        }
+        const current = this.document();
+        const container = current.is_stepper ? current.steps?.find(step => step.id === stepId)?.sections : current.sections;
+        if (!this.canEditSection(container?.[fromIndex]?.id)) return;
         this.document.update(doc => {
             if (doc.is_stepper && stepId && doc.steps) {
                 return { ...doc, steps: doc.steps.map(step => step.id === stepId ? { ...step, sections: moveItem(step.sections, fromIndex, toIndex) } : step) };

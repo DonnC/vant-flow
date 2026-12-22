@@ -233,6 +233,42 @@ describe('VfBuilderState', () => {
   });
 });
 
+describe('VfBuilderState locked parts', () => {
+  const doc = (): DocumentDefinition => ({
+    name: 'Timesheet',
+    sections: [
+      { id: 'system', label: 'Approval', locked: true, columns: [{ id: 'system_col', fields: [
+        { id: 'f_state', fieldname: 'workflow_state', fieldtype: 'Data', label: 'Approval', read_only: true }
+      ] }] },
+      { id: 'main', label: 'Main', columns: [{ id: 'main_col', fields: [
+        { id: 'f_hours', fieldname: 'hours', fieldtype: 'Float', label: 'Hours' },
+        { id: 'f_note', fieldname: 'note', fieldtype: 'Data', label: 'Note', locked: true }
+      ] }] }
+    ]
+  });
+
+  it('never edits, moves or removes a locked section, its fields or a locked field', () => {
+    const state = new VfBuilderState();
+    state.document.set(doc());
+
+    state.updateField('f_state', { label: 'Changed' });
+    state.removeField('f_state');
+    state.updateField('f_note', { label: 'Changed' });
+    state.removeSection('system');
+    state.moveField('main', 'main_col', 0, 'system', 'system_col', 0);
+    state.moveSection(0, 1);
+    expect(state.document()).toEqual(doc());
+
+    state.selectField('f_state');
+    state.addFieldAtSelection('Data');
+    expect(state.document().sections[0].columns[0].fields.length).toBe(1);
+    expect(state.document().sections[1].columns[0].fields.length).toBe(3);
+    expect(state.canEditField('f_state')).toBe(false);
+    expect(state.canEditField('f_hours')).toBe(true);
+    expect(state.canEditSection('system')).toBe(false);
+  });
+});
+
 describe('Builder form-flow conversion', () => {
   it('preserves step assignments and current edits when switching between continuous and guided forms', () => {
     const state = new VfBuilderState();

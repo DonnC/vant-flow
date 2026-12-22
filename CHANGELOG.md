@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Added
+
+- `locked` on a field or section marks a part the host system owns, such as a workflow's state. The builder shows it with a lock and cannot edit, move or remove it, or drop fields into a locked section; forms render it as usual.
+- In the builder, a read-only field that can still be edited in the builder has a light shade and a dashed border, so it stands out from ordinary fields.
+
 ### Fixed
 
 - An empty Link field no longer asks its data source for options when a form opens. A saved value still loads its title; options load when someone opens the field.

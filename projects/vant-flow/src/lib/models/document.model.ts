@@ -175,6 +175,8 @@ export interface DocumentField {
   options?: string; // Newline-separated `value` or `value | Label` for Select/MultiSelect, language for Code, autocomplete purpose for Password, target document for Link/ChildTable, button style for Button, content for Markdown
   hidden?: boolean;
   read_only?: boolean;
+  /** Shipped by the host, such as a workflow's state: the builder shows it but never edits, moves or removes it. */
+  locked?: boolean;
   depends_on?: string; // Visible if expression is truthy
   mandatory_depends_on?: string; // Mandatory if expression is truthy
   description?: string;
@@ -219,6 +221,8 @@ export interface DocumentSection {
   columns_count?: number;
   columns: DocumentColumn[];
   custom?: VfCustomMarker; // Set by composeForm on sections added by a customization
+  /** Shipped by the host: the builder shows it but never edits, moves or removes it, or drops fields into it. */
+  locked?: boolean;
 }
 
 export interface DocumentStep {

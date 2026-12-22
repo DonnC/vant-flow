@@ -171,6 +171,7 @@ export interface DocumentField {
   options?: string; // Newline-separated `value` or `value | Label` for Select/MultiSelect, language for Code, autocomplete purpose for Password, target document for Link/ChildTable, button style for Button, content for Markdown
   hidden?: boolean;
   read_only?: boolean;
+  locked?: boolean; // Set by the host system; the builder cannot edit, move or remove it
   depends_on?: string; // Visible if expression is truthy
   mandatory_depends_on?: string; // Mandatory if expression is truthy
   description?: string;
@@ -213,6 +214,7 @@ export interface DocumentSection {
   collapsed?: boolean;
   columns_count?: number;
   columns: DocumentColumn[];
+  locked?: boolean; // Set by the host system; the builder cannot edit, move, remove or add fields to it
   custom?: VfCustomMarker; // Set by composeForm on sections added by a customization
 }
 
