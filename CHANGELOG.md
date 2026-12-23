@@ -10,6 +10,8 @@
 
 ### Fixed
 
+- A table row's edit dialog shows the choices a form script set on a column with `set_df_property(table, 'options', …, column)`; before, only the table's own cells had them.
+
 - An empty Link field no longer asks its data source for options when a form opens. A saved value still loads its title; options load when someone opens the field.
 
 ## 6.0.0 - 2026-12-18

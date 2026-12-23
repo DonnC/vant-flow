@@ -418,7 +418,9 @@ export class VfRenderer implements OnInit, OnChanges, OnDestroy, AfterViewInit {
     const readOnly = this.ctx.isReadOnly();
     const title = readOnly ? (field.label || 'Row Detail') : `Edit Row #${index + 1}`;
     const secretHandler = this.secretHandler ? withSecretTable(this.secretHandler, { fieldname: field.fieldname, rowIndex: index }) : undefined;
-    this.ctx.prompt(rowPromptFields(field, row, readOnly), (values) => {
+    // The live columns, so choices a form script set with set_df_property reach the dialog as they reach the table.
+    const columns = this.ctx.getFieldSignal(field.fieldname, 'table_fields')() || field.table_fields;
+    this.ctx.prompt(rowPromptFields({ ...field, table_fields: columns }, row, readOnly), (values) => {
       Object.assign(row, values);
       this.onFieldChange(field.fieldname);
     }, title, readOnly, secretHandler);
