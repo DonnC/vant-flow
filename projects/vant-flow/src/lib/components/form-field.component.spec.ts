@@ -41,6 +41,16 @@ describe('VfField', () => {
     expect(fixture.nativeElement.querySelector('.absolute.inset-0.cursor-not-allowed')).toBeNull();
   });
 
+  it('shows a description under the input, but not in a compact table cell', () => {
+    component.field = { id: 'step', fieldname: 'step', fieldtype: 'Data', label: 'Step name', description: 'A short name.' };
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.vf-help')?.textContent).toContain('A short name.');
+    component.compact = true;
+    fixture.componentRef.changeDetectorRef.markForCheck();
+    fixture.detectChanges(false);
+    expect(fixture.nativeElement.querySelector('.vf-help')).toBeNull();
+  });
+
   it('keeps camera capture disabled by default', () => {
     fixture.detectChanges();
 

@@ -218,7 +218,7 @@
       }
     }
 
-    @if (description) {
+    @if (description && !compact) {
       <div class="vf-help" [id]="helpId">{{ description }}</div>
     }
 

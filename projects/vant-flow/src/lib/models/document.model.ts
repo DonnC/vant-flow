@@ -130,10 +130,27 @@ export type VfLinkDataSource = (request: VfLinkDataSourceRequest) => Promise<any
 export type VfLinkRequestObserver = (state: VfLinkRequestState) => void;
 
 /** Column definition for Table field child columns (no nested Table/Button/Text Editor) */
+/** A heading that groups the fields of a dialog, such as a table row's: fields with the same group show under it, in order. */
+export interface VfFieldGroup {
+  label: string;
+  description?: string;
+  /** Folds the group behind its heading; `collapsed` starts it folded. */
+  collapsible?: boolean;
+  collapsed?: boolean;
+}
+
 export interface TableColumnDef {
   id: string;
   fieldname: string;
   label: string;
+  /** Shown under the input in the row dialog. */
+  description?: string;
+  placeholder?: string;
+  /** Shows the column in the row dialog only while this expression over the row (`doc`) is true. */
+  depends_on?: string;
+  read_only?: boolean;
+  /** The heading the column shows under in the row dialog. */
+  group?: VfFieldGroup;
   fieldtype: Exclude<FieldType, 'Table' | 'JSONTable' | 'ChildTable' | 'Button'>;
   mandatory?: boolean;
   hidden?: boolean;
@@ -178,6 +195,8 @@ export interface DocumentField {
   /** Shipped by the host, such as a workflow's state: the builder shows it but never edits, moves or removes it. */
   locked?: boolean;
   depends_on?: string; // Visible if expression is truthy
+  /** In a dialog (`frm.prompt`, a table row): the heading this field shows under. */
+  group?: VfFieldGroup;
   mandatory_depends_on?: string; // Mandatory if expression is truthy
   description?: string;
   placeholder?: string;

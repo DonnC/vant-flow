@@ -35,4 +35,30 @@ describe('Prompt media integration', () => {
     expect((linkDataSource.mock.calls[0][0] as { frm: unknown }).frm).toBe(frm);
     fixture.destroy();
   });
+
+  it('shows fields under their headings, folds a collapsible group and hides fields whose condition is false', async () => {
+    await TestBed.configureTestingModule({ imports: [VfPromptModal], providers: [provideHttpClient(withXhr())] }).compileComponents();
+    const fixture = TestBed.createComponent(VfPromptModal);
+    const later = { label: 'Time limit', description: 'Optional.', collapsible: true, collapsed: true };
+    fixture.componentInstance.values = { kind: 'Draft' };
+    fixture.componentInstance.fields = [
+      { id: 'kind', fieldname: 'kind', label: 'Kind', fieldtype: 'Data', description: 'What happens here.' },
+      { id: 'must', fieldname: 'must', label: 'Approvers must', fieldtype: 'Data', depends_on: "doc.kind === 'Review'" },
+      { id: 'due', fieldname: 'due', label: 'Due in', fieldtype: 'Data', group: later }
+    ];
+    fixture.detectChanges();
+    const page = fixture.nativeElement as HTMLElement;
+    expect(page.textContent).toContain('What happens here.');
+    expect(page.textContent).not.toContain('Approvers must');
+    const fold = page.querySelector('details')!;
+    expect(fold.open).toBe(false);
+    expect(fold.querySelector('summary')!.textContent).toContain('Time limit');
+    expect(fold.textContent).toContain('Optional.');
+    fixture.componentInstance.updateValue('kind', 'Review');
+    fixture.componentRef.changeDetectorRef.markForCheck();
+    await fixture.whenStable();
+    fixture.detectChanges(false);
+    expect(page.textContent).toContain('Approvers must');
+    fixture.destroy();
+  });
 });

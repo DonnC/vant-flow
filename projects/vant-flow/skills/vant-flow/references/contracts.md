@@ -126,10 +126,27 @@ export type VfLinkDataSource = (request: VfLinkDataSourceRequest) => Promise<any
 
 export type VfLinkRequestObserver = (state: VfLinkRequestState) => void;
 
+/** A heading that groups the fields of a dialog, such as a table row's: fields with the same group show under it, in order. */
+export interface VfFieldGroup {
+  label: string;
+  description?: string;
+  /** Folds the group behind its heading; `collapsed` starts it folded. */
+  collapsible?: boolean;
+  collapsed?: boolean;
+}
+
 export interface TableColumnDef {
   id: string;
   fieldname: string;
   label: string;
+  /** Shown under the input in the row dialog (not in the compact cell). */
+  description?: string;
+  placeholder?: string;
+  /** Shows the column in the row dialog only while this expression over the row (`doc`) is true. */
+  depends_on?: string;
+  read_only?: boolean;
+  /** The heading the column shows under in the row dialog. */
+  group?: VfFieldGroup;
   fieldtype: Exclude<FieldType, 'Table' | 'JSONTable' | 'ChildTable' | 'Button'>;
   mandatory?: boolean;
   hidden?: boolean;
@@ -540,6 +557,7 @@ confirm(message: string, on_confirm?: () => void, on_cancel?: () => void);
 throw(message: string);
 print();
 prompt(fields: DocumentField[], callback?: (values: any) => void, title?: string, read_only: boolean = false, secretHandler?: VfSecretHandler);
+// Fields may carry `group` (VfFieldGroup) to show under a heading, folded when collapsible, and `depends_on` over the dialog's values (`doc`).
 set_df_property(fieldname: string | string[], prop: keyof DocumentField | 'reqd', val: any, child_fieldname?: string);
 set_section_property(sectionId: string, prop: keyof DocumentSection, val: any);
 set_validation_handlers(validate: () => boolean, baseValidate?: () => boolean, validateStep?: () => boolean);
