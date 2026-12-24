@@ -313,7 +313,7 @@ export class VfBuilderState {
     // ── Fields ────────────────────────────────────────────────
     /**
      * Adds a field without dragging, for palette clicks, the keyboard and scripted tools: below the selected
-     * field, or else at the end of the last column of the selected step (or of the form). Returns the new
+     * field, or else at the end of the shortest column of the last section of the selected step (or of the form). Returns the new
      * field's id, or null when there is no column to add to.
      */
     addFieldAtSelection(fieldtype: FieldType): string | null {
@@ -332,7 +332,9 @@ export class VfBuilderState {
             ? (doc.steps?.find(step => step.id === this.selectedStepId()) ?? doc.steps?.[doc.steps.length - 1])?.sections ?? []
             : doc.sections ?? [];
         const section = [...sections].reverse().find(candidate => !candidate.locked);
-        const column = section?.columns[section.columns.length - 1];
+        // The shortest column, the leftmost on a tie, so clicked fields fill the form from the left.
+        const column = section?.columns.reduce<typeof section.columns[number] | undefined>(
+            (shortest, candidate) => !shortest || candidate.fields.length < shortest.fields.length ? candidate : shortest, undefined);
         if (!section || !column) return null;
         this.addField(section.id, column.id, fieldtype, column.fields.length);
         return this.selectedFieldId();

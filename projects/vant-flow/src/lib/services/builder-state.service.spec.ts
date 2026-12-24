@@ -269,6 +269,20 @@ describe('VfBuilderState locked parts', () => {
   });
 });
 
+describe('Builder click to add', () => {
+  it('fills the shortest column from the left when no field is selected', () => {
+    const state = new VfBuilderState();
+    state.document.set({ name: 'Two columns', sections: [{ id: 'main', columns: [{ id: 'left', fields: [] }, { id: 'right', fields: [] }] }] });
+    state.addFieldAtSelection('Data');
+    state.selectField(null as never);
+    state.addFieldAtSelection('Data');
+    state.selectField(null as never);
+    state.addFieldAtSelection('Data');
+    const [left, right] = state.document().sections[0].columns;
+    expect([left.fields.length, right.fields.length]).toEqual([2, 1]);
+  });
+});
+
 describe('Builder form-flow conversion', () => {
   it('preserves step assignments and current edits when switching between continuous and guided forms', () => {
     const state = new VfBuilderState();
