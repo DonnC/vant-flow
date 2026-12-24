@@ -81,6 +81,11 @@ export class VfTableGrid implements OnChanges {
     return this.sourceColumns.slice(0, MAX_COLUMNS);
   }
 
+  /** The whole form or this table alone is read-only: rows can be viewed but not added, changed or removed. */
+  readOnly(): boolean {
+    return this.ctx.isReadOnly() || !!this.field.read_only;
+  }
+
   get hiddenCount(): number {
     return Math.max(0, this.sourceColumns.length - MAX_COLUMNS);
   }

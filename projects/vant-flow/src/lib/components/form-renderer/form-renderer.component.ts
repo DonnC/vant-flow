@@ -415,7 +415,7 @@ export class VfRenderer implements OnInit, OnChanges, OnDestroy, AfterViewInit {
 
   editTableRow(field: DocumentField, index: number) {
     const row = this.formData[field.fieldname][index];
-    const readOnly = this.ctx.isReadOnly();
+    const readOnly = this.ctx.isReadOnly() || !!field.read_only;
     const title = readOnly ? (field.label || 'Row Detail') : `Edit Row #${index + 1}`;
     const secretHandler = this.secretHandler ? withSecretTable(this.secretHandler, { fieldname: field.fieldname, rowIndex: index }) : undefined;
     // The live columns, so choices a form script set with set_df_property reach the dialog as they reach the table.
