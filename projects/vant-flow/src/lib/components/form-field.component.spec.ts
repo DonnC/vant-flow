@@ -264,7 +264,7 @@ describe('VfField', () => {
     expect(component.validate()).toBe(false);
   });
 
-  it('renders html fields as trusted markup', () => {
+  it('renders html fields with scripts, handlers and script links removed', () => {
     component.field = {
       id: 'html_1',
       fieldname: 'notice',
@@ -279,9 +279,10 @@ describe('VfField', () => {
     const rendered = htmlContainer?.innerHTML ?? '';
 
     expect(rendered).toContain('Hello');
-    expect(rendered).toContain('<script>alert(2)</script>');
-    expect(rendered).toContain('onclick="alert(1)"');
-    expect(rendered).toContain('href="javascript:alert(3)"');
+    expect(rendered).toContain('Open');
+    expect(rendered).not.toContain('<script');
+    expect(rendered).not.toContain('onclick');
+    expect(rendered).not.toContain('href="javascript:');
   });
 
   it('shows Select labels and stores the value', () => {

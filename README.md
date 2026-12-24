@@ -235,7 +235,7 @@ flowchart LR
 { "fieldname": "conditions", "fieldtype": "Code", "label": "Conditions", "options": "json", "placeholder": "[[\"status\", \"=\", \"Open\"]]" }
 ```
 
-**Help text and colours.** An Html field with `options` is static help: the content shows read-only on the form, and a blank label hides the label row. Put it in a collapsed section to keep long help out of the way. Without `options`, a script fills the Html field. A Color field shows a swatch and a hex box and stores `#RRGGBB`.
+**Help text and colours.** An Html field with `options` is static help: the content shows read-only on the form, and a blank label hides the label row. Put it in a collapsed section to keep long help out of the way. Without `options`, a script fills the Html field. Html fields, Text Editor content and Html page blocks are cleaned before they show (Angular's sanitizer): scripts, event handlers and `javascript:` links are removed, whoever wrote them. A Color field shows a swatch and a hex box and stores `#RRGGBB`.
 
 ```json
 { "fieldname": "help", "fieldtype": "Html", "label": "", "options": "<ul><li>Rules run when a record is saved.</li></ul>" }
@@ -348,7 +348,7 @@ page: VfPageDefinition = {
 - **Live data:** when your server says something changed, call `page.changed(block => block.settings?.document === 'Task')`. The page asks `dataSource` for those blocks again. Bursts are merged, a hidden tab waits until it is seen, and a failed refresh keeps what is on screen. For data nobody announces, give a block `settings.refresh_every` in seconds. A block that a script fills gets a `<fieldname>_refresh` event instead: `frm.on('rate_refresh', ...)`.
 - **Editing:** `<vf-page-builder [page]="page" [dataSource]="load" (pageChange)="draft = $event">` edits the page in place: drag or use the arrow keys to move blocks, press one to set it up. Buttons you put inside it, such as Done, show in its header. HTML, conditions and scripts are offered only with `[allowCode]="true"`; check that on your server too, because this only hides them. A block type lists its own settings as form fields in `settings`; `untitled` leaves out the label, and `rows` offers **Add** on the block for a setting that is a table.
 - **Opening:** `(open)` gives the `target` of a pressed number, row or link. Call `event.preventDefault()` to navigate inside your application.
-- **Safety:** `Html` blocks and scripts run as written. Only let people you trust with code write them.
+- **Safety:** `Html` blocks are cleaned before they show, so they cannot run scripts. Form scripts run as written: only let people you trust with code write them.
 
 ## Cache answers in scripts
 
@@ -356,6 +356,8 @@ page: VfPageDefinition = {
 
 ```js
 const rate = await frm.cache(['rate', currency], () => frm.call({ method: '/api/rates', args: { currency }, type: 'GET' }), { hours: 1 });
+// A failed call resolves with { success: false, error } and shows the server's message. A host app that already
+// shows failed requests provides VF_HOST_SHOWS_CALL_ERRORS = true, so the message is not shown twice.
 frm.clear_cache(['rate', currency]); // this answer
 frm.clear_cache(['rate']);           // every rate
 ```

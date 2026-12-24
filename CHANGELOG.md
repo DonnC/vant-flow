@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Security
+
+- Html fields, Text Editor content and Html page blocks are cleaned with Angular's sanitizer before they show, instead of being trusted as written: scripts, event handlers and `javascript:` links are removed. Markup that relied on them must move to a form script.
+
 ### Added
 
 - A table field set read-only (`read_only`, or `frm.set_df_property(table, 'read_only', true)` from a form script, also after the form is drawn) keeps its cells read-only and hides add, edit and remove, also in a form that can be edited.

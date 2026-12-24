@@ -126,7 +126,6 @@ export type VfLinkDataSource = (request: VfLinkDataSourceRequest) => Promise<any
 
 export type VfLinkRequestObserver = (state: VfLinkRequestState) => void;
 
-/** A heading that groups the fields of a dialog, such as a table row's: fields with the same group show under it, in order. */
 export interface VfFieldGroup {
   label: string;
   description?: string;
@@ -139,7 +138,7 @@ export interface TableColumnDef {
   id: string;
   fieldname: string;
   label: string;
-  /** Shown under the input in the row dialog (not in the compact cell). */
+  /** Shown under the input in the row dialog. */
   description?: string;
   placeholder?: string;
   /** Shows the column in the row dialog only while this expression over the row (`doc`) is true. */
@@ -188,8 +187,11 @@ export interface DocumentField {
   options?: string; // Newline-separated `value` or `value | Label` for Select/MultiSelect, language for Code, autocomplete purpose for Password, target document for Link/ChildTable, button style for Button, content for Markdown
   hidden?: boolean;
   read_only?: boolean;
-  locked?: boolean; // Set by the host system; the builder cannot edit, move or remove it
+  /** Shipped by the host, such as a workflow's state: the builder shows it but never edits, moves or removes it. */
+  locked?: boolean;
   depends_on?: string; // Visible if expression is truthy
+  /** In a dialog (`frm.prompt`, a table row): the heading this field shows under. */
+  group?: VfFieldGroup;
   mandatory_depends_on?: string; // Mandatory if expression is truthy
   description?: string;
   placeholder?: string;
@@ -231,8 +233,9 @@ export interface DocumentSection {
   collapsed?: boolean;
   columns_count?: number;
   columns: DocumentColumn[];
-  locked?: boolean; // Set by the host system; the builder cannot edit, move, remove or add fields to it
   custom?: VfCustomMarker; // Set by composeForm on sections added by a customization
+  /** Shipped by the host: the builder shows it but never edits, moves or removes it, or drops fields into it. */
+  locked?: boolean;
 }
 
 export interface DocumentStep {
@@ -557,7 +560,6 @@ confirm(message: string, on_confirm?: () => void, on_cancel?: () => void);
 throw(message: string);
 print();
 prompt(fields: DocumentField[], callback?: (values: any) => void, title?: string, read_only: boolean = false, secretHandler?: VfSecretHandler);
-// Fields may carry `group` (VfFieldGroup) to show under a heading, folded when collapsible, and `depends_on` over the dialog's values (`doc`).
 set_df_property(fieldname: string | string[], prop: keyof DocumentField | 'reqd', val: any, child_fieldname?: string);
 set_section_property(sectionId: string, prop: keyof DocumentSection, val: any);
 set_validation_handlers(validate: () => boolean, baseValidate?: () => boolean, validateStep?: () => boolean);
@@ -992,6 +994,8 @@ export * from './lib/table-pagination';
 
 export * from './lib/table-search';
 
+export * from './lib/call-errors';
+
 export { VF_PLACEHOLDER_HIGHLIGHT, VF_TEXT_HIGHLIGHTS } from './lib/text-highlights';
 
 export type { VfFieldHighlight, VfHighlightTone, VfTextHighlight } from './lib/text-highlights';
@@ -1001,6 +1005,8 @@ export { clearVfLinkCaches } from './lib/components/fields/link-options';
 export * from './lib/secret-field';
 
 export * from './lib/ui/ui-primitives.module';
+
+export * from './lib/ui/resizable-panel.directive';
 
 export * from './lib/utils/script-editor-support';
 

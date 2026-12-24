@@ -1,5 +1,5 @@
-import { Component, Input, inject, ChangeDetectionStrategy } from '@angular/core';
-import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
+import { Component, Input, inject, ChangeDetectionStrategy, SecurityContext } from '@angular/core';
+import { DomSanitizer } from '@angular/platform-browser';
 import { VF_FIELD_HOST } from './field-host';
 import { VfHighlights } from './text-highlights';
 import { VfQuillEditor } from './quill-editor.component';
@@ -47,9 +47,9 @@ export class VfRichTextField {
   private readonly sanitizer = inject(DomSanitizer);
   @Input() mode: 'editor' | 'html' = 'editor';
 
-  /** Field HTML comes from the form author or a script, never from the person filling the form. */
-  trusted(value: unknown): SafeHtml | '' {
-    return value ? this.sanitizer.bypassSecurityTrustHtml(String(value)) : '';
+  /** Field HTML is cleaned before it is shown: scripts, event handlers and script links are removed, whoever wrote it. */
+  trusted(value: unknown): string {
+    return value ? this.sanitizer.sanitize(SecurityContext.HTML, String(value)) ?? '' : '';
   }
 
   plainText(html: unknown): string {
