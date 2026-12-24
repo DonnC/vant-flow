@@ -4,7 +4,7 @@
 
 ### Added
 
-- A table field set read-only (`read_only`, or `frm.set_df_property(table, 'read_only', true)`) keeps its cells read-only and hides add, edit and remove, also in a form that can be edited.
+- A table field set read-only (`read_only`, or `frm.set_df_property(table, 'read_only', true)` from a form script, also after the form is drawn) keeps its cells read-only and hides add, edit and remove, also in a form that can be edited.
 - `VF_HOST_SHOWS_CALL_ERRORS`: a host app that already shows failed requests provides `true`, so `frm.call` returns the failure to the script without a second message. A failed call's message is now the server's own (`detail`, `message` or `error`), never Angular's "Http failure response for …".
 - Clicking a palette field with nothing selected adds it to the shortest column, leftmost first, so a form fills from the left.
 

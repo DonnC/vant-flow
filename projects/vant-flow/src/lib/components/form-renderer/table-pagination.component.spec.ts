@@ -61,6 +61,17 @@ describe('Table pagination', () => {
     expect(inputs.every(input => input.readOnly || input.disabled)).toBe(true);
   });
 
+  it('follows a form script that makes the table read-only after the form is drawn', async () => {
+    await render(tableField(), { lines: rows(2) });
+    await fixture.whenStable(); fixture.detectChanges();
+    expect(form.tableGrids.first.readOnly()).toBe(false);
+    frm.set_df_property('lines', 'read_only', true);
+    fixture.detectChanges(); await fixture.whenStable(); fixture.detectChanges();
+    expect(form.tableGrids.first.readOnly()).toBe(true);
+    const inputs = Array.from(fixture.nativeElement.querySelectorAll('tbody input') as NodeListOf<HTMLInputElement>);
+    expect(inputs.every(input => input.readOnly || input.disabled)).toBe(true);
+  });
+
   it('is off by default: every row is drawn and there is no pager', async () => {
     await render(tableField(), { lines: rows(30) });
     expect(rowNumbers().length).toBe(30);
