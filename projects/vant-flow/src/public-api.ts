@@ -29,6 +29,7 @@ export * from './lib/theme/theme';
 export * from './lib/link-href';
 export * from './lib/table-pagination';
 export * from './lib/table-search';
+export * from './lib/call-errors';
 export { VF_PLACEHOLDER_HIGHLIGHT, VF_TEXT_HIGHLIGHTS } from './lib/text-highlights';
 export type { VfFieldHighlight, VfHighlightTone, VfTextHighlight } from './lib/text-highlights';
 export { clearVfLinkCaches } from './lib/components/fields/link-options';

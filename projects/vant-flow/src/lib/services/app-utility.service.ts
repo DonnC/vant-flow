@@ -1,9 +1,10 @@
-import { Injectable, signal, ApplicationRef, EnvironmentInjector, createComponent } from '@angular/core';
+import { Injectable, inject, signal, ApplicationRef, EnvironmentInjector, createComponent } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
 import { DocumentField, VfLinkDataSource, VfLinkRequestObserver, VfMediaHandler, VfMediaResolver, VfSecretHandler } from '../models/document.model';
 import { VfFormContext } from './form-context';
 import { relativeDefault } from '../utils/field-options';
+import { VF_HOST_SHOWS_CALL_ERRORS } from '../call-errors';
 
 export type ToastIndicator = 'success' | 'error' | 'info' | 'warning';
 
@@ -47,6 +48,7 @@ function queryParams(args: unknown): Record<string, string> {
 export class VfUtilityService {
   readonly toasts = signal<Toast[]>([]);
   readonly isFreezing = signal<string | null>(null);
+  private readonly hostShowsCallErrors = inject(VF_HOST_SHOWS_CALL_ERRORS);
 
   constructor(
     private http: HttpClient,
@@ -193,8 +195,11 @@ export class VfUtilityService {
     } catch (error: any) {
       console.error(`[AppUtilityService.call] Error calling ${method}:`, error);
 
-      const errorMessage = error.error?.message || error.message || 'Network request failed';
-      this.show_alert(errorMessage, 'error');
+      // The server's own words first; Angular's "Http failure response for …" is no message for a person.
+      const body = error.error;
+      const errorMessage = body?.detail || body?.message || (typeof body?.error === 'string' ? body.error : null)
+        || (error.status ? `The request failed (${error.status}).` : error.message) || 'Network request failed';
+      if (!this.hostShowsCallErrors) this.show_alert(errorMessage, 'error');
 
       return {
         message: null,

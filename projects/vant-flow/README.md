@@ -356,6 +356,8 @@ page: VfPageDefinition = {
 
 ```js
 const rate = await frm.cache(['rate', currency], () => frm.call({ method: '/api/rates', args: { currency }, type: 'GET' }), { hours: 1 });
+// A failed call resolves with { success: false, error } and shows the server's message. A host app that already
+// shows failed requests provides VF_HOST_SHOWS_CALL_ERRORS = true, so the message is not shown twice.
 frm.clear_cache(['rate', currency]); // this answer
 frm.clear_cache(['rate']);           // every rate
 ```

@@ -3,6 +3,7 @@ import { provideHttpClient, withXhr } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 
 import { VfUtilityService } from './app-utility.service';
+import { VF_HOST_SHOWS_CALL_ERRORS } from '../call-errors';
 
 describe('VfUtilityService.call', () => {
   let service: VfUtilityService;
@@ -42,5 +43,23 @@ describe('VfUtilityService.call', () => {
     expect(request.request.method).toBe('POST');
     request.flush({ sent: true });
     expect((await result).message).toEqual({ sent: true });
+  });
+
+  it('shows the server\'s own words when a call fails', async () => {
+    const result = service.call({ method: '/api/x' });
+    http.expectOne('/api/x').flush({ detail: 'This workflow cannot be published.' }, { status: 400, statusText: 'Bad Request' });
+    expect((await result).error).toBe('This workflow cannot be published.');
+    expect(service.toasts().map(toast => toast.message)).toEqual(['This workflow cannot be published.']);
+  });
+});
+
+describe('VfUtilityService when the host shows request errors', () => {
+  it('returns the failure without a message of its own', async () => {
+    TestBed.configureTestingModule({ providers: [provideHttpClient(withXhr()), provideHttpClientTesting(), { provide: VF_HOST_SHOWS_CALL_ERRORS, useValue: true }] });
+    const service = TestBed.inject(VfUtilityService);
+    const result = service.call({ method: '/api/x' });
+    TestBed.inject(HttpTestingController).expectOne('/api/x').flush({ detail: 'No.' }, { status: 400, statusText: 'Bad Request' });
+    expect((await result).success).toBe(false);
+    expect(service.toasts()).toEqual([]);
   });
 });
