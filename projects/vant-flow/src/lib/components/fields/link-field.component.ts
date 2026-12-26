@@ -3,10 +3,10 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
 import { VfLinkFieldConfig } from '../../models/document.model';
-import { VF_LINK_HREF } from '../../link-href';
+import { VF_LINK_CREATE_HREF, VF_LINK_HREF } from '../../link-href';
 import { VfIconButton } from '../shared/icon-button.component';
 import { VF_FIELD_HOST } from './field-host';
-import { LINK_SEARCH_DELAY_MS, currentLinkCacheGeneration, humanizeKey, linkCacheKey, linkResultsCache, linkSelectionCache, linkSelectionKey, requestLinkOptions, valueByPath } from './link-options';
+import { LINK_SEARCH_DELAY_MS, clearVfLinkCaches, currentLinkCacheGeneration, humanizeKey, linkCacheKey, linkResultsCache, linkSelectionCache, linkSelectionKey, requestLinkOptions, valueByPath } from './link-options';
 
 type LinkRequestStatus = 'idle' | 'loading' | 'success' | 'error';
 
@@ -26,6 +26,7 @@ export class VfLinkField implements OnInit, DoCheck, OnDestroy {
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly http = inject(HttpClient);
   private readonly linkHref = inject(VF_LINK_HREF, { optional: true });
+  private readonly linkCreateHref = inject(VF_LINK_CREATE_HREF, { optional: true });
   @ViewChild('linkInputEl') inputRef?: ElementRef<HTMLInputElement>;
 
   showDropdown = false;
@@ -188,6 +189,27 @@ export class VfLinkField implements OnInit, DoCheck, OnDestroy {
     const value = this.host.value;
     if (!this.linkHref || !this.isLink || !value || !target) return null;
     return this.linkHref({ document: target, value, option: this.cached(value) });
+  }
+
+  /** Where "Create a new …" goes, or null when the host offers none or the field can't be changed. */
+  createHref() {
+    const target = typeof this.host.field.options === 'string' ? this.host.field.options.trim() : '';
+    if (!this.linkCreateHref || !this.isLink || !target || this.host.disabled) return null;
+    return this.linkCreateHref(target);
+  }
+
+  get createLabel() {
+    const target = typeof this.host.field.options === 'string' ? this.host.field.options.trim() : '';
+    return `Create a new ${target.replace(/([a-z0-9])([A-Z])/g, '$1 $2')}`;
+  }
+
+  /** Opens the new record in another tab, so this form is kept; the next search reads afresh and finds it. */
+  createLinkedDocument() {
+    const href = this.createHref();
+    if (!href) return;
+    clearVfLinkCaches();
+    this.showDropdown = false;
+    window.open(href, '_blank', 'noopener');
   }
 
   openLinkedDocument(event: MouseEvent) {

@@ -275,6 +275,7 @@ Bind it from your component with `(formReady)="configureForm($event)"`. Other AP
 | Own scripts separately from schemas | `clientScript`, builder `detachedClientScript` |
 | Load remote Link and MultiSelect options | `linkDataSource` or field `link_config` |
 | Open a linked record | `provideVfFlow({ linkHref: ... })` |
+| Offer "Create a new …" in Link pickers (opens in a new tab; return null to leave it out) | `provideVfFlow({ linkCreateHref: document => url })` or provide `VF_LINK_CREATE_HREF` |
 | Forget Link lookups on sign-out | `clearVfLinkCaches()` |
 | Page long tables | `provideVfFlow({ tablePagination: true })`, or field `pagination` / `page_size` |
 | Search paged tables | `provideVfFlow({ tableSearch: true })`, or field `searchable` |

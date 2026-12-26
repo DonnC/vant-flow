@@ -8,6 +8,7 @@
 
 ### Added
 
+- Link pickers can offer **Create a new …** at the bottom, when the host gives `linkCreateHref` (or provides `VF_LINK_CREATE_HREF`). It opens the new record in another tab, so the form being filled is kept, and the next search finds the new record. Returning null leaves it out, for example when the person may not create that type.
 - A Link field's builder settings show **Records that can be chosen** when the host offers limits for the target document (`filter_presets`, each a label and `filters`, beside `fields` in the runtime `documents`). Choosing one sets `link_config.filters`, which the Link already applies when it searches.
 - Float fields take `precision`, the decimal places kept (0 to 9), set as **Decimals** in the builder; the input steps by that amount, so 6 accepts 1.234567.
 - A table field set read-only (`read_only`, or `frm.set_df_property(table, 'read_only', true)` from a form script, also after the form is drawn) keeps its cells read-only and hides add, edit and remove, also in a form that can be edited.

@@ -348,6 +348,8 @@ export interface VfFlowConfig {
     quill?: QuillConfig;
     /** Where a Link field's "open" button goes. Without it, Link fields have no open button. */
     linkHref?: VfLinkHrefResolver;
+    /** Where a Link picker's "Create a new …" option goes. Without it, pickers offer no create option. */
+    linkCreateHref?: VfLinkCreateHrefResolver;
     /**
      * Add Vant Flow's theme stylesheet to the page (default true). Turn it off in a host on Tailwind CSS 4 that
      * imports `vant-flow/theme/tailwind.css`, which brings the theme in Tailwind's own layers.
@@ -382,6 +384,8 @@ export interface VfLinkHrefTarget {
 }
 
 export type VfLinkHrefResolver = (target: VfLinkHrefTarget) => string | null;
+
+export type VfLinkCreateHrefResolver = (document: string) => string | null;
 ```
 
 ## projects/vant-flow/src/lib/utils/script-editor-support.ts

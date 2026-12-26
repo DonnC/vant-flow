@@ -84,6 +84,20 @@
           </div>
         }
 
+        @if (createHref()) {
+          <button
+            type="button"
+            (mousedown)="$event.preventDefault()"
+            (click)="createLinkedDocument()"
+            [title]="createLabel + ' (opens in a new tab)'"
+            class="flex w-full items-center gap-2 border-t border-vf-neutral-100 px-4 py-3 text-left text-sm font-medium text-vf-primary-700 hover:bg-vf-neutral-50">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" aria-hidden="true">
+              <path d="M12 5v14M5 12h14"/>
+            </svg>
+            {{ createLabel }}
+          </button>
+        }
+
         @if (filterSummary) {
           <div class="px-4 py-3 text-xs text-vf-neutral-500 bg-vf-neutral-50 border-t border-vf-neutral-100 italic">
             Filtered by: {{ filterSummary }}
