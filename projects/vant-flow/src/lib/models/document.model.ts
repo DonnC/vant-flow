@@ -184,6 +184,8 @@ export interface DocumentField {
   virtual?: boolean;
   /** Left out when a record is copied or pasted. Unique fields and passwords always are. */
   no_copy?: boolean;
+  /** Float: decimal places kept, 0 to 9 (2 when left out). The input steps by it; hosts may size their storage by it. */
+  precision?: number;
   /**
    * Data, Text and Text Editor: text to highlight, by name (`placeholder` for `{{ name }}`, or one given to
    * `provideVfFlow`) or as `{ pattern, tone }`. Only a look; the value stays as typed.

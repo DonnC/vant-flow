@@ -206,6 +206,7 @@
             <input #line [class.vf-marked]="highlightsInput"
               [id]="controlId" [attr.aria-label]="ariaLabel" [attr.aria-describedby]="helpId" [attr.aria-invalid]="ariaInvalid" [attr.aria-required]="isMandatory || null"
               [type]="resolvedTextInputType"
+              [attr.step]="numberStep"
               class="vf-control"
               (click)="onInputClick($event)"
               [ngModel]="value"

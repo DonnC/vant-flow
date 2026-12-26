@@ -228,7 +228,7 @@ flowchart LR
 
 **Schema and data are separate.** A definition describes fields, layout and actions. Record values enter through `initialData`. Runtime `[metadata]` supplies host context through `frm.metadata`; it is separate from persisted schema metadata.
 
-**Choices and code have their own fields.** Select and MultiSelect take one option per line, either `value` or `value | Label`: the value is stored and the label is shown. MultiSelect stores a list and shows it as small tokens in an input-sized box, with a checkbox menu (filterable for long lists). A Code field's `options` is its language (`json`, `python`, `sql`, ...): it highlights and formats with Monaco, checks JSON syntax, and falls back to a monospace text area when Monaco is not set up. Drag its bottom edge to resize it.
+**Choices and code have their own fields.** Select and MultiSelect take one option per line, either `value` or `value | Label`: the value is stored and the label is shown. MultiSelect stores a list and shows it as small tokens in an input-sized box, with a checkbox menu (filterable for long lists). A Code field's `options` is its language (`json`, `python`, `sql`, ...): it highlights and formats with Monaco, checks JSON syntax, and falls back to a monospace text area when Monaco is not set up. Drag its bottom edge to resize it. A Float field's `precision` is the decimal places it keeps (**Decimals** in the builder, 0 to 9); its input steps by that amount.
 
 ```json
 { "fieldname": "channels", "fieldtype": "MultiSelect", "label": "Channels", "options": "system | System\nemail | Email\nsms | SMS" }

@@ -47,6 +47,15 @@
   </div>
 }
 
+@if (field()!.fieldtype === 'Float') {
+  <div class="space-y-1">
+    <label class="vf-label">Decimals</label>
+    <input class="vf-control" type="number" min="0" max="9" step="1" placeholder="2"
+      [ngModel]="field()!.precision" (ngModelChange)="edits.update('precision', $event === null || $event === '' ? undefined : $event)">
+    <p class="text-xs text-vf-neutral-500">Places kept after the point, such as 6 for an exchange rate.</p>
+  </div>
+}
+
 @if (field()!.fieldtype === 'Url') {
   <div class="space-y-4 p-3 rounded-xl border border-vf-primary-100 bg-vf-primary-50/30">
     <div class="space-y-1">
