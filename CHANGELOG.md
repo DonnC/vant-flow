@@ -8,6 +8,7 @@
 
 ### Added
 
+- A Link field's builder settings show **Records that can be chosen** when the host offers limits for the target document (`filter_presets`, each a label and `filters`, beside `fields` in the runtime `documents`). Choosing one sets `link_config.filters`, which the Link already applies when it searches.
 - Float fields take `precision`, the decimal places kept (0 to 9), set as **Decimals** in the builder; the input steps by that amount, so 6 accepts 1.234567.
 - A table field set read-only (`read_only`, or `frm.set_df_property(table, 'read_only', true)` from a form script, also after the form is drawn) keeps its cells read-only and hides add, edit and remove, also in a form that can be edited.
 - `VF_HOST_SHOWS_CALL_ERRORS`: a host app that already shows failed requests provides `true`, so `frm.call` returns the failure to the script without a second message. A failed call's message is now the server's own (`detail`, `message` or `error`), never Angular's "Http failure response for …".

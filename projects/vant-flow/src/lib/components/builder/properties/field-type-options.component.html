@@ -31,6 +31,19 @@
   </div>
 }
 
+@if (field()!.fieldtype === 'Link' && (linkPresets().length || chosenPreset() === -2)) {
+  <div class="space-y-1">
+    <label class="vf-label">Records that can be chosen</label>
+    <select class="vf-control" [ngModel]="chosenPreset()" (ngModelChange)="choosePreset($event)">
+      <option [ngValue]="-1">Any record</option>
+      @for (preset of linkPresets(); track preset.label; let index = $index) {
+        <option [ngValue]="index">{{ preset.label }}</option>
+      }
+      @if (chosenPreset() === -2) { <option [ngValue]="-2" disabled>Only records where {{ filtersText() }}</option> }
+    </select>
+  </div>
+}
+
 @if (field()!.fieldtype === 'Attach') {
   <div class="space-y-2 rounded-xl border border-vf-neutral-200 bg-vf-neutral-50/60 p-3">
     <label class="flex items-start gap-3 cursor-pointer">

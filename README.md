@@ -279,6 +279,7 @@ Bind it from your component with `(formReady)="configureForm($event)"`. Other AP
 | Page long tables | `provideVfFlow({ tablePagination: true })`, or field `pagination` / `page_size` |
 | Search paged tables | `provideVfFlow({ tableSearch: true })`, or field `searchable` |
 | Fill a field from a linked record | Field `fetch_from: 'customer.email'`, or **Fill From** in the builder |
+| Limit which records a Link offers | Field `link_config.filters` (`{ is_group: 0 }`); in the builder, **Records that can be chosen** lists the limits your host offers for the target document as `filter_presets` (`[{ label, filters }]`) in its runtime `documents` |
 | Highlight text such as `{{ name }}` | Field `text_highlights: ['placeholder']`; add your own with `provideVfFlow({ textHighlights: [...] })` |
 | Copy a record or a form, and paste it | `copyRecord`, `copyForm`, `readCopied`, `copyableValues`; field `no_copy` |
 | Upload attachments/signatures | `mediaHandler` |
