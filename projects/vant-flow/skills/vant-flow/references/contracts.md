@@ -189,6 +189,10 @@ export interface DocumentField {
   options?: string; // Newline-separated `value` or `value | Label` for Select/MultiSelect, language for Code, autocomplete purpose for Password, target document for Link/ChildTable, button style for Button, content for Markdown
   hidden?: boolean;
   read_only?: boolean;
+  /** Left out when the record is printed. */
+  print_hide?: boolean;
+  /** Int and Float columns of a table: add them up in a total row when printed. */
+  print_total?: boolean;
   /** Shipped by the host, such as a workflow's state: the builder shows it but never edits, moves or removes it. */
   locked?: boolean;
   depends_on?: string; // Visible if expression is truthy
@@ -231,6 +235,8 @@ export interface DocumentSection {
   description?: string;
   depends_on?: string; // Evaluate expression to show/hide section
   hidden?: boolean; // New: for scripting API control
+  /** Left out when the record is printed. */
+  print_hide?: boolean;
   collapsible?: boolean;
   collapsed?: boolean;
   columns_count?: number;
@@ -350,6 +356,8 @@ export interface VfFlowConfig {
     linkHref?: VfLinkHrefResolver;
     /** Where a Link picker's "Create a new …" option goes. Without it, pickers offer no create option. */
     linkCreateHref?: VfLinkCreateHrefResolver;
+    /** Replaces the browser's printing when a script runs `frm.print()`. */
+    printHandler?: VfPrintHandler;
     /**
      * Add Vant Flow's theme stylesheet to the page (default true). Turn it off in a host on Tailwind CSS 4 that
      * imports `vant-flow/theme/tailwind.css`, which brings the theme in Tailwind's own layers.
@@ -919,6 +927,8 @@ readonly metadata = input<any>();
 readonly linkDataSource = input<VfLinkDataSource>();
 readonly allowCode = input(false);
 readonly scriptSupport = input<VfScriptEditorSupportOptions>();
+readonly offer = input<readonly string[]>();
+readonly pageSettings = input(true);
 readonly pageChange = output<VfPageDefinition>();
 readonly draft = linkedSignal(() => this.page());
 readonly running = linkedSignal<VfPageDefinition, VfPageDefinition>({
@@ -928,7 +938,8 @@ readonly adding = signal(false);
 readonly panel = signal<Panel | null>(null);
 readonly selected = signal<string | null>(null);
 readonly width = signal<VfBlockWidth>('full');
-readonly offered = computed(() => this.types.filter(type => this.allowCode() || !type.code));
+readonly offered = computed(() => this.types.filter(type => (this.allowCode() || !type.code)
+    && (!this.offer() || this.offer()!.includes(type.type))));
 nameOf(block: VfPageBlock): string;
 widthOf(block: VfPageBlock): VfBlockWidth;
 another(index: number): VfPageBlockType | null;
@@ -995,6 +1006,8 @@ export * from './lib/config';
 export * from './lib/theme/theme';
 
 export * from './lib/link-href';
+
+export * from './lib/print-handler';
 
 export * from './lib/table-pagination';
 

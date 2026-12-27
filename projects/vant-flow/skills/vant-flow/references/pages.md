@@ -28,4 +28,4 @@ When the server says data changed, call `page.changed(block => block.settings?.d
 
 ## Editing
 
-`vf-page-builder` edits a page in place and emits whole pages through `(pageChange)`; the host saves them. `[linkDataSource]` fills Link settings and receives the settings form as `frm`. `[allowCode]` only hides HTML, scripts and conditions, so check the right to write them on the server.
+`vf-page-builder` edits a page in place and emits whole pages through `(pageChange)`; the host saves them. `[linkDataSource]` fills Link settings and receives the settings form as `frm`. `[allowCode]` only hides HTML, scripts and conditions, so check the right to write them on the server. `[offer]` limits **Add block** to the types named; `[pageSettings]="false"` hides Page settings when the host keeps the title and script.

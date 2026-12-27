@@ -4,6 +4,8 @@
 
 ### Added
 
+- `vf-page-builder` takes `[offer]`, the block types its **Add block** lists, and `[pageSettings]`, to hide Page settings
+  when the host keeps the title and script.
 - Fields and sections have *Hide When Printing* (`print_hide`), and Int and Float fields *Total When Printing*
   (`print_total`), for hosts that print records.
 

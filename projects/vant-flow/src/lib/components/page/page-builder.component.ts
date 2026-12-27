@@ -38,7 +38,7 @@ interface Panel { form: DocumentDefinition; values: Record<string, unknown>; wid
           </ul>
         }
       </div>
-      <button type="button" class="vf-btn" (click)="editPage()">Page settings</button>
+      @if (pageSettings()) { <button type="button" class="vf-btn" (click)="editPage()">Page settings</button> }
       <span class="ml-auto flex gap-2"><ng-content /></span>
     </div>
 
@@ -106,6 +106,10 @@ export class VfPageBuilder {
   readonly allowCode = input(false);
   /** The host's own names for the script editor. */
   readonly scriptSupport = input<VfScriptEditorSupportOptions>();
+  /** Only these block types in Add block, by `type`; blocks of other types already on the page still show. */
+  readonly offer = input<readonly string[]>();
+  /** Show the Page settings button (title and client script). Off when the host keeps those itself. */
+  readonly pageSettings = input(true);
   readonly pageChange = output<VfPageDefinition>();
 
   private readonly types = inject(VF_BLOCK_TYPES);
@@ -123,7 +127,8 @@ export class VfPageBuilder {
   readonly selected = signal<string | null>(null);
   readonly width = signal<VfBlockWidth>('full');
   protected readonly widths = BLOCK_WIDTHS;
-  readonly offered = computed(() => this.types.filter(type => this.allowCode() || !type.code));
+  readonly offered = computed(() => this.types.filter(type => (this.allowCode() || !type.code)
+    && (!this.offer() || this.offer()!.includes(type.type))));
 
   nameOf(block: VfPageBlock): string { return block.label || (block.type === 'Text' && block.options?.slice(0, 40)) || this.typeOf(block)?.label || block.type; }
   widthOf(block: VfPageBlock): VfBlockWidth { return block.width ?? this.typeOf(block)?.width ?? 'full'; }

@@ -90,4 +90,15 @@ describe('VfPageBuilder', () => {
     expect(trusted.last()).toMatchObject({ title: 'Work', client_script: "frm.set_intro('hi')" });
     expect(trusted.root.textContent).toContain('hi');
   });
+
+  it('offers only the block types a host names, and can leave page settings to the host', async () => {
+    const { fixture, root, press, settle } = await build();
+    fixture.componentRef.setInput('offer', ['Text', 'Spacer']);
+    fixture.componentRef.setInput('pageSettings', false);
+    await settle();
+    await press('Add block');
+    const offered = [...root.querySelectorAll('ul button')].map(item => item.textContent!.trim());
+    expect(offered).toEqual(['Text', 'Spacer']);
+    expect([...root.querySelectorAll('button')].some(item => item.textContent!.trim() === 'Page settings')).toBe(false);
+  });
 });
