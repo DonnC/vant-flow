@@ -49,7 +49,7 @@ Unresolvable references and failed image previews show amber warnings. Preview f
 
 ## HTML content policy
 
-Html uses Angular innerHTML with `bypassSecurityTrustHtml`; it is not a sanitizer or a sandbox. The host owns the trust policy for supplied markup. Inserting a script tag with innerHTML also does not establish a supported JavaScript execution lifecycle. Keep behavior in form scripts or host components instead of promising that arbitrary embedded scripts will execute.
+Html, Text Editor content and Html page blocks pass through vant-flow's `cleanHtml` before Angular innerHTML: scripts, frames, objects, `<style>`, form controls, `on*` handlers, script links and inline styles with `url(...)` or `position: fixed` are removed; other inline styles stay. It is not a sandbox. Inserting a script tag with innerHTML also does not establish a supported JavaScript execution lifecycle. Keep behavior in form scripts or host components instead of promising that arbitrary embedded scripts will execute.
 
 ## Monaco and API discovery
 

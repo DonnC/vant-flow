@@ -16,7 +16,7 @@
 
 ### Security
 
-- Html fields, Text Editor content and Html page blocks are cleaned with Angular's sanitizer before they show, instead of being trusted as written: scripts, event handlers and `javascript:` links are removed. Markup that relied on them must move to a form script.
+- Html fields, Text Editor content and Html page blocks are cleaned before they show, instead of being trusted as written: scripts, frames, embedded objects, `<style>`, form controls, event handlers, `javascript:` links and inline styles that load from elsewhere (`url(...)`) or pin themselves over the page (`position: fixed`) are removed. Other inline styles are kept. Markup that relied on what is removed must move to a form script.
 
 ### Added
 

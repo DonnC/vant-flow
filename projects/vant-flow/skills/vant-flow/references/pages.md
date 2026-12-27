@@ -14,7 +14,7 @@ Every block has `id`, a unique `fieldname`, `type`, `label`, `width` (`quarter`,
 | `List` | Rows of `{ label, description, badge, target }`, or `{ rows, target }` for **See all** | `target`, `empty`, `refresh_every` |
 | `Shortcut` | A tile that opens `target`; with `count` such as `{} open`, its number too | `target`, `count`, `tone`, `refresh_every` |
 | `Links` | Fixed links from `settings.links` | `links` |
-| `Html` | `options` as HTML, not sanitized | |
+| `Html` | `options` as HTML, cleaned like an Html field (scripts and handlers removed, inline styles kept) | |
 
 Add or extend types with `provideVfFlow({ pageBlocks })`. An entry with a built-in `type` changes that one, for example its `settings` fields. A component reads its block, value, loading and error from `inject(VF_PAGE_BLOCK)`. Set `loads` when it needs data, `untitled` when it has no label, `rows` when a setting is a table people add to, and `code` when it holds HTML or scripts.
 
