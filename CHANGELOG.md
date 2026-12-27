@@ -21,6 +21,7 @@
 
 ### Fixed
 
+- A Link field with no placeholder of its own reads "Choose a Print Layout" for a Link to `PrintLayout`, the type name in plain words, instead of "Reference PrintLayout".
 - Html fields and blocks keep a fully sandboxed frame (`<iframe sandbox srcdoc="…">`), so previews shown in one
   appear again. Other frames, and frames with any `allow-` permission, are still removed.
 

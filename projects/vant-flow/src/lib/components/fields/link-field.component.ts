@@ -51,9 +51,12 @@ export class VfLinkField implements OnInit, DoCheck, OnDestroy {
     return !!this.config?.data_source;
   }
 
+  /** "Choose a Print Layout" for a Link to PrintLayout: the type name in plain words. */
   private get referenceLabel() {
-    const target = this.host.field.options;
-    return target ? `Reference ${target}` : 'Reference document';
+    const target = String(this.host.field.options ?? '').trim();
+    if (!target) return 'Choose a record';
+    const words = target.replace(/[_-]+/g, ' ').replace(/([a-z0-9])([A-Z])/g, '$1 $2').replace(/([A-Z]+)([A-Z][a-z])/g, '$1 $2').trim();
+    return `Choose ${/^[AEIOU]/i.test(words) ? 'an' : 'a'} ${words}`;
   }
 
   get placeholder() {
