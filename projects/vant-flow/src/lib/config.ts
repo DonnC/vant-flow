@@ -2,6 +2,7 @@ import { EnvironmentProviders, makeEnvironmentProviders, provideEnvironmentIniti
 import { provideMonacoEditor, NgxMonacoEditorConfig } from 'ngx-monaco-editor-v2';
 import { provideQuillConfig, QuillConfig } from 'ngx-quill/config';
 import { VF_LINK_HREF, VfLinkHrefResolver, VF_LINK_CREATE_HREF, VfLinkCreateHrefResolver } from './link-href';
+import { VF_PRINT_HANDLER, VfPrintHandler } from './print-handler';
 import { VF_TABLE_PAGINATION, tablePaginationDefaults } from './table-pagination';
 import { VF_TABLE_SEARCH } from './table-search';
 import { VF_PAGE_BLOCK_TYPES, VfPageBlockType } from './models/page.model';
@@ -64,6 +65,8 @@ export interface VfFlowConfig {
     linkHref?: VfLinkHrefResolver;
     /** Where a Link picker's "Create a new …" option goes. Without it, pickers offer no create option. */
     linkCreateHref?: VfLinkCreateHrefResolver;
+    /** Replaces the browser's printing when a script runs `frm.print()`. */
+    printHandler?: VfPrintHandler;
     /**
      * Add Vant Flow's theme stylesheet to the page (default true). Turn it off in a host on Tailwind CSS 4 that
      * imports `vant-flow/theme/tailwind.css`, which brings the theme in Tailwind's own layers.
@@ -94,6 +97,7 @@ export function provideVfFlow(config?: VfFlowConfig): EnvironmentProviders {
         provideQuillConfig(config?.quill || DEFAULT_QUILL_CONFIG),
         ...(config?.linkHref ? [{ provide: VF_LINK_HREF, useValue: config.linkHref }] : []),
         ...(config?.linkCreateHref ? [{ provide: VF_LINK_CREATE_HREF, useValue: config.linkCreateHref }] : []),
+        ...(config?.printHandler ? [{ provide: VF_PRINT_HANDLER, useValue: config.printHandler }] : []),
         ...(config?.tablePagination === undefined ? [] : [{ provide: VF_TABLE_PAGINATION, useValue: tablePaginationDefaults(config.tablePagination) }]),
         ...(config?.tableSearch === undefined ? [] : [{ provide: VF_TABLE_SEARCH, useValue: config.tableSearch }]),
         ...(config?.textHighlights ? [{ provide: VF_TEXT_HIGHLIGHTS, useValue: [VF_PLACEHOLDER_HIGHLIGHT, ...config.textHighlights] }] : []),

@@ -27,6 +27,7 @@ export * from './lib/services/app-utility.service';
 export * from './lib/config';
 export * from './lib/theme/theme';
 export * from './lib/link-href';
+export * from './lib/print-handler';
 export * from './lib/table-pagination';
 export * from './lib/table-search';
 export * from './lib/call-errors';

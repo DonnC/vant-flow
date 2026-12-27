@@ -88,6 +88,17 @@ describe('VfRenderer', () => {
         };
     });
 
+    it('prints the page with the browser instead of calling the form again', () => {
+        vi.useFakeTimers();
+        const print = vi.spyOn(window, 'print').mockImplementation(() => undefined);
+        component.onPrint();
+        vi.advanceTimersByTime(500);
+        expect(print).toHaveBeenCalledTimes(1);
+        expect(mockFormContext.print).not.toHaveBeenCalled();
+        vi.useRealTimers();
+        print.mockRestore();
+    });
+
     it('jumps to a visible section within this renderer and omits hidden sections', () => {
         component.document = {
             name: 'Sections', show_section_navigator: true,

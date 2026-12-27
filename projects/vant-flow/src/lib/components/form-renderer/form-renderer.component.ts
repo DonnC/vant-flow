@@ -5,6 +5,7 @@ import { FormsModule } from '@angular/forms';
 import { DEFAULT_FORM_ACTIONS, DocumentDefinition, DocumentField, DocumentSection, VfButtonActionContext, VfLinkDataSource, VfLinkRequestObserver, VfMediaHandler, VfMediaResolver, VfRendererButtonEvent, VfRendererChangeEvent, VfSecretHandler } from '../../models/document.model';
 import { withSecretTable } from '../../secret-field';
 import { VfFormContext } from '../../services/form-context';
+import { VF_PRINT_HANDLER } from '../../print-handler';
 import { VfUtilityService } from '../../services/app-utility.service';
 import { fillOnLinkChange } from '../../utils/link-fetch';
 
@@ -78,6 +79,7 @@ export class VfRenderer implements OnInit, OnChanges, OnDestroy, AfterViewInit {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly http = inject(HttpClient);
   private readonly changes = inject(ChangeDetectorRef);
+  private readonly printHandler = inject(VF_PRINT_HANDLER, { optional: true });
   private static rendererSequence = 0;
   readonly sectionPrefix = `vf-form-${++VfRenderer.rendererSequence}-section-`;
   private previousStep: number | null = null;
@@ -151,8 +153,10 @@ export class VfRenderer implements OnInit, OnChanges, OnDestroy, AfterViewInit {
     return this.getSubmitActionConfig().type || 'primary';
   }
 
+  /** `frm.print()`: the host's print handler when given, else the browser prints the page (calling the form again would loop). */
   onPrint() {
-    printForm(this.ctx);
+    if (this.printHandler) { this.printHandler(this.ctx); return; }
+    printForm();
   }
 
   constructor() {

@@ -2,11 +2,17 @@
 
 ## Unreleased
 
+### Fixed
+
+- `frm.print()` opens the browser's print dialog. It used to call itself again, so nothing printed.
+
 ### Security
 
 - Html fields, Text Editor content and Html page blocks are cleaned with Angular's sanitizer before they show, instead of being trusted as written: scripts, event handlers and `javascript:` links are removed. Markup that relied on them must move to a form script.
 
 ### Added
+
+- Hosts can print forms their own way: `provideVfFlow({ printHandler })` (or `VF_PRINT_HANDLER`) is called when a script runs `frm.print()`, for example to open a print dialog with server layouts and PDFs.
 
 - Link pickers can offer **Create a new …** at the bottom, when the host gives `linkCreateHref` (or provides `VF_LINK_CREATE_HREF`). It opens the new record in another tab, so the form being filled is kept, and the next search finds the new record. Returning null leaves it out, for example when the person may not create that type.
 - A Link field's builder settings show **Records that can be chosen** when the host offers limits for the target document (`filter_presets`, each a label and `filters`, beside `fields` in the runtime `documents`). Choosing one sets `link_config.filters`, which the Link already applies when it searches.

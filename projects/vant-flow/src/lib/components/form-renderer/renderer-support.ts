@@ -237,12 +237,12 @@ export function actionButtonClass(style?: string): string {
 }
 
 /** Prints with the `vf-printing` body class, removed after printing (or after a second where afterprint is unreliable). */
-export function printForm(ctx: VfFormContext) {
+export function printForm() {
   if (typeof document === 'undefined') return;
   document.body.classList.add('vf-printing');
   // A short delay lets the print styles apply before the browser captures the page.
   setTimeout(() => {
-    ctx.print();
+    window.print();
     const clear = () => {
       document.body.classList.remove('vf-printing');
       window.removeEventListener('afterprint', clear);
