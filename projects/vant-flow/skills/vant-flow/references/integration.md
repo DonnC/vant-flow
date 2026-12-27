@@ -38,8 +38,10 @@ The component layer is plain CSS in `vant-flow/theme/components.css` (`vf-contro
 
 ## Responsive form flow
 
-Continuous forms and guided steppers both support optional section anchors. `is_stepper` and
-`show_section_navigator` remain independent schema settings. Stepper anchors list only visible sections
+Continuous, tabbed and guided-step forms all support optional section anchors. `is_stepper` and
+`show_section_navigator` remain independent schema settings. A tabbed form is a stepper with `is_tabbed`: its tabs
+are its steps, so `frm.go_to_step`, `frm.set_step_hidden`, `frm.validate_step` and the `before_step_change` /
+`after_step_change` events work the same, and opening a tab fires both events. Stepper anchors list only visible sections
 in the current step. A responsive anchor bar uses measured label widths and an overflow disclosure;
 narrow containers show a Sections disclosure. All sections within the current group stay rendered.
 The renderer stacks columns below600px container width, independently of the host screen width. Hosts

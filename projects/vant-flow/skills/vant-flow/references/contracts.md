@@ -466,7 +466,7 @@ type MonacoLike = {
 export const VF_FRM_METHOD_COMPLETIONS: readonly VfScriptEditorCompletion[] = [
   { label: 'on', insertText: "on('${1:event}', (${2:val}, ${3:frm}) => {\n  $0\n})", documentation: 'Listen to field or form events.' },
   { label: 'validate', insertText: 'validate()', documentation: 'Run full-form validation.' },
-  { label: 'validate_step', insertText: 'validate_step()', documentation: 'Run current step validation.' },
+  { label: 'validate_step', insertText: 'validate_step()', documentation: 'Check the fields of the current step or tab.' },
   { label: 'set_value', insertText: "set_value('${1:fieldname}', ${2:value})", documentation: 'Set a field value.' },
   { label: 'get_value', insertText: "get_value('${1:fieldname}')", documentation: 'Read a field value.' },
   { label: 'has_field', insertText: "has_field('${1:fieldname}')", documentation: 'Check whether a field exists. Also supports arrays with { mode: "all" | "any" }.' },
@@ -492,10 +492,10 @@ export const VF_FRM_METHOD_COMPLETIONS: readonly VfScriptEditorCompletion[] = [
   { label: 'reset', insertText: 'reset()', documentation: 'Reset the form to defaults.' },
   { label: 'add_row', insertText: "add_row('${1:tableFieldname}', { ${2:key}: ${3:value} })", documentation: 'Add a row to a table field.' },
   { label: 'remove_row', insertText: "remove_row('${1:tableFieldname}', ${2:index})", documentation: 'Remove a table row.' },
-  { label: 'next_step', insertText: 'next_step()', documentation: 'Go to the next visible step.' },
-  { label: 'prev_step', insertText: 'prev_step()', documentation: 'Go to the previous visible step.' },
-  { label: 'go_to_step', insertText: "go_to_step('${1:step_id}')", documentation: 'Jump to a step by id or index.' },
-  { label: 'set_step_hidden', insertText: "set_step_hidden('${1:step_id}', true)", documentation: 'Hide or show a step.' },
+  { label: 'next_step', insertText: 'next_step()', documentation: 'Go to the next visible step or tab.' },
+  { label: 'prev_step', insertText: 'prev_step()', documentation: 'Go to the previous visible step or tab.' },
+  { label: 'go_to_step', insertText: "go_to_step('${1:step_id}')", documentation: 'Open a step or tab by id or index.' },
+  { label: 'set_step_hidden', insertText: "set_step_hidden('${1:step_id}', true)", documentation: 'Hide or show a step or tab.' },
   { label: 'freeze', insertText: "freeze('${1:Loading...}')", documentation: 'Show a global loading overlay.' },
   { label: 'unfreeze', insertText: 'unfreeze()', documentation: 'Hide the global loading overlay.' },
   { label: 'metadata', insertText: 'metadata', documentation: 'Read the injected runtime metadata object for current user, tenant, permissions, and host context.', kind: 'property' }

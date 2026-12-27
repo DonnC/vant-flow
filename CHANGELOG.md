@@ -7,6 +7,8 @@
 - **Tabs:** a form's flow can be *Tabs*, besides Continuous and Guided steps (`is_tabbed` with `is_stepper`). Tabs
   group sections as steps do, but any tab opens at any time, there is no Back or Continue, and the form has one
   Submit, which opens the tab of the first invalid field.
+  Tabs are steps, so scripts use the same calls and events (`frm.go_to_step`, `frm.set_step_hidden`,
+  `before_step_change`, `after_step_change`); the editor's hints say so.
 - `vf-page-builder` takes `[palette]`, a pane on the left listing the blocks to drag onto the page or press, in place
   of the Add block menu, and `[presets]` (`VfPageBlockPreset`), ready-made blocks listed first, such as a document's
   fields, added as they are.
