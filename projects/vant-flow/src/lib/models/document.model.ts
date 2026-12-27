@@ -194,6 +194,10 @@ export interface DocumentField {
   options?: string; // Newline-separated `value` or `value | Label` for Select/MultiSelect, language for Code, autocomplete purpose for Password, target document for Link/ChildTable, button style for Button, content for Markdown
   hidden?: boolean;
   read_only?: boolean;
+  /** Left out when the record is printed. */
+  print_hide?: boolean;
+  /** Int and Float columns of a table: add them up in a total row when printed. */
+  print_total?: boolean;
   /** Shipped by the host, such as a workflow's state: the builder shows it but never edits, moves or removes it. */
   locked?: boolean;
   depends_on?: string; // Visible if expression is truthy
@@ -237,6 +241,8 @@ export interface DocumentSection {
   description?: string;
   depends_on?: string; // Evaluate expression to show/hide section
   hidden?: boolean; // New: for scripting API control
+  /** Left out when the record is printed. */
+  print_hide?: boolean;
   collapsible?: boolean;
   collapsed?: boolean;
   columns_count?: number;

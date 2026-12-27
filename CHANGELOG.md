@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Added
+
+- Fields and sections have *Hide When Printing* (`print_hide`), and Int and Float fields *Total When Printing*
+  (`print_total`), for hosts that print records.
+
 ### Fixed
 
 - `frm.print()` opens the browser's print dialog. It used to call itself again, so nothing printed.
