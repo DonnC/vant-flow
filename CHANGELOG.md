@@ -4,6 +4,7 @@
 
 ### Added
 
+- Page blocks can be `two_thirds` or `three_quarters` wide, besides quarter, third, half and full.
 - `vf-page-builder` takes `[offer]`, the block types its **Add block** lists, and `[pageSettings]`, to hide Page settings
   when the host keeps the title and script.
 - Fields and sections have *Hide When Printing* (`print_hide`), and Int and Float fields *Total When Printing*

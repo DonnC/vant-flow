@@ -77,7 +77,7 @@ interface Panel { form: DocumentDefinition; values: Record<string, unknown>; wid
         @if (open.width) {
           <fieldset class="px-6 pb-5">
             <legend class="mb-1.5 text-xs font-medium text-vf-neutral-700">Width</legend>
-            <div class="grid grid-cols-4 gap-2">
+            <div class="grid grid-cols-3 gap-2">
               @for (choice of widths; track choice.value) {
                 <label class="vf-width">
                   <input type="radio" name="vf-block-width" [value]="choice.value" [checked]="width() === choice.value" (change)="width.set(choice.value)">

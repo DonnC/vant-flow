@@ -4,7 +4,7 @@
 
 ## Blocks
 
-Every block has `id`, a unique `fieldname`, `type`, `label`, `width` (`quarter`, `third`, `half`, `full`), and `settings`.
+Every block has `id`, a unique `fieldname`, `type`, `label`, `width` (`quarter`, `third`, `half`, `two_thirds`, `three_quarters`, `full`), and `settings`.
 
 | Type | Shows | Settings |
 | --- | --- | --- |

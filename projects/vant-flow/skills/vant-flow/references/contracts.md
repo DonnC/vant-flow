@@ -783,7 +783,7 @@ downloadJson();
 ## projects/vant-flow/src/lib/models/page.model.ts
 
 ```typescript
-export type VfBlockWidth = 'quarter' | 'third' | 'half' | 'full';
+export type VfBlockWidth = 'quarter' | 'third' | 'half' | 'two_thirds' | 'three_quarters' | 'full';
 
 export interface VfPageBlock {
   id: string;

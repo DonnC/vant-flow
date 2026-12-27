@@ -14,7 +14,8 @@ const form = (name: string, fields: DocumentField[]): DocumentDefinition =>
 /** The widths a block can have, drawn in the settings as the part of the row it takes. */
 export const BLOCK_WIDTHS: ReadonlyArray<{ value: VfBlockWidth; label: string; share: number }> = [
   { value: 'quarter', label: 'Quarter', share: 25 }, { value: 'third', label: 'Third', share: 33.33 },
-  { value: 'half', label: 'Half', share: 50 }, { value: 'full', label: 'Full', share: 100 }
+  { value: 'half', label: 'Half', share: 50 }, { value: 'two_thirds', label: 'Two thirds', share: 66.67 },
+  { value: 'three_quarters', label: 'Three quarters', share: 75 }, { value: 'full', label: 'Full', share: 100 }
 ];
 
 /** The settings of a block as a form, without its width, which is picked from pictures. `depends_on` runs as code, so it needs the same trust as a script. */

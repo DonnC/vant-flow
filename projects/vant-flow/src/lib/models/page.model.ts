@@ -2,7 +2,7 @@ import { InjectionToken, Signal, Type } from '@angular/core';
 import type { VfFormContext } from '../services/form-context';
 import { DocumentDefinition, DocumentField } from './document.model';
 
-export type VfBlockWidth = 'quarter' | 'third' | 'half' | 'full';
+export type VfBlockWidth = 'quarter' | 'third' | 'half' | 'two_thirds' | 'three_quarters' | 'full';
 
 /** One block of a page. Scripts reach it by `fieldname`, as they reach a field of a form. */
 export interface VfPageBlock {
