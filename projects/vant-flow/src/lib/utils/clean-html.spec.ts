@@ -21,4 +21,14 @@ describe('cleanHtml', () => {
   it('gives links that open a new tab noopener', () => {
     expect(cleanHtml('<a href="https://example.com" target="_blank">x</a>')).toContain('rel="noopener noreferrer"');
   });
+
+  it('keeps a fully sandboxed preview frame and its inline page, but no other frame', () => {
+    const kept = cleanHtml('<iframe sandbox title="Print preview" srcdoc="&lt;p&gt;Hi&lt;/p&gt;" src="https://evil.test" onload="x()" style="width:100%"></iframe>');
+    expect(kept).toContain('srcdoc=');
+    expect(kept).toContain('sandbox=""');
+    expect(kept).not.toContain('evil.test');
+    expect(kept).not.toContain('onload');
+    expect(cleanHtml('<iframe sandbox="allow-scripts" srcdoc="x"></iframe>')).toBe('');
+    expect(cleanHtml('<iframe src="https://evil.test"></iframe>')).toBe('');
+  });
 });

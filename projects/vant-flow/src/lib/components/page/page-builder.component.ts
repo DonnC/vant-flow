@@ -1,7 +1,7 @@
 import { CdkDrag, CdkDragDrop, CdkDragPlaceholder, CdkDropList } from '@angular/cdk/drag-drop';
 import { ChangeDetectionStrategy, Component, computed, ElementRef, inject, input, linkedSignal, output, signal, viewChild } from '@angular/core';
 import { DocumentDefinition, VfLinkDataSource } from '../../models/document.model';
-import { VfBlockWidth, VfPageBlock, VfPageBlockType, VfPageDataSource, VfPageDefinition } from '../../models/page.model';
+import { VfBlockWidth, VfPageBlock, VfPageBlockPreset, VfPageBlockType, VfPageDataSource, VfPageDefinition } from '../../models/page.model';
 import { moveItem, toFieldname, uniqueName } from '../../utils/document-tree';
 import { VfScriptEditorSupportOptions } from '../../utils/script-editor-support';
 import { VfRenderer } from '../form-renderer/form-renderer.component';
@@ -13,6 +13,8 @@ import { VfPage } from './page.component';
 import { VfResizablePanel } from '../../ui/resizable-panel.directive';
 
 interface Panel { form: DocumentDefinition; values: Record<string, unknown>; width?: VfBlockWidth; apply(values: Record<string, unknown>): void; }
+
+interface PaletteItem { key: string; label: string; description?: string; type?: VfPageBlockType; preset?: VfPageBlockPreset }
 
 /**
  * Edits a page in place: drag blocks, add and remove them, and set each up in a form. The blocks show their real data.
@@ -26,7 +28,25 @@ interface Panel { form: DocumentDefinition; values: Record<string, unknown>; wid
   styleUrls: ['./page-grid.css', './page-builder.component.css'],
   host: { '(keydown.escape)': 'onEscape($event)' },
   template: `
+    <div [class.vf-palette-layout]="palette()">
+    @if (palette()) {
+      <aside class="vf-palette" aria-label="Blocks to add">
+        <input type="search" class="vf-palette-search" placeholder="Find a block or field" aria-label="Find a block or field"
+          [value]="find()" (input)="find.set($any($event.target).value)">
+        <div cdkDropList [id]="paletteId" [cdkDropListConnectedTo]="[canvasId]" cdkDropListSortingDisabled [cdkDropListEnterPredicate]="never">
+          @for (group of paletteGroups(); track group.label) {
+            <h3 class="vf-palette-heading">{{ group.label }}</h3>
+            @for (item of group.items; track item.key) {
+              <button type="button" cdkDrag [cdkDragData]="item" class="vf-palette-item" [title]="item.description ?? ('Drag onto the page, or press to add ' + item.label)"
+                (click)="addFromPalette(item)">{{ item.label }}</button>
+            }
+          } @empty { <p class="vf-palette-heading">Nothing matches.</p> }
+        </div>
+      </aside>
+    }
+    <div class="min-w-0 flex-1">
     <div class="mb-4 flex flex-wrap items-center gap-2" role="toolbar" aria-label="Edit page">
+      @if (!palette()) {
       <div class="relative">
         <button #add type="button" class="vf-btn vf-btn--primary" aria-haspopup="true" [attr.aria-expanded]="adding()" (click)="adding.set(!adding())">Add block</button>
         @if (adding()) {
@@ -38,13 +58,14 @@ interface Panel { form: DocumentDefinition; values: Record<string, unknown>; wid
           </ul>
         }
       </div>
+      }
       @if (pageSettings()) { <button type="button" class="vf-btn" (click)="editPage()">Page settings</button> }
       <span class="ml-auto flex gap-2"><ng-content /></span>
     </div>
 
     <vf-page [page]="running()" [showTitle]="false" [dataSource]="dataSource()" [metadata]="metadata()" [layout]="canvas" />
     <ng-template #canvas let-page>
-      <div class="vf-page-grid" cdkDropList cdkDropListOrientation="mixed" (cdkDropListDropped)="move($event.previousIndex, $event.currentIndex)">
+      <div class="vf-page-grid" cdkDropList [id]="canvasId" cdkDropListOrientation="mixed" (cdkDropListDropped)="dropped($event)">
         @for (block of draft().blocks; track block.id; let i = $index) {
           <div cdkDrag class="vf-editing group" [attr.data-width]="widthOf(block)" [attr.data-block]="block.fieldname" [attr.data-type]="block.type" [class.vf-selected]="selected() === block.id">
             <div class="vf-editing-content" inert><vf-page-block [page]="page" [source]="block" /></div>
@@ -61,9 +82,11 @@ interface Panel { form: DocumentDefinition; values: Record<string, unknown>; wid
           @if (another(i); as type) {
             <button type="button" class="vf-more" [attr.data-width]="type.width ?? 'full'" (click)="addBlock(type, i + 1)">+ Add {{ (type.label ?? type.type).toLowerCase() }}</button>
           }
-        } @empty { <p class="rounded-xl border-2 border-dashed border-vf-neutral-200 py-12 text-center text-sm text-vf-neutral-400">Add a block to start.</p> }
+        } @empty { <p class="rounded-xl border-2 border-dashed border-vf-neutral-200 py-12 text-center text-sm text-vf-neutral-400">{{ palette() ? 'Drag a field or block here, or press one on the left.' : 'Add a block to start.' }}</p> }
       </div>
     </ng-template>
+    </div>
+    </div>
 
     @if (panel(); as open) {
       <div class="fixed inset-0 z-40 bg-black/20" (click)="close()"></div>
@@ -111,6 +134,31 @@ export class VfPageBuilder {
   /** Show the Page settings button (title and client script). Off when the host keeps those itself. */
   readonly pageSettings = input(true);
   readonly pageChange = output<VfPageDefinition>();
+  /** A pane on the left lists the blocks to drag onto the page or press, in place of the Add block menu. */
+  readonly palette = input(false);
+  /** Ready-made blocks the palette lists first, such as a document's fields. */
+  readonly presets = input<readonly VfPageBlockPreset[]>([]);
+
+  private static next = 0;
+  protected readonly canvasId = `vf-page-canvas-${VfPageBuilder.next++}`;
+  protected readonly paletteId = `${this.canvasId}-palette`;
+  protected readonly never = () => false;
+  readonly find = signal('');
+  /** Presets under their headings, then the block kinds under Blocks, filtered by what is typed. */
+  readonly paletteGroups = computed(() => {
+    const term = this.find().trim().toLowerCase();
+    const matches = (label: string) => !term || label.toLowerCase().includes(term);
+    const groups = new Map<string, PaletteItem[]>();
+    this.presets().forEach((preset, index) => {
+      if (!matches(preset.label)) return;
+      const label = preset.group ?? 'Ready-made';
+      groups.set(label, [...(groups.get(label) ?? []), { key: `preset-${index}`, label: preset.label, description: preset.description, preset }]);
+    });
+    const kinds = this.offered().filter(type => matches(type.label ?? type.type))
+      .map(type => ({ key: `type-${type.type}`, label: type.label ?? type.type, type }) as PaletteItem);
+    if (kinds.length) groups.set('Blocks', kinds);
+    return [...groups].map(([label, items]) => ({ label, items }));
+  });
 
   private readonly types = inject(VF_BLOCK_TYPES);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
@@ -138,6 +186,23 @@ export class VfPageBuilder {
     const { type } = this.draft().blocks[index];
     const kind = this.offered().find(item => item.type === type);
     return !kind || kind.untitled || kind.rows || kind.code || this.draft().blocks[index + 1]?.type === type ? null : kind;
+  }
+
+  /** A block moved on the page, or one dropped from the palette where it was let go. */
+  dropped(event: CdkDragDrop<unknown>) {
+    if (event.previousContainer === event.container) this.move(event.previousIndex, event.currentIndex);
+    else if (event.item.data) this.addFromPalette(event.item.data as PaletteItem, event.currentIndex);
+  }
+
+  /** A preset is added as it is and selected; a plain block kind opens its settings first. */
+  addFromPalette(item: PaletteItem, at = this.draft().blocks.length) {
+    if (item.type) { this.addBlock(item.type, at); return; }
+    const preset = item.preset!;
+    const taken = new Set(this.draft().blocks.map(block => block.fieldname));
+    const block: VfPageBlock = { ...structuredClone(preset.block), id: crypto.randomUUID?.() ?? `${Date.now()}-${Math.random()}`,
+      fieldname: uniqueName(toFieldname(preset.block.label || preset.label || preset.block.type), taken) };
+    this.change({ ...this.draft(), blocks: [...this.draft().blocks.slice(0, at), block, ...this.draft().blocks.slice(at)] }, true);
+    this.selected.set(block.id);
   }
 
   move(from: number, to: number) {

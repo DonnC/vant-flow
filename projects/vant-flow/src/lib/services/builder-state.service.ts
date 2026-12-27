@@ -80,9 +80,14 @@ export class VfBuilderState {
     }
 
     /** Switch presentation without discarding sections or existing step assignments. */
-    setFormFlow(stepper: boolean) {
+    /** Continuous sections, sections grouped in tabs, or guided steps; tabs and steps share the same groups. */
+    setFormFlow(stepper: boolean, tabbed = false) {
         if (this.isCustomizing()) return;
-        this.document.update(doc => withFormFlow(doc, stepper, uid));
+        this.document.update(doc => {
+            const next = withFormFlow(doc, stepper, uid);
+            const { is_tabbed, ...rest } = next;
+            return stepper && tabbed ? { ...rest, is_tabbed: true } : rest;
+        });
         this.selectedFieldId.set(null);
         this.selectedSectionId.set(null);
         this.selectedStepId.set(this.document().steps?.[0]?.id || null);

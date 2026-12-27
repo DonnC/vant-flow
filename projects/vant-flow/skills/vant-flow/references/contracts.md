@@ -324,6 +324,11 @@ export interface DocumentDefinition {
   version?: string;
   is_child_table?: boolean;
   is_stepper?: boolean;
+  /**
+   * With `is_stepper`, the steps show as tabs: any tab can be opened at any time, there is no Back or Continue, and the
+   * form has one Submit, as a form without steps. The sections stay grouped in `steps`.
+   */
+  is_tabbed?: boolean;
   show_section_navigator?: boolean;
   intro_text?: string;
   intro_color?: 'blue' | 'orange' | 'red' | 'green' | 'yellow' | 'gray';
@@ -850,6 +855,15 @@ export interface VfPageOpenEvent {
   event: Event;
 }
 
+export interface VfPageBlockPreset {
+  label: string;
+  /** The palette heading it is listed under; presets come before the plain block kinds. */
+  group?: string;
+  description?: string;
+  /** The block it adds: its `type` and any `width`, `label` or `settings`. */
+  block: Partial<Omit<VfPageBlock, 'id' | 'fieldname'>> & { type: string };
+}
+
 export interface VfPageBlockType {
   type: string;
   label?: string;
@@ -920,6 +934,8 @@ changed(affects: (block: VfPageBlock) => boolean): void;
 ```typescript
 interface Panel { form: DocumentDefinition; values: Record<string, unknown>; width?: VfBlockWidth; apply(values: Record<string, unknown>): void; }
 
+interface PaletteItem { key: string; label: string; description?: string; type?: VfPageBlockType; preset?: VfPageBlockPreset }
+
 // VfPageBuilder: public members (implementation omitted)
 readonly page = input.required<VfPageDefinition>();
 readonly dataSource = input<VfPageDataSource>();
@@ -930,6 +946,23 @@ readonly scriptSupport = input<VfScriptEditorSupportOptions>();
 readonly offer = input<readonly string[]>();
 readonly pageSettings = input(true);
 readonly pageChange = output<VfPageDefinition>();
+readonly palette = input(false);
+readonly presets = input<readonly VfPageBlockPreset[]>([]);
+readonly find = signal('');
+readonly paletteGroups = computed(() => {
+    const term = this.find().trim().toLowerCase();
+    const matches = (label: string) => !term || label.toLowerCase().includes(term);
+    const groups = new Map<string, PaletteItem[]>();
+    this.presets().forEach((preset, index) => {
+      if (!matches(preset.label)) return;
+      const label = preset.group ?? 'Ready-made';
+      groups.set(label, [...(groups.get(label) ?? []), { key: `preset-${index}`, label: preset.label, description: preset.description, preset }]);
+    });
+    const kinds = this.offered().filter(type => matches(type.label ?? type.type))
+      .map(type => ({ key: `type-${type.type}`, label: type.label ?? type.type, type }) as PaletteItem);
+    if (kinds.length) groups.set('Blocks', kinds);
+    return [...groups].map(([label, items]) => ({ label, items }));
+  });
 readonly draft = linkedSignal(() => this.page());
 readonly running = linkedSignal<VfPageDefinition, VfPageDefinition>({
     source: this.page, computation: (page, previous) => previous && page === this.emitted ? previous.value : page
@@ -943,6 +976,8 @@ readonly offered = computed(() => this.types.filter(type => (this.allowCode() ||
 nameOf(block: VfPageBlock): string;
 widthOf(block: VfPageBlock): VfBlockWidth;
 another(index: number): VfPageBlockType | null;
+dropped(event: CdkDragDrop<unknown>);
+addFromPalette(item: PaletteItem, at = this.draft().blocks.length);
 move(from: number, to: number);
 onKey(event: KeyboardEvent, index: number);
 remove(block: VfPageBlock);

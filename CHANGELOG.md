@@ -4,6 +4,13 @@
 
 ### Added
 
+- **Tabs:** a form's flow can be *Tabs*, besides Continuous and Guided steps (`is_tabbed` with `is_stepper`). Tabs
+  group sections as steps do, but any tab opens at any time, there is no Back or Continue, and the form has one
+  Submit, which opens the tab of the first invalid field.
+- `vf-page-builder` takes `[palette]`, a pane on the left listing the blocks to drag onto the page or press, in place
+  of the Add block menu, and `[presets]` (`VfPageBlockPreset`), ready-made blocks listed first, such as a document's
+  fields, added as they are.
+
 - Page blocks can be `two_thirds` or `three_quarters` wide, besides quarter, third, half and full.
 - `vf-page-builder` takes `[offer]`, the block types its **Add block** lists, and `[pageSettings]`, to hide Page settings
   when the host keeps the title and script.
@@ -11,6 +18,9 @@
   (`print_total`), for hosts that print records.
 
 ### Fixed
+
+- Html fields and blocks keep a fully sandboxed frame (`<iframe sandbox srcdoc="…">`), so previews shown in one
+  appear again. Other frames, and frames with any `allow-` permission, are still removed.
 
 - `frm.print()` opens the browser's print dialog. It used to call itself again, so nothing printed.
 

@@ -30,8 +30,8 @@
   <div class="flex flex-col gap-4 pt-2">
     <div class="space-y-2">
       <label class="vf-label">Form flow</label>
-      <vf-choice-group [options]="formFlowOptions" [selected]="state.document().is_stepper ? 'stepper' : 'continuous'"
-        [columns]="2" (selectedChange)="state.setFormFlow($event === 'stepper')"></vf-choice-group>
+      <vf-choice-group [options]="formFlowOptions" [selected]="state.document().is_stepper ? (state.document().is_tabbed ? 'tabs' : 'stepper') : 'continuous'"
+        [columns]="3" (selectedChange)="state.setFormFlow($event !== 'continuous', $event === 'tabs')"></vf-choice-group>
     </div>
 
     <vf-toggle-card

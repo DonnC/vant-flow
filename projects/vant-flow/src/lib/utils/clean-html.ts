@@ -20,8 +20,25 @@ export function cleanHtml(html: unknown): string {
   return doc.body.innerHTML;
 }
 
+/**
+ * A frame with an empty `sandbox` attribute can run no scripts, submit no forms and navigate nothing, so a preview
+ * shown in one (`<iframe sandbox srcdoc="...">`) is kept, with only its inline document.
+ */
+function sealedFrame(element: Element): boolean {
+  return element.localName.toLowerCase() === 'iframe' && element.hasAttribute('sandbox') && element.getAttribute('sandbox')!.trim() === '';
+}
+
 function clean(root: Element): void {
   for (const element of Array.from(root.querySelectorAll('*'))) {
+    if (sealedFrame(element)) {
+      for (const attribute of Array.from(element.attributes)) {
+        const name = attribute.name.toLowerCase();
+        const keep = name === 'sandbox' || name === 'srcdoc' || name === 'title' || name === 'class'
+          || (name === 'style' && !UNSAFE_STYLE.test(attribute.value));
+        if (!keep) element.removeAttribute(attribute.name);
+      }
+      continue;
+    }
     if (REMOVED.has(element.localName.toLowerCase())) {
       element.remove();
       continue;

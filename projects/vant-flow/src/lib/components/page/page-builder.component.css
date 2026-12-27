@@ -32,3 +32,16 @@ vf-page { display: block; }
 .vf-width input:checked + .vf-width-row { border-color: rgb(var(--vf-primary-500)); box-shadow: 0 0 0 1px rgb(var(--vf-primary-500)); }
 .vf-width input:checked + .vf-width-row > span { background: rgb(var(--vf-primary-500)); }
 .vf-width input:focus-visible + .vf-width-row { outline: 2px solid rgb(var(--vf-primary-600)); outline-offset: 2px; }
+
+/* Palette: blocks and ready-made ones listed on the left, to drag onto the page or press. */
+.vf-palette-layout { display: flex; gap: 1rem; align-items: flex-start; }
+.vf-palette { position: sticky; top: 0; width: 15rem; flex: none; max-height: calc(100vh - 8rem); overflow-y: auto;
+  border: 1px solid rgb(var(--vf-neutral-200)); border-radius: 0.75rem; background: rgb(var(--vf-surface)); padding: 0.75rem; }
+.vf-palette-search { width: 100%; margin-bottom: 0.5rem; padding: 0.375rem 0.625rem; font-size: 0.8125rem;
+  border: 1px solid rgb(var(--vf-neutral-200)); border-radius: 0.5rem; background: transparent; }
+.vf-palette-heading { margin: 0.75rem 0 0.25rem; font-size: 0.6875rem; font-weight: 600; letter-spacing: 0.04em;
+  text-transform: uppercase; color: rgb(var(--vf-neutral-500)); }
+.vf-palette-item { display: block; width: 100%; margin-bottom: 0.25rem; padding: 0.375rem 0.625rem; text-align: left; font-size: 0.8125rem;
+  border: 1px solid rgb(var(--vf-neutral-200)); border-radius: 0.5rem; background: rgb(var(--vf-surface)); cursor: grab; }
+.vf-palette-item:hover { border-color: rgb(var(--vf-primary-400)); background: rgb(var(--vf-neutral-50)); }
+.vf-palette-item.cdk-drag-preview { box-shadow: 0 8px 24px rgb(15 23 42 / 0.15); }

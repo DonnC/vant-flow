@@ -338,6 +338,11 @@ export interface DocumentDefinition {
   version?: string;
   is_child_table?: boolean;
   is_stepper?: boolean;
+  /**
+   * With `is_stepper`, the steps show as tabs: any tab can be opened at any time, there is no Back or Continue, and the
+   * form has one Submit, as a form without steps. The sections stay grouped in `steps`.
+   */
+  is_tabbed?: boolean;
   show_section_navigator?: boolean;
   intro_text?: string;
   intro_color?: 'blue' | 'orange' | 'red' | 'green' | 'yellow' | 'gray';

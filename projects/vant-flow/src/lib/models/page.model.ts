@@ -77,6 +77,19 @@ export interface VfPageOpenEvent {
   event: Event;
 }
 
+/**
+ * A ready-made block a page builder's palette offers, such as one of a document's fields: dragged onto the page or
+ * pressed, it is added as it is, without its settings opening first.
+ */
+export interface VfPageBlockPreset {
+  label: string;
+  /** The palette heading it is listed under; presets come before the plain block kinds. */
+  group?: string;
+  description?: string;
+  /** The block it adds: its `type` and any `width`, `label` or `settings`. */
+  block: Partial<Omit<VfPageBlock, 'id' | 'fieldname'>> & { type: string };
+}
+
 /** A kind of block. Hosts add their own with `provideVfFlow({ pageBlocks })`. */
 export interface VfPageBlockType {
   type: string;
