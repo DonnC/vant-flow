@@ -163,6 +163,23 @@ describe('VfBuilder', () => {
     expect(component.state.document().sections[0]?.columns[0]?.fields[0]?.label).toBe('Reference');
   });
 
+  it('keeps newer edits and the selection when the host echoes back an older form it was given', () => {
+    fixture.detectChanges();
+    component.state.selectedFieldId.set('field_1');
+    component.state.updateField('field_1', { fieldtype: 'Link' });
+    fixture.detectChanges();
+    const older = structuredClone(component.state.document());
+    component.state.updateField('field_1', { options: 'Customer' });
+    fixture.detectChanges();
+
+    component.ngOnChanges({
+      initialSchema: { previousValue: null, currentValue: older, firstChange: false, isFirstChange: () => false },
+    });
+
+    expect(component.state.selectedFieldId()).toBe('field_1');
+    expect(component.state.document().sections[0]?.columns[0]?.fields[0]?.options).toBe('Customer');
+  });
+
   it('does not clear the current property selection when the parent echoes back the same schema', () => {
     fixture.detectChanges();
 

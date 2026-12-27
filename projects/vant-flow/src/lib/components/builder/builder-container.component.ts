@@ -76,6 +76,12 @@ export class VfBuilder implements OnInit, OnChanges, OnDestroy {
   private schemaStabilizeHandle: number | null = null;
   private lastCustomization: string | null = null;
   private lastBase: string | null = null;
+  /**
+   * The last forms this builder handed to its host. A host that binds the emitted form straight back (as Desk does)
+   * sends one of these, possibly after newer edits; it is our own echo, not a new form, so it must not reset the
+   * builder or undo those edits.
+   */
+  private readonly recentlyEmitted: string[] = [];
 
   conflictSummary = computed(() => this.state.customizeConflicts().map(describeConflict).join('\n'));
   private readonly addSectionListener = () => this.addSection();
@@ -93,6 +99,8 @@ export class VfBuilder implements OnInit, OnChanges, OnDestroy {
     effect(() => {
       const doc = this.state.document();
       if (!this.state.isCustomizing()) {
+        this.recentlyEmitted.push(JSON.stringify(doc));
+        if (this.recentlyEmitted.length > 8) this.recentlyEmitted.shift();
         this.schemaChange.emit(doc);
         return;
       }
@@ -149,7 +157,8 @@ export class VfBuilder implements OnInit, OnChanges, OnDestroy {
       this.applyInitialSchema(this.initialSchema, true);
     } else if (changes['initialSchema'] && changes['initialSchema'].currentValue) {
       const nextSchema = changes['initialSchema'].currentValue as DocumentDefinition;
-      const changed = this.customize
+      const echo = !this.customize && this.recentlyEmitted.includes(JSON.stringify(nextSchema));
+      const changed = echo ? false : this.customize
         ? JSON.stringify(nextSchema) !== this.lastBase
         : !this.isSameDocument(this.state.document(), nextSchema);
       if (changed) {
