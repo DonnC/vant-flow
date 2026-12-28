@@ -398,7 +398,6 @@ export class VfBuilderState {
         this.autoFieldnameFieldIds.clear();
     }
 
-
     // ── Drag-Drop: move field between columns ─────────────────
     moveField(
         fromSectionId: string, fromColId: string, fromIndex: number,

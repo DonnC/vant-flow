@@ -140,6 +140,23 @@ export class VfRenderer implements OnInit, OnChanges, OnDestroy, AfterViewInit {
 
   ngAfterViewInit() {
     this.scroller.attach();
+    document.addEventListener('scroll', this.onAnyScroll, { capture: true, passive: true });
+    this.markStuck();
+  }
+
+  private stuckFrame = 0;
+  private readonly onAnyScroll = () => {
+    if (this.stuckFrame) return;
+    this.stuckFrame = requestAnimationFrame(() => { this.stuckFrame = 0; this.markStuck(); });
+  };
+
+  /** The navigation is stuck when it has moved below its place in the form; it then fills the strip above itself. */
+  private markStuck() {
+    const root = this.host.nativeElement;
+    const anchor = root.querySelector<HTMLElement>('.vf-flow-navigation-anchor');
+    const nav = root.querySelector<HTMLElement>('.vf-flow-navigation');
+    if (!anchor || !nav) return;
+    nav.classList.toggle('vf-nav-stuck', nav.getBoundingClientRect().top - anchor.getBoundingClientRect().top > 0.5);
   }
 
   getSubmitActionConfig() {
@@ -207,6 +224,8 @@ export class VfRenderer implements OnInit, OnChanges, OnDestroy, AfterViewInit {
   }
 
   ngOnDestroy() {
+    document.removeEventListener('scroll', this.onAnyScroll, { capture: true });
+    if (this.stuckFrame) cancelAnimationFrame(this.stuckFrame);
     this.scroller.detach();
     this.ctx.destroy();
   }

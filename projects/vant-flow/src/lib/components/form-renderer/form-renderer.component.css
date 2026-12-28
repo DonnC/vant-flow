@@ -1,6 +1,9 @@
 :host{display:block;min-width:0;container-type:inline-size}
 .vf-flow-navigation{position:sticky;top:var(--vf-sticky-offset,0px);z-index:20;background:rgb(var(--vf-surface));scroll-margin-top:var(--vf-sticky-offset,0px)}
 .vf-flow-navigation[hidden]{display:none}
+/* Stuck under a host's padded scroll area: fill the strip above the bar so the form does not show through it. */
+.vf-flow-navigation-anchor{height:0}
+.vf-flow-navigation.vf-nav-stuck::before{content:'';position:absolute;left:0;right:0;bottom:100%;height:var(--vf-sticky-fill,96px);background:rgb(var(--vf-surface));pointer-events:none}
 .field-group,.vf-section-anchor{scroll-margin-top:calc(var(--vf-sticky-offset,0px) + var(--vf-local-anchor-offset,0px) + 16px)}
 .vf-tab-track{display:flex;gap:4px;padding:0 24px;border-bottom:1px solid rgb(var(--vf-neutral-200));overflow-x:auto}
 .vf-tab{padding:12px 4px;margin-right:16px;border:0;border-bottom:2px solid transparent;background:none;color:rgb(var(--vf-neutral-500));font:inherit;font-size:13px;font-weight:500;white-space:nowrap;cursor:pointer}

@@ -21,6 +21,9 @@
 
 ### Fixed
 
+- A stuck tab or step bar fills the strip above it, so a host whose scroll area has top padding no longer shows the
+  form through that strip while scrolling (`--vf-sticky-fill`, 96px by default).
+
 - A Link field with no placeholder of its own reads "Choose a Print Layout" for a Link to `PrintLayout`, the type name in plain words, instead of "Reference PrintLayout".
 - Html fields and blocks keep a fully sandboxed frame (`<iframe sandbox srcdoc="…">`), so previews shown in one
   appear again. Other frames, and frames with any `allow-` permission, are still removed.
