@@ -4,6 +4,9 @@
 
 ### Added
 
+- **`vant-flow/config`**, a small entry point with the settings a host provides at its root (`VF_HOST_SHOWS_CALL_ERRORS`).
+  Importing it does not load the renderer, so an app whose forms open on later screens keeps vant-flow out of its
+  first download. `VF_HOST_SHOWS_CALL_ERRORS` is still exported from `vant-flow` too, as the same token.
 - **Tabs:** a form's flow can be *Tabs*, besides Continuous and Guided steps (`is_tabbed` with `is_stepper`). Tabs
   group sections as steps do, but any tab opens at any time, there is no Back or Continue, and the form has one
   Submit, which opens the tab of the first invalid field.

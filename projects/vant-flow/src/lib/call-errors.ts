@@ -1,7 +1,2 @@
-import { InjectionToken } from '@angular/core';
-
-/**
- * Set to true by a host app that already shows failed requests (for example from an HTTP interceptor), so
- * `frm.call` returns the failure to the script without a second message of its own.
- */
-export const VF_HOST_SHOWS_CALL_ERRORS = new InjectionToken<boolean>('VF_HOST_SHOWS_CALL_ERRORS', { providedIn: 'root', factory: () => false });
+// Defined in vant-flow/config, so a host can provide it at its root without loading the renderer.
+export { VF_HOST_SHOWS_CALL_ERRORS } from 'vant-flow/config';
