@@ -10,6 +10,20 @@ import { VfUiPrimitivesModule } from '../ui/ui-primitives.module';
 import { VfIconButton } from './shared/icon-button.component';
 import { evalExpression } from './form-renderer/renderer-support';
 
+const searchableFields = new WeakMap<DocumentField, DocumentField>();
+/** A Link with a target and no `link_config` searches its target through the host's link data source. */
+function searchable(field: DocumentField): DocumentField {
+  const target = typeof field.options === 'string' ? field.options.trim() : '';
+  if (field.fieldtype !== 'Link' || field.link_config?.data_source || !target) return field;
+  let prepared = searchableFields.get(field);
+  if (!prepared) {
+    prepared = { ...field, link_config: { cache: true, min_query_length: 0, page_size: 20, ...field.link_config, data_source: target,
+      mapping: { id: 'id', title: 'title', description: 'description', ...field.link_config?.mapping } } };
+    searchableFields.set(field, prepared);
+  }
+  return prepared;
+}
+
 @Component({
   selector: 'vf-prompt-modal',
   standalone: true,
@@ -91,7 +105,15 @@ import { evalExpression } from './form-renderer/renderer-support';
 export class VfPromptModal {
   private readonly http = inject(HttpClient);
   private readonly changes = inject(ChangeDetectorRef);
-  @Input() fields: DocumentField[] = [];
+  /**
+   * The dialog's fields. When the host gives a link data source, a Link naming its target in `options` but without a
+   * `link_config` searches that target, as it would on a form; without a data source it stays a text input.
+   */
+  @Input() set fields(fields: DocumentField[]) { this.preparedFields = fields; }
+  get fields(): DocumentField[] {
+    return this.linkDataSource ? this.preparedFields.map(searchable) : this.preparedFields;
+  }
+  private preparedFields: DocumentField[] = [];
   @Input() title: string = 'Enter Data';
   @Input() values: Record<string, any> = {};
   @Input() readOnly: boolean = false;

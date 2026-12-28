@@ -36,6 +36,22 @@ describe('Prompt media integration', () => {
     fixture.destroy();
   });
 
+  it('searches a Link that only names its target, like a form field, when the host gives a data source', async () => {
+    await TestBed.configureTestingModule({ imports: [VfPromptModal], providers: [provideHttpClient(withXhr())] }).compileComponents();
+    const fixture = TestBed.createComponent(VfPromptModal);
+    const linkDataSource = vi.fn(async (_: unknown) => [{ id: 'Manager', title: 'Manager' }]);
+    Object.assign(fixture.componentInstance, { frm: {} as VfFormContext, linkDataSource,
+      fields: [{ id: 'role', fieldname: 'role', label: 'Role', fieldtype: 'Link', options: 'Role' }] });
+    fixture.detectChanges();
+    fixture.nativeElement.querySelector('vf-link-field input').dispatchEvent(new Event('focus'));
+    await vi.waitFor(() => expect(linkDataSource).toHaveBeenCalled());
+    const request = linkDataSource.mock.calls[0][0] as { field: { options: string }; config: { data_source: string } };
+    expect(request.field.options).toBe('Role');
+    expect(request.config.data_source).toBe('Role');
+    expect(fixture.componentInstance.fields[0]).toBe(fixture.componentInstance.fields[0]);
+    fixture.destroy();
+  });
+
   it('shows fields under their headings, folds a collapsible group and hides fields whose condition is false', async () => {
     await TestBed.configureTestingModule({ imports: [VfPromptModal], providers: [provideHttpClient(withXhr())] }).compileComponents();
     const fixture = TestBed.createComponent(VfPromptModal);

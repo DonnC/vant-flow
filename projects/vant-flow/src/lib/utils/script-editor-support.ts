@@ -243,6 +243,8 @@ export function buildVfScriptEditorApiTypings(options: VfScriptEditorSupportOpti
       call(options: {
         method: string;
         args?: Record<string, unknown>;
+        /** GET and DELETE send args as query parameters; POST (the default), PUT and PATCH as the JSON body. */
+        type?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
         callback?: (response: unknown) => void;
         freeze?: boolean;
         freeze_message?: string;

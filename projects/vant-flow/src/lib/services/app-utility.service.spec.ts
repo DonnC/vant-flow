@@ -37,6 +37,22 @@ describe('VfUtilityService.call', () => {
     expect((await result).success).toBe(true);
   });
 
+  it('updates with PUT or PATCH and removes with DELETE', async () => {
+    const put = service.call({ method: '/api/document/Rule/a', type: 'PUT', args: { recipients: 'role:Manager' } });
+    const putRequest = http.expectOne(req => req.url === '/api/document/Rule/a' && req.method === 'PUT');
+    expect(putRequest.request.body).toEqual({ recipients: 'role:Manager' });
+    putRequest.flush({ name: 'a' });
+    expect((await put).success).toBe(true);
+    const patch = service.call({ method: '/api/document/Rule/a', type: 'PATCH', args: { enabled: 0 } });
+    http.expectOne(req => req.method === 'PATCH').flush({});
+    expect((await patch).success).toBe(true);
+    const removed = service.call({ method: '/api/document/Rule/a', type: 'DELETE', args: { force: 1 } });
+    const deleteRequest = http.expectOne(req => req.method === 'DELETE');
+    expect(deleteRequest.request.params.get('force')).toBe('1');
+    deleteRequest.flush(null);
+    expect((await removed).success).toBe(true);
+  });
+
   it('posts to a host path', async () => {
     const result = service.call({ method: '/api/notifications/channels/Mail/test', args: { to: 'a@example.com' } });
     const request = http.expectOne('/api/notifications/channels/Mail/test');

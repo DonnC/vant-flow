@@ -28,7 +28,7 @@ let _toastId = 0;
 export interface VfCallOptions {
   method: string;
   args?: any;
-  type?: 'GET' | 'POST';
+  type?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
   freeze?: boolean;
   freeze_message?: string;
 }
@@ -175,7 +175,8 @@ export class VfUtilityService {
    * Standardizes response to avoid throwing in client scripts.
    *
    * `method` is a method name (posted to `/api/method/<name>`), a host path starting with `/` or a full URL.
-   * `type: 'GET'` sends `args` as query parameters; the default is a POST with `args` as the JSON body.
+   * `type: 'GET'` and `'DELETE'` send `args` as query parameters; `'PUT'` and `'PATCH'` send them as the JSON body,
+   * as does the default POST.
    */
   async call({ method, args, type, freeze, freeze_message }: VfCallOptions): Promise<CallResponse> {
     if (freeze) this.freeze(freeze_message);
@@ -183,10 +184,11 @@ export class VfUtilityService {
     try {
       const url = method.startsWith('http') || method.startsWith('/') ? method : `/api/method/${method}`;
 
-      const response = await firstValueFrom(type === 'GET'
-        ? this.http.get<any>(url, { params: queryParams(args) })
-        : this.http.post<any>(url, args || {})
-      );
+      const response = await firstValueFrom(type === 'GET' ? this.http.get<any>(url, { params: queryParams(args) })
+        : type === 'DELETE' ? this.http.delete<any>(url, { params: queryParams(args) })
+        : type === 'PUT' ? this.http.put<any>(url, args || {})
+        : type === 'PATCH' ? this.http.patch<any>(url, args || {})
+        : this.http.post<any>(url, args || {}));
 
       return {
         message: response,
