@@ -280,6 +280,7 @@ Bind it from your component with `(formReady)="configureForm($event)"`. Other AP
 | Forget Link lookups on sign-out | `clearVfLinkCaches()` |
 | Page long tables | `provideVfFlow({ tablePagination: true })`, or field `pagination` / `page_size` |
 | Search paged tables | `provideVfFlow({ tableSearch: true })`, or field `searchable` |
+| Keep passwords out of dialogs | `VF_PROMPT_PASSWORDS = false` from `vant-flow/config` at the app root (or `provideVfFlow({ promptPasswords: false })`): `frm.prompt` with a Password field then fails instead of opening |
 | Fill a field from a linked record | Field `fetch_from: 'customer.email'`, or **Fill From** in the builder |
 | Limit which records a Link offers | Field `link_config.filters` (`{ is_group: 0 }`); in the builder, **Records that can be chosen** lists the limits your host offers for the target document as `filter_presets` (`[{ label, filters }]`) in its runtime `documents` |
 | Highlight text such as `{{ name }}` | Field `text_highlights: ['placeholder']`; add your own with `provideVfFlow({ textHighlights: [...] })` |

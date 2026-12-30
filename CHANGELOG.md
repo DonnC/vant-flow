@@ -8,6 +8,8 @@
   remove a record on the host. GET and DELETE send `args` as query parameters, the others as the JSON body.
 - **A Link in `frm.prompt` that only names its target** (`options: 'Role'`, no `link_config`) searches that target
   through the host's link data source, as it would on a form. It used to be a plain text input.
+- **`VF_PROMPT_PASSWORDS`** (in `vant-flow/config`, or `provideVfFlow({ promptPasswords })`): a host that wants passwords
+  typed only on a page of its own provides `false`, and `frm.prompt` with a Password field then fails instead of opening.
 - **`vant-flow/config`**, a small entry point with the settings a host provides at its root (`VF_HOST_SHOWS_CALL_ERRORS`).
   Importing it does not load the renderer, so an app whose forms open on later screens keeps vant-flow out of its
   first download. `VF_HOST_SHOWS_CALL_ERRORS` is still exported from `vant-flow` too, as the same token.

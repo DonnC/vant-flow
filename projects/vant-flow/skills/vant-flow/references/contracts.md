@@ -379,6 +379,8 @@ export interface VfFlowConfig {
     pageBlocks?: readonly VfPageBlockType[];
     /** Offer a search box on paged tables unless a field sets `searchable: false`. Off by default. */
     tableSearch?: boolean;
+    /** Whether `frm.prompt` may show Password fields (default true). False makes such a prompt fail instead of opening. */
+    promptPasswords?: boolean;
 }
 
 export function provideVfFlow(config?: VfFlowConfig): EnvironmentProviders;
@@ -1047,6 +1049,8 @@ export * from './lib/print-handler';
 export * from './lib/table-pagination';
 
 export * from './lib/table-search';
+
+export * from './lib/prompt-passwords';
 
 export * from './lib/call-errors';
 

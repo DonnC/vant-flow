@@ -5,6 +5,7 @@ import { DocumentField, VfLinkDataSource, VfLinkRequestObserver, VfMediaHandler,
 import { VfFormContext } from './form-context';
 import { relativeDefault } from '../utils/field-options';
 import { VF_HOST_SHOWS_CALL_ERRORS } from '../call-errors';
+import { VF_PROMPT_PASSWORDS } from '../prompt-passwords';
 
 export type ToastIndicator = 'success' | 'error' | 'info' | 'warning';
 
@@ -49,6 +50,7 @@ export class VfUtilityService {
   readonly toasts = signal<Toast[]>([]);
   readonly isFreezing = signal<string | null>(null);
   private readonly hostShowsCallErrors = inject(VF_HOST_SHOWS_CALL_ERRORS);
+  private readonly promptPasswords = inject(VF_PROMPT_PASSWORDS);
 
   constructor(
     private http: HttpClient,
@@ -90,6 +92,8 @@ export class VfUtilityService {
     formMetadata?: any,
     secretHandler?: VfSecretHandler
   ): Promise<Record<string, any> | null> {
+    if (!this.promptPasswords && fields.some(field => field.fieldtype === 'Password'))
+      return Promise.reject(new Error('This app does not allow asking for passwords in a dialog.'));
     return new Promise(async resolve => {
       const { VfPromptModal } = await import('../components/prompt-modal.component');
       const initialValues: Record<string, any> = {};

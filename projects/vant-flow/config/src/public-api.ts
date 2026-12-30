@@ -3,3 +3,4 @@
  * them does not pull the form renderer into the host's first download.
  */
 export * from './call-errors';
+export * from './prompt-passwords';

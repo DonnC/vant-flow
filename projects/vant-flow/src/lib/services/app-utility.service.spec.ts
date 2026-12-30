@@ -4,6 +4,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 
 import { VfUtilityService } from './app-utility.service';
 import { VF_HOST_SHOWS_CALL_ERRORS } from '../call-errors';
+import { VF_PROMPT_PASSWORDS } from '../prompt-passwords';
 
 describe('VfUtilityService.call', () => {
   let service: VfUtilityService;
@@ -77,5 +78,14 @@ describe('VfUtilityService when the host shows request errors', () => {
     TestBed.inject(HttpTestingController).expectOne('/api/x').flush({ detail: 'No.' }, { status: 400, statusText: 'Bad Request' });
     expect((await result).success).toBe(false);
     expect(service.toasts()).toEqual([]);
+  });
+});
+
+describe('VfUtilityService.prompt when the host keeps passwords out of dialogs', () => {
+  it('refuses a Password field and asks nothing', async () => {
+    TestBed.configureTestingModule({ providers: [provideHttpClient(withXhr()), provideHttpClientTesting(), { provide: VF_PROMPT_PASSWORDS, useValue: false }] });
+    const service = TestBed.inject(VfUtilityService);
+    await expect(service.prompt([{ fieldname: 'pw', fieldtype: 'Password', label: 'Password' }] as any, 'Sign in', false, {} as any))
+      .rejects.toThrow('does not allow asking for passwords');
   });
 });
