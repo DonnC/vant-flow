@@ -124,7 +124,7 @@ export function describeFieldError(document: DocumentDefinition, path: string): 
   return parent?.label || path;
 }
 
-function evalExpression(expression: string, formData: Record<string, any>): boolean {
+export function evalExpression(expression: string, formData: Record<string, any>): boolean {
   try {
     return !!new Function('doc', `return (${expression})`)(formData);
   } catch (error) {
@@ -176,6 +176,10 @@ export function rowPromptFields(field: DocumentField, row: Record<string, any>, 
     id: column.id,
     fieldname: column.fieldname,
     label: column.label,
+    description: column.description,
+    placeholder: column.placeholder,
+    depends_on: column.depends_on,
+    group: column.group,
     fieldtype: column.fieldtype as any,
     mandatory: column.mandatory,
     options: column.options,
@@ -184,7 +188,7 @@ export function rowPromptFields(field: DocumentField, row: Record<string, any>, 
     attach_config: column.attach_config,
     fetch_from: column.fetch_from,
     default: row[column.fieldname],
-    read_only: readOnly
+    read_only: readOnly || column.read_only
   }));
 }
 
@@ -233,12 +237,12 @@ export function actionButtonClass(style?: string): string {
 }
 
 /** Prints with the `vf-printing` body class, removed after printing (or after a second where afterprint is unreliable). */
-export function printForm(ctx: VfFormContext) {
+export function printForm() {
   if (typeof document === 'undefined') return;
   document.body.classList.add('vf-printing');
   // A short delay lets the print styles apply before the browser captures the page.
   setTimeout(() => {
-    ctx.print();
+    window.print();
     const clear = () => {
       document.body.classList.remove('vf-printing');
       window.removeEventListener('afterprint', clear);

@@ -31,6 +31,19 @@
   </div>
 }
 
+@if (field()!.fieldtype === 'Link' && (linkPresets().length || chosenPreset() === -2)) {
+  <div class="space-y-1">
+    <label class="vf-label">Records that can be chosen</label>
+    <select class="vf-control" [ngModel]="chosenPreset()" (ngModelChange)="choosePreset($event)">
+      <option [ngValue]="-1">Any record</option>
+      @for (preset of linkPresets(); track preset.label; let index = $index) {
+        <option [ngValue]="index">{{ preset.label }}</option>
+      }
+      @if (chosenPreset() === -2) { <option [ngValue]="-2" disabled>Only records where {{ filtersText() }}</option> }
+    </select>
+  </div>
+}
+
 @if (field()!.fieldtype === 'Attach') {
   <div class="space-y-2 rounded-xl border border-vf-neutral-200 bg-vf-neutral-50/60 p-3">
     <label class="flex items-start gap-3 cursor-pointer">
@@ -44,6 +57,15 @@
         <span class="block text-[10px] leading-relaxed text-vf-neutral-500">Adds a camera action to the attach field while preserving the existing upload flow.</span>
       </span>
     </label>
+  </div>
+}
+
+@if (field()!.fieldtype === 'Float') {
+  <div class="space-y-1">
+    <label class="vf-label">Decimals</label>
+    <input class="vf-control" type="number" min="0" max="9" step="1" placeholder="2"
+      [ngModel]="field()!.precision" (ngModelChange)="edits.update('precision', $event === null || $event === '' ? undefined : $event)">
+    <p class="text-xs text-vf-neutral-500">Places kept after the point, such as 6 for an exchange rate.</p>
   </div>
 }
 

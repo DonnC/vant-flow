@@ -2,7 +2,7 @@ import { InjectionToken, Signal, Type } from '@angular/core';
 import type { VfFormContext } from '../services/form-context';
 import { DocumentDefinition, DocumentField } from './document.model';
 
-export type VfBlockWidth = 'quarter' | 'third' | 'half' | 'full';
+export type VfBlockWidth = 'quarter' | 'third' | 'half' | 'two_thirds' | 'three_quarters' | 'full';
 
 /** One block of a page. Scripts reach it by `fieldname`, as they reach a field of a form. */
 export interface VfPageBlock {
@@ -75,6 +75,19 @@ export interface VfPageOpenEvent {
   target: string;
   block: VfPageBlock;
   event: Event;
+}
+
+/**
+ * A ready-made block a page builder's palette offers, such as one of a document's fields: dragged onto the page or
+ * pressed, it is added as it is, without its settings opening first.
+ */
+export interface VfPageBlockPreset {
+  label: string;
+  /** The palette heading it is listed under; presets come before the plain block kinds. */
+  group?: string;
+  description?: string;
+  /** The block it adds: its `type` and any `width`, `label` or `settings`. */
+  block: Partial<Omit<VfPageBlock, 'id' | 'fieldname'>> & { type: string };
 }
 
 /** A kind of block. Hosts add their own with `provideVfFlow({ pageBlocks })`. */

@@ -3,7 +3,7 @@ name: vant-flow
 description: Build, integrate, script, and troubleshoot Vant Flow Angular forms, pages and visual builders. Use for DocumentDefinition schemas, home pages and dashboards with vf-page, frm scripts, tables, media hooks, remote lookups, editor support, and Vant library maintenance.
 metadata:
   version: 1.0.0
-  vant-flow-version: 6.0.0
+  vant-flow-version: 6.1.0
 ---
 
 # Vant Flow

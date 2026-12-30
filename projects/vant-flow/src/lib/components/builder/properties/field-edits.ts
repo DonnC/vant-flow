@@ -17,6 +17,26 @@ export interface DocumentOption {
   isChild?: boolean;
   /** The document's fields, offered when a field fetches from a Link to it. */
   fields?: LinkedFieldOption[];
+  /** Ready-made limits on which of its records a Link may choose, such as "Groups only". */
+  filterPresets?: FilterPreset[];
+}
+
+/** A named limit for a Link's choices: only records where each field has this value. */
+export interface FilterPreset {
+  label: string;
+  filters: Record<string, string | number | boolean>;
+}
+
+function readFilterPresets(value: unknown): FilterPreset[] | undefined {
+  if (!Array.isArray(value)) return undefined;
+  return value.filter(item => typeof item?.label === 'string' && item.filters && typeof item.filters === 'object' && !Array.isArray(item.filters))
+    .map(item => ({ label: item.label, filters: { ...item.filters } }));
+}
+
+/** Whether two Link limits are the same, whatever their key order. */
+export function sameFilters(left: Record<string, unknown> | undefined, right: Record<string, unknown> | undefined): boolean {
+  const a = Object.entries(left ?? {}), b = right ?? {};
+  return a.length === Object.keys(b).length && a.every(([key, value]) => String(b[key]) === String(value));
 }
 
 export interface LinkedFieldOption {
@@ -57,7 +77,8 @@ export function readDocumentOptions(value: unknown): DocumentOption[] {
       label: record['label'],
       module: typeof record['module'] === 'string' ? record['module'] : undefined,
       isChild,
-      fields: readFieldOptions(record['fields'])
+      fields: readFieldOptions(record['fields']),
+      filterPresets: readFilterPresets(record['filter_presets'] ?? record['filterPresets'])
     });
   }
   return options.sort((left, right) => left.label.localeCompare(right.label));

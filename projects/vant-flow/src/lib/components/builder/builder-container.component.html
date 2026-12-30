@@ -190,7 +190,7 @@
           <div class="flex gap-4 h-full min-h-[500px]">
             <!-- Step List Sidebar -->
             <div class="w-48 shrink-0 flex flex-col gap-2">
-              <div class="text-[10px] font-bold text-vf-neutral-400 uppercase tracking-widest px-2 mb-1">Steps</div>
+              <div class="text-[10px] font-bold text-vf-neutral-400 uppercase tracking-widest px-2 mb-1">{{ state.document().is_tabbed ? 'Tabs' : 'Steps' }}</div>
               @for (step of state.document().steps; track step.id; let i = $index) {
                 <div 
                   (click)="state.selectStep(step.id)"
@@ -214,7 +214,7 @@
               }
               <button (click)="state.addStep()" [hidden]="state.isCustomizing()" class="mt-2 text-[10px] font-bold text-vf-primary-500 hover:text-vf-primary-600 px-2 flex items-center gap-1">
                 <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-                ADD STEP
+                {{ state.document().is_tabbed ? 'ADD TAB' : 'ADD STEP' }}
               </button>
             </div>
 

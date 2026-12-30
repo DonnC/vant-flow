@@ -75,7 +75,8 @@
                     [formMetadata]="metadata"
                     [compact]="true"
                     [hideLabel]="true"
-                    [preferFieldDefinition]="true">
+                    [preferFieldDefinition]="true"
+                    [readOnly]="readOnly() || !!col.read_only">
                   </vf-field>
                   @if (!editsInline(col)) {
                     <vf-icon-button title="Open row" (pressed)="$event.stopPropagation(); edit.emit(entry.index)"
@@ -92,10 +93,10 @@
             }
             <td class="px-1.5 py-1.5 text-right">
               <div class="flex items-center justify-end gap-1">
-              <vf-icon-button [title]="ctx.isReadOnly() ? 'View row' : 'Edit row'" (pressed)="edit.emit(entry.index)" tone="brand">
+              <vf-icon-button [title]="readOnly() ? 'View row' : 'Edit row'" (pressed)="edit.emit(entry.index)" tone="brand">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none"
                      stroke="currentColor" stroke-width="2">
-                  @if (!ctx.isReadOnly()) {
+                  @if (!readOnly()) {
                     <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/>
                     <path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/>
                   } @else {
@@ -104,9 +105,9 @@
                   }
                 </svg>
               </vf-icon-button>
-              @if (!ctx.isReadOnly()) {
+              @if (!readOnly()) {
                 <vf-icon-button title="Remove row" (pressed)="remove(entry.index)"
-                        [disabled]="ctx.isReadOnly()"
+                        [disabled]="readOnly()"
                         class="disabled:opacity-0 opacity-0 group-hover/row:opacity-100 transition-all"
                         tone="danger" [soft]="true">
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none"
@@ -147,9 +148,9 @@
       </tbody>
     </table>
   </div>
-  @if (!ctx.isReadOnly() || paginated) {
+  @if (!readOnly() || paginated) {
     <div class="flex items-center justify-between gap-3 px-2 py-2 bg-vf-neutral-50/50 border-t border-vf-neutral-200">
-      @if (!ctx.isReadOnly()) {
+      @if (!readOnly()) {
         <button type="button"
           class="inline-flex h-8 w-8 items-center justify-center rounded-full border border-dashed border-vf-neutral-300 bg-vf-surface text-vf-neutral-500 transition-colors hover:border-vf-success-300 hover:bg-vf-success-50 hover:text-vf-success-600"
           title="Add row"

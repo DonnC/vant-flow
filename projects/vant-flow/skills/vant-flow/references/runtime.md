@@ -6,7 +6,7 @@ Register handlers with `frm.on('refresh', (_value, frm) => { ... })` or `frm.on(
 
 `frm.is_new()` currently checks `metadata.document_id` and `metadata.document_name`; loading field data alone does not identify a saved record. Hosts must pass the identity. `frm.set_readonly(true)` controls form interaction. Server permissions must still protect writes.
 
-`frm.call({ method, args, type })` reaches the host: a method name posts to `/api/method/<name>`; a path starting with `/` or a full URL is used as given; `type: 'GET'` sends `args` as query parameters. It never throws: it resolves `{ success, message, error }`. Prefer it to raw `fetch` in scripts, since the host's HTTP interceptors apply.
+`frm.call({ method, args, type })` reaches the host: a method name posts to `/api/method/<name>`; a path starting with `/` or a full URL is used as given; `type: 'GET'` or `'DELETE'` sends `args` as query parameters, and `'POST'` (the default), `'PUT'` or `'PATCH'` sends them as the JSON body. It never throws: it resolves `{ success, message, error }`. Prefer it to raw `fetch` in scripts, since the host's HTTP interceptors apply.
 
 `frm.metadata` is runtime host context, distinct from `document.metadata`. Possible host-defined values include user, tenant, permissions, lifecycle, and application helpers; none are automatically authenticated by Vant. Handle missing metadata in scripts.
 
@@ -49,7 +49,7 @@ Unresolvable references and failed image previews show amber warnings. Preview f
 
 ## HTML content policy
 
-Html uses Angular innerHTML with `bypassSecurityTrustHtml`; it is not a sanitizer or a sandbox. The host owns the trust policy for supplied markup. Inserting a script tag with innerHTML also does not establish a supported JavaScript execution lifecycle. Keep behavior in form scripts or host components instead of promising that arbitrary embedded scripts will execute.
+Html, Text Editor content and Html page blocks pass through vant-flow's `cleanHtml` before Angular innerHTML: scripts, frames, objects, `<style>`, form controls, `on*` handlers, script links and inline styles with `url(...)` or `position: fixed` are removed; other inline styles stay. It is not a sandbox. Inserting a script tag with innerHTML also does not establish a supported JavaScript execution lifecycle. Keep behavior in form scripts or host components instead of promising that arbitrary embedded scripts will execute.
 
 ## Monaco and API discovery
 

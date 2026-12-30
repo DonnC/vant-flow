@@ -1,9 +1,11 @@
-import { Injectable, signal, ApplicationRef, EnvironmentInjector, createComponent } from '@angular/core';
+import { Injectable, inject, signal, ApplicationRef, EnvironmentInjector, createComponent } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
 import { DocumentField, VfLinkDataSource, VfLinkRequestObserver, VfMediaHandler, VfMediaResolver, VfSecretHandler } from '../models/document.model';
 import { VfFormContext } from './form-context';
 import { relativeDefault } from '../utils/field-options';
+import { VF_HOST_SHOWS_CALL_ERRORS } from '../call-errors';
+import { VF_PROMPT_PASSWORDS } from '../prompt-passwords';
 
 export type ToastIndicator = 'success' | 'error' | 'info' | 'warning';
 
@@ -27,7 +29,7 @@ let _toastId = 0;
 export interface VfCallOptions {
   method: string;
   args?: any;
-  type?: 'GET' | 'POST';
+  type?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
   freeze?: boolean;
   freeze_message?: string;
 }
@@ -47,6 +49,8 @@ function queryParams(args: unknown): Record<string, string> {
 export class VfUtilityService {
   readonly toasts = signal<Toast[]>([]);
   readonly isFreezing = signal<string | null>(null);
+  private readonly hostShowsCallErrors = inject(VF_HOST_SHOWS_CALL_ERRORS);
+  private readonly promptPasswords = inject(VF_PROMPT_PASSWORDS);
 
   constructor(
     private http: HttpClient,
@@ -88,6 +92,8 @@ export class VfUtilityService {
     formMetadata?: any,
     secretHandler?: VfSecretHandler
   ): Promise<Record<string, any> | null> {
+    if (!this.promptPasswords && fields.some(field => field.fieldtype === 'Password'))
+      return Promise.reject(new Error('This app does not allow asking for passwords in a dialog.'));
     return new Promise(async resolve => {
       const { VfPromptModal } = await import('../components/prompt-modal.component');
       const initialValues: Record<string, any> = {};
@@ -173,7 +179,8 @@ export class VfUtilityService {
    * Standardizes response to avoid throwing in client scripts.
    *
    * `method` is a method name (posted to `/api/method/<name>`), a host path starting with `/` or a full URL.
-   * `type: 'GET'` sends `args` as query parameters; the default is a POST with `args` as the JSON body.
+   * `type: 'GET'` and `'DELETE'` send `args` as query parameters; `'PUT'` and `'PATCH'` send them as the JSON body,
+   * as does the default POST.
    */
   async call({ method, args, type, freeze, freeze_message }: VfCallOptions): Promise<CallResponse> {
     if (freeze) this.freeze(freeze_message);
@@ -181,10 +188,11 @@ export class VfUtilityService {
     try {
       const url = method.startsWith('http') || method.startsWith('/') ? method : `/api/method/${method}`;
 
-      const response = await firstValueFrom(type === 'GET'
-        ? this.http.get<any>(url, { params: queryParams(args) })
-        : this.http.post<any>(url, args || {})
-      );
+      const response = await firstValueFrom(type === 'GET' ? this.http.get<any>(url, { params: queryParams(args) })
+        : type === 'DELETE' ? this.http.delete<any>(url, { params: queryParams(args) })
+        : type === 'PUT' ? this.http.put<any>(url, args || {})
+        : type === 'PATCH' ? this.http.patch<any>(url, args || {})
+        : this.http.post<any>(url, args || {}));
 
       return {
         message: response,
@@ -193,8 +201,11 @@ export class VfUtilityService {
     } catch (error: any) {
       console.error(`[AppUtilityService.call] Error calling ${method}:`, error);
 
-      const errorMessage = error.error?.message || error.message || 'Network request failed';
-      this.show_alert(errorMessage, 'error');
+      // The server's own words first; Angular's "Http failure response for …" is no message for a person.
+      const body = error.error;
+      const errorMessage = body?.detail || body?.message || (typeof body?.error === 'string' ? body.error : null)
+        || (error.status ? `The request failed (${error.status}).` : error.message) || 'Network request failed';
+      if (!this.hostShowsCallErrors) this.show_alert(errorMessage, 'error');
 
       return {
         message: null,

@@ -34,7 +34,7 @@
         }
 
         <!-- Default Actions (shown unless showActions=false) -->
-        @if (showActions && !document.is_stepper) {
+        @if (showActions && (!document.is_stepper || document.is_tabbed)) {
           @if (getSubmitActionConfig().visible !== false) {
             <button (click)="onAction('submit')"
                     [disabled]="disabled || (ctx.isReadOnly() && getSubmitActionConfig().disable_on_readonly !== false)"
@@ -48,8 +48,16 @@
     </div>
 
 
+    <div class="vf-flow-navigation-anchor" aria-hidden="true"></div>
     <div class="vf-flow-navigation" [hidden]="!document.is_stepper && !sectionNavigationEnabled">
-      @if (document.is_stepper && visibleSteps.length) {
+      @if (document.is_stepper && document.is_tabbed && visibleSteps.length) {
+        <div class="vf-tab-track" role="tablist" aria-label="Form tabs">
+          @for (item of visibleSteps; track item.step.id) {
+            <button type="button" role="tab" class="vf-tab" [class.vf-tab-current]="item.index === ctx.currentStepIndex()"
+              [attr.aria-selected]="item.index === ctx.currentStepIndex()" (click)="ctx.go_to_step(item.index)">{{ item.step.title }}</button>
+          }
+        </div>
+      } @else if (document.is_stepper && visibleSteps.length) {
         <nav class="vf-step-track" aria-label="Form progress">
           @for (item of visibleSteps; track item.step.id; let ordinal = $index) {
             <div class="vf-step" [class.vf-step-current]="item.index === ctx.currentStepIndex()" [class.vf-step-done]="item.index < ctx.currentStepIndex()">
@@ -124,7 +132,7 @@
         <div class="vf-step-content">
           <!-- Current Step Content -->
           <div class="vf-sections animate-in fade-in slide-in-from-right-4 duration-500">
-            <div>
+            <div [hidden]="document.is_tabbed">
               <h3 class="vf-current-step-title" tabindex="-1">{{ document.steps![ctx.currentStepIndex()].title }}</h3>
               @if (document.steps![ctx.currentStepIndex()].description) {
                 <p class="text-xs text-vf-neutral-500 mt-1">{{ document.steps![ctx.currentStepIndex()].description }}</p>
@@ -148,7 +156,7 @@
 
     </div>
 
-    @if (document.is_stepper && document.steps?.length) {
+    @if (document.is_stepper && !document.is_tabbed && document.steps?.length) {
       <div class="vf-step-footer">
         <div class="vf-step-footer-start">
           <button type="button" class="vf-btn vf-btn--ghost" (click)="ctx.prev_step()" [disabled]="disabled || isFirstStep">← Back</button>

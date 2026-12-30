@@ -176,6 +176,19 @@ describe('Password fields with a host secret handler', () => {
     expect(saved[0].context.table).toEqual({ fieldname: 'keys', rowIndex: 0 });
   });
 
+  it('gives a row dialog the choices a script set on a column', () => {
+    const form = fixture.componentInstance;
+    form.document = schema();
+    form.initialData = { keys: [{ name: 'one', secret: '' }] };
+    fixture.detectChanges();
+    const prompt = vi.spyOn((form.ctx as any).appUtility, 'prompt').mockResolvedValue(null);
+    form.ctx.set_df_property('keys', 'options', 'alpha\nbeta', 'name');
+
+    form.editTableRow(form.document.sections![0].columns[0].fields[2], 0);
+    const fields = vi.mocked(prompt).mock.lastCall![0] as { fieldname: string; options?: string }[];
+    expect(fields.find(field => field.fieldname === 'name')?.options).toBe('alpha\nbeta');
+  });
+
   it('normalizes only documented state keys', () => {
     expect(toSecretFormValue({ isSet: true, ref: 'r', extra: 'drop-me' } as any)).toEqual({ isSet: true, ref: 'r' });
     expect(toSecretFormValue({ isSet: false, ref: 'r' })).toBe('');

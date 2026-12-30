@@ -3,10 +3,10 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
 import { VfLinkFieldConfig } from '../../models/document.model';
-import { VF_LINK_HREF } from '../../link-href';
+import { VF_LINK_CREATE_HREF, VF_LINK_HREF } from '../../link-href';
 import { VfIconButton } from '../shared/icon-button.component';
 import { VF_FIELD_HOST } from './field-host';
-import { LINK_SEARCH_DELAY_MS, currentLinkCacheGeneration, humanizeKey, linkCacheKey, linkResultsCache, linkSelectionCache, linkSelectionKey, requestLinkOptions, valueByPath } from './link-options';
+import { LINK_SEARCH_DELAY_MS, clearVfLinkCaches, currentLinkCacheGeneration, humanizeKey, linkCacheKey, linkResultsCache, linkSelectionCache, linkSelectionKey, requestLinkOptions, valueByPath } from './link-options';
 
 type LinkRequestStatus = 'idle' | 'loading' | 'success' | 'error';
 
@@ -26,6 +26,7 @@ export class VfLinkField implements OnInit, DoCheck, OnDestroy {
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly http = inject(HttpClient);
   private readonly linkHref = inject(VF_LINK_HREF, { optional: true });
+  private readonly linkCreateHref = inject(VF_LINK_CREATE_HREF, { optional: true });
   @ViewChild('linkInputEl') inputRef?: ElementRef<HTMLInputElement>;
 
   showDropdown = false;
@@ -50,9 +51,12 @@ export class VfLinkField implements OnInit, DoCheck, OnDestroy {
     return !!this.config?.data_source;
   }
 
+  /** "Choose a Print Layout" for a Link to PrintLayout: the type name in plain words. */
   private get referenceLabel() {
-    const target = this.host.field.options;
-    return target ? `Reference ${target}` : 'Reference document';
+    const target = String(this.host.field.options ?? '').trim();
+    if (!target) return 'Choose a record';
+    const words = target.replace(/[_-]+/g, ' ').replace(/([a-z0-9])([A-Z])/g, '$1 $2').replace(/([A-Z]+)([A-Z][a-z])/g, '$1 $2').trim();
+    return `Choose ${/^[AEIOU]/i.test(words) ? 'an' : 'a'} ${words}`;
   }
 
   get placeholder() {
@@ -86,7 +90,8 @@ export class VfLinkField implements OnInit, DoCheck, OnDestroy {
   ngOnInit() {
     this.syncInput();
     const value = this.host.value;
-    if (this.hasDataSource && (typeof value === 'string' || typeof value === 'number')) {
+    // A saved value needs its title; an empty field asks for nothing until someone opens it.
+    if (this.hasDataSource && ((typeof value === 'string' && value.trim() !== '') || typeof value === 'number')) {
       void this.load(String(value), true);
     }
   }
@@ -187,6 +192,27 @@ export class VfLinkField implements OnInit, DoCheck, OnDestroy {
     const value = this.host.value;
     if (!this.linkHref || !this.isLink || !value || !target) return null;
     return this.linkHref({ document: target, value, option: this.cached(value) });
+  }
+
+  /** Where "Create a new …" goes, or null when the host offers none or the field can't be changed. */
+  createHref() {
+    const target = typeof this.host.field.options === 'string' ? this.host.field.options.trim() : '';
+    if (!this.linkCreateHref || !this.isLink || !target || this.host.disabled) return null;
+    return this.linkCreateHref(target);
+  }
+
+  get createLabel() {
+    const target = typeof this.host.field.options === 'string' ? this.host.field.options.trim() : '';
+    return `Create a new ${target.replace(/([a-z0-9])([A-Z])/g, '$1 $2')}`;
+  }
+
+  /** Opens the new record in another tab, so this form is kept; the next search reads afresh and finds it. */
+  createLinkedDocument() {
+    const href = this.createHref();
+    if (!href) return;
+    clearVfLinkCaches();
+    this.showDropdown = false;
+    window.open(href, '_blank', 'noopener');
   }
 
   openLinkedDocument(event: MouseEvent) {

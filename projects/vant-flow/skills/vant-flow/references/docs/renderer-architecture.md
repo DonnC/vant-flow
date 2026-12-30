@@ -572,9 +572,10 @@ A populated read-only Link keeps its navigation action available while its input
 
 ## Form flow and section navigation
 
-The same sections support four combinations: continuous forms or guided steps, each with or without
-section navigation. Keep `is_stepper` and `show_section_navigator` independent. Existing schemas retain
-those settings; tabbed forms are not implemented by this release.
+The same sections support three flows: continuous, tabs or guided steps, each with or without section
+navigation. Keep `is_stepper` and `show_section_navigator` independent. Tabs are steps shown as tabs
+(`is_stepper` and `is_tabbed`): every tab opens at any time, there is no Back or Continue, and the form has one
+Submit, which opens the tab of the first invalid field.
 
 With navigation enabled and at least two visible sections, an anchor bar appears below the header (and
 below step progress for guided forms). Links scroll to sections without hiding the rest. The active

@@ -130,10 +130,27 @@ export type VfLinkDataSource = (request: VfLinkDataSourceRequest) => Promise<any
 export type VfLinkRequestObserver = (state: VfLinkRequestState) => void;
 
 /** Column definition for Table field child columns (no nested Table/Button/Text Editor) */
+/** A heading that groups the fields of a dialog, such as a table row's: fields with the same group show under it, in order. */
+export interface VfFieldGroup {
+  label: string;
+  description?: string;
+  /** Folds the group behind its heading; `collapsed` starts it folded. */
+  collapsible?: boolean;
+  collapsed?: boolean;
+}
+
 export interface TableColumnDef {
   id: string;
   fieldname: string;
   label: string;
+  /** Shown under the input in the row dialog. */
+  description?: string;
+  placeholder?: string;
+  /** Shows the column in the row dialog only while this expression over the row (`doc`) is true. */
+  depends_on?: string;
+  read_only?: boolean;
+  /** The heading the column shows under in the row dialog. */
+  group?: VfFieldGroup;
   fieldtype: Exclude<FieldType, 'Table' | 'JSONTable' | 'ChildTable' | 'Button'>;
   mandatory?: boolean;
   hidden?: boolean;
@@ -167,6 +184,8 @@ export interface DocumentField {
   virtual?: boolean;
   /** Left out when a record is copied or pasted. Unique fields and passwords always are. */
   no_copy?: boolean;
+  /** Float: decimal places kept, 0 to 9 (2 when left out). The input steps by it; hosts may size their storage by it. */
+  precision?: number;
   /**
    * Data, Text and Text Editor: text to highlight, by name (`placeholder` for `{{ name }}`, or one given to
    * `provideVfFlow`) or as `{ pattern, tone }`. Only a look; the value stays as typed.
@@ -175,7 +194,15 @@ export interface DocumentField {
   options?: string; // Newline-separated `value` or `value | Label` for Select/MultiSelect, language for Code, autocomplete purpose for Password, target document for Link/ChildTable, button style for Button, content for Markdown
   hidden?: boolean;
   read_only?: boolean;
+  /** Left out when the record is printed. */
+  print_hide?: boolean;
+  /** Int and Float columns of a table: add them up in a total row when printed. */
+  print_total?: boolean;
+  /** Shipped by the host, such as a workflow's state: the builder shows it but never edits, moves or removes it. */
+  locked?: boolean;
   depends_on?: string; // Visible if expression is truthy
+  /** In a dialog (`frm.prompt`, a table row): the heading this field shows under. */
+  group?: VfFieldGroup;
   mandatory_depends_on?: string; // Mandatory if expression is truthy
   description?: string;
   placeholder?: string;
@@ -214,11 +241,15 @@ export interface DocumentSection {
   description?: string;
   depends_on?: string; // Evaluate expression to show/hide section
   hidden?: boolean; // New: for scripting API control
+  /** Left out when the record is printed. */
+  print_hide?: boolean;
   collapsible?: boolean;
   collapsed?: boolean;
   columns_count?: number;
   columns: DocumentColumn[];
   custom?: VfCustomMarker; // Set by composeForm on sections added by a customization
+  /** Shipped by the host: the builder shows it but never edits, moves or removes it, or drops fields into it. */
+  locked?: boolean;
 }
 
 export interface DocumentStep {
@@ -307,6 +338,11 @@ export interface DocumentDefinition {
   version?: string;
   is_child_table?: boolean;
   is_stepper?: boolean;
+  /**
+   * With `is_stepper`, the steps show as tabs: any tab can be opened at any time, there is no Back or Continue, and the
+   * form has one Submit, as a form without steps. The sections stay grouped in `steps`.
+   */
+  is_tabbed?: boolean;
   show_section_navigator?: boolean;
   intro_text?: string;
   intro_color?: 'blue' | 'orange' | 'red' | 'green' | 'yellow' | 'gray';

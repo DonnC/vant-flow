@@ -165,6 +165,14 @@ export class VfField implements DoCheck, VfFieldHost {
     return getRegexPresetOption(this.regex)?.kind ?? null;
   }
 
+  /** Whole numbers step by 1; a Float by its decimal places, or freely when none are set. */
+  get numberStep(): string | null {
+    if (this.field.fieldtype === 'Int') return '1';
+    if (this.field.fieldtype !== 'Float') return null;
+    const places = (this.field as { precision?: number }).precision;
+    return places == null ? 'any' : (1 / Math.pow(10, Math.max(0, Math.min(9, places)))).toFixed(Math.max(0, Math.min(9, places)));
+  }
+
   get resolvedTextInputType() {
     if (this.field.fieldtype === 'Int' || this.field.fieldtype === 'Float') return 'number';
     if (this.regexPresetKind === 'email') return 'email';

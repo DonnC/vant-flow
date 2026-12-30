@@ -51,6 +51,27 @@ describe('Table pagination', () => {
 
   afterEach(() => document.head.querySelectorAll(`style[${VF_THEME_STYLE_ATTRIBUTE}]`).forEach(style => style.remove()));
 
+  it('keeps a read-only table read-only in a form that can be edited', async () => {
+    await render(tableField({ read_only: true }), { lines: rows(2) });
+    await fixture.whenStable(); fixture.detectChanges();
+    const grid = form.tableGrids.first;
+    expect(grid.readOnly()).toBe(true);
+    const inputs = Array.from(fixture.nativeElement.querySelectorAll('tbody input') as NodeListOf<HTMLInputElement>);
+    expect(inputs.length).toBeGreaterThan(0);
+    expect(inputs.every(input => input.readOnly || input.disabled)).toBe(true);
+  });
+
+  it('follows a form script that makes the table read-only after the form is drawn', async () => {
+    await render(tableField(), { lines: rows(2) });
+    await fixture.whenStable(); fixture.detectChanges();
+    expect(form.tableGrids.first.readOnly()).toBe(false);
+    frm.set_df_property('lines', 'read_only', true);
+    fixture.detectChanges(); await fixture.whenStable(); fixture.detectChanges();
+    expect(form.tableGrids.first.readOnly()).toBe(true);
+    const inputs = Array.from(fixture.nativeElement.querySelectorAll('tbody input') as NodeListOf<HTMLInputElement>);
+    expect(inputs.every(input => input.readOnly || input.disabled)).toBe(true);
+  });
+
   it('is off by default: every row is drawn and there is no pager', async () => {
     await render(tableField(), { lines: rows(30) });
     expect(rowNumbers().length).toBe(30);

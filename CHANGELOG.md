@@ -1,5 +1,70 @@
 # Changelog
 
+## 6.1.0 - 2026-12-30
+
+### Added
+
+- **`frm.call` sends PUT, PATCH and DELETE** besides GET and POST (`type: 'PUT'`), so a form script can update or
+  remove a record on the host. GET and DELETE send `args` as query parameters, the others as the JSON body.
+- **A Link in `frm.prompt` that only names its target** (`options: 'Role'`, no `link_config`) searches that target
+  through the host's link data source, as it would on a form. It used to be a plain text input.
+- **`VF_PROMPT_PASSWORDS`** (in `vant-flow/config`, or `provideVfFlow({ promptPasswords })`): a host that wants passwords
+  typed only on a page of its own provides `false`, and `frm.prompt` with a Password field then fails instead of opening.
+- **`vant-flow/config`**, a small entry point with the settings a host provides at its root (`VF_HOST_SHOWS_CALL_ERRORS`).
+  Importing it does not load the renderer, so an app whose forms open on later screens keeps vant-flow out of its
+  first download. `VF_HOST_SHOWS_CALL_ERRORS` is still exported from `vant-flow` too, as the same token.
+- **Tabs:** a form's flow can be *Tabs*, besides Continuous and Guided steps (`is_tabbed` with `is_stepper`). Tabs
+  group sections as steps do, but any tab opens at any time, there is no Back or Continue, and the form has one
+  Submit, which opens the tab of the first invalid field.
+  Tabs are steps, so scripts use the same calls and events (`frm.go_to_step`, `frm.set_step_hidden`,
+  `before_step_change`, `after_step_change`); the editor's hints say so.
+- `vf-page-builder` takes `[palette]`, a pane on the left listing the blocks to drag onto the page or press, in place
+  of the Add block menu, and `[presets]` (`VfPageBlockPreset`), ready-made blocks listed first, such as a document's
+  fields, added as they are.
+
+- Page blocks can be `two_thirds` or `three_quarters` wide, besides quarter, third, half and full.
+- `vf-page-builder` takes `[offer]`, the block types its **Add block** lists, and `[pageSettings]`, to hide Page settings
+  when the host keeps the title and script.
+- Fields and sections have *Hide When Printing* (`print_hide`), and Int and Float fields *Total When Printing*
+  (`print_total`), for hosts that print records.
+
+### Fixed
+
+- A stuck tab or step bar fills the strip above it, so a host whose scroll area has top padding no longer shows the
+  form through that strip while scrolling (`--vf-sticky-fill`, 96px by default).
+
+- A Link field with no placeholder of its own reads "Choose a Print Layout" for a Link to `PrintLayout`, the type name in plain words, instead of "Reference PrintLayout".
+- Html fields and blocks keep a fully sandboxed frame (`<iframe sandbox srcdoc="…">`), so previews shown in one
+  appear again. Other frames, and frames with any `allow-` permission, are still removed.
+
+- `frm.print()` opens the browser's print dialog. It used to call itself again, so nothing printed.
+
+### Security
+
+- Html fields, Text Editor content and Html page blocks are cleaned before they show, instead of being trusted as written: scripts, frames, embedded objects, `<style>`, form controls, event handlers, `javascript:` links and inline styles that load from elsewhere (`url(...)`) or pin themselves over the page (`position: fixed`) are removed. Other inline styles are kept. Markup that relied on what is removed must move to a form script.
+
+### Added
+
+- Hosts can print forms their own way: `provideVfFlow({ printHandler })` (or `VF_PRINT_HANDLER`) is called when a script runs `frm.print()`, for example to open a print dialog with server layouts and PDFs.
+
+- Link pickers can offer **Create a new …** at the bottom, when the host gives `linkCreateHref` (or provides `VF_LINK_CREATE_HREF`). It opens the new record in another tab, so the form being filled is kept, and the next search finds the new record. Returning null leaves it out, for example when the person may not create that type.
+- A Link field's builder settings show **Records that can be chosen** when the host offers limits for the target document (`filter_presets`, each a label and `filters`, beside `fields` in the runtime `documents`). Choosing one sets `link_config.filters`, which the Link already applies when it searches.
+- Float fields take `precision`, the decimal places kept (0 to 9), set as **Decimals** in the builder; the input steps by that amount, so 6 accepts 1.234567.
+- A table field set read-only (`read_only`, or `frm.set_df_property(table, 'read_only', true)` from a form script, also after the form is drawn) keeps its cells read-only and hides add, edit and remove, also in a form that can be edited.
+- `VF_HOST_SHOWS_CALL_ERRORS`: a host app that already shows failed requests provides `true`, so `frm.call` returns the failure to the script without a second message. A failed call's message is now the server's own (`detail`, `message` or `error`), never Angular's "Http failure response for …".
+- Clicking a palette field with nothing selected adds it to the shortest column, leftmost first, so a form fills from the left.
+
+- `locked` on a field or section marks a part the host system owns, such as a workflow's state. The builder shows it with a lock and cannot edit, move or remove it, or drop fields into a locked section; forms render it as usual.
+- The page builder's block settings panel can be widened by dragging its left edge, up to 70% of the window; the width is kept in the browser, and a double-click on the edge resets it. The same behaviour is exported as the `vfResizablePanel` directive for any side panel.
+- In the builder, a read-only field that can still be edited in the builder has a light shade and a dashed border, so it stands out from ordinary fields.
+- Table columns (`TableColumnDef`) can carry `description`, `placeholder`, `depends_on`, `read_only` and a `group` heading. The row dialog shows each column's description, hides columns whose `depends_on` is false for the row, and shows grouped columns under their heading; a `collapsible` group folds, and `collapsed` starts it folded. Fields in `frm.prompt` dialogs take the same `group` (`VfFieldGroup`). Table cells stay compact and leave descriptions to the dialog.
+
+### Fixed
+
+- A table row's edit dialog shows the choices a form script set on a column with `set_df_property(table, 'options', …, column)`; before, only the table's own cells had them.
+
+- An empty Link field no longer asks its data source for options when a form opens. A saved value still loads its title; options load when someone opens the field.
+
 ## 6.0.0 - 2026-12-18
 
 ### Added

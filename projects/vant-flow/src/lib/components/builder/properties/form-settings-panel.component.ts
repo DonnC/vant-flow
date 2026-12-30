@@ -30,7 +30,7 @@ const INTRO_PREVIEW_CLASSES: Record<string, string> = {
 export class VfFormSettingsPanel {
   readonly state = inject(VfBuilderState);
   readonly formFlowOptions: VfChoiceOption[] = [
-    { value: 'continuous', label: 'Continuous' }, { value: 'stepper', label: 'Guided steps' }
+    { value: 'continuous', label: 'Continuous' }, { value: 'tabs', label: 'Tabs' }, { value: 'stepper', label: 'Guided steps' }
   ];
   readonly actionButtonIds: Array<'submit'> = ['submit'];
   readonly buttonStyleOptions = BUTTON_STYLE_OPTIONS;

@@ -170,9 +170,9 @@ export class VfScriptEditor {
       items: [
         { label: 'frm.next_step', code: "frm.next_step();" },
         { label: 'frm.prev_step', code: "frm.prev_step();" },
-        { label: 'frm.go_to_step', code: "frm.go_to_step('step_id');" },
+        { label: 'frm.go_to_step', code: "frm.go_to_step('step_id'); // a step, or a tab in a tabbed form" },
         { label: 'frm.set_step_hidden', code: "frm.set_step_hidden('step_id', true);" },
-        { label: 'frm.on(before_step_change)', code: "frm.on('before_step_change', (val, frm) => {\n  // val is { from: number, to: number }\n  // return false to cancel\n});" },
+        { label: 'frm.on(before_step_change)', code: "frm.on('before_step_change', (val, frm) => {\n  // val is { from: number, to: number }; also when a tab is opened\n  // return false to cancel\n});" },
         { label: 'frm.on(after_step_change)', code: "frm.on('after_step_change', (val, frm) => {\n  // val is { from: number, to: number }\n});" },
       ]
     }

@@ -90,4 +90,31 @@ describe('VfPageBuilder', () => {
     expect(trusted.last()).toMatchObject({ title: 'Work', client_script: "frm.set_intro('hi')" });
     expect(trusted.root.textContent).toContain('hi');
   });
+
+  it('offers only the block types a host names, and can leave page settings to the host', async () => {
+    const { fixture, root, press, settle } = await build();
+    fixture.componentRef.setInput('offer', ['Text', 'Spacer']);
+    fixture.componentRef.setInput('pageSettings', false);
+    await settle();
+    await press('Add block');
+    const offered = [...root.querySelectorAll('ul button')].map(item => item.textContent!.trim());
+    expect(offered).toEqual(['Text', 'Spacer']);
+    expect([...root.querySelectorAll('button')].some(item => item.textContent!.trim() === 'Page settings')).toBe(false);
+  });
+
+  it('lists presets and blocks in a palette, and adds a preset as it is where it is pressed', async () => {
+    const { fixture, root, settle, last } = await build();
+    fixture.componentRef.setInput('palette', true);
+    fixture.componentRef.setInput('presets', [{ label: 'Customer', group: 'Fields', block: { type: 'Number', width: 'half', settings: { document: 'Customer' } } }]);
+    await settle();
+    expect([...root.querySelectorAll('.vf-palette-heading')].map(item => item.textContent!.trim())).toEqual(['Fields', 'Blocks']);
+    expect(root.textContent).not.toContain('Add block');
+    [...root.querySelectorAll<HTMLButtonElement>('.vf-palette-item')].find(item => item.textContent!.trim() === 'Customer')!.click();
+    await settle();
+    const added = last().blocks.at(-1)!;
+    expect(added).toMatchObject({ type: 'Number', width: 'half', fieldname: 'customer', settings: { document: 'Customer' } });
+    const search = root.querySelector<HTMLInputElement>('.vf-palette-search')!;
+    search.value = 'zzz'; search.dispatchEvent(new Event('input')); await settle();
+    expect(root.textContent).toContain('Nothing matches.');
+  });
 });

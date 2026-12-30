@@ -41,6 +41,16 @@ describe('VfField', () => {
     expect(fixture.nativeElement.querySelector('.absolute.inset-0.cursor-not-allowed')).toBeNull();
   });
 
+  it('shows a description under the input, but not in a compact table cell', () => {
+    component.field = { id: 'step', fieldname: 'step', fieldtype: 'Data', label: 'Step name', description: 'A short name.' };
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.vf-help')?.textContent).toContain('A short name.');
+    component.compact = true;
+    fixture.componentRef.changeDetectorRef.markForCheck();
+    fixture.detectChanges(false);
+    expect(fixture.nativeElement.querySelector('.vf-help')).toBeNull();
+  });
+
   it('keeps camera capture disabled by default', () => {
     fixture.detectChanges();
 
@@ -254,7 +264,7 @@ describe('VfField', () => {
     expect(component.validate()).toBe(false);
   });
 
-  it('renders html fields as trusted markup', () => {
+  it('renders html fields with scripts, handlers and script links removed', () => {
     component.field = {
       id: 'html_1',
       fieldname: 'notice',
@@ -269,9 +279,10 @@ describe('VfField', () => {
     const rendered = htmlContainer?.innerHTML ?? '';
 
     expect(rendered).toContain('Hello');
-    expect(rendered).toContain('<script>alert(2)</script>');
-    expect(rendered).toContain('onclick="alert(1)"');
-    expect(rendered).toContain('href="javascript:alert(3)"');
+    expect(rendered).toContain('Open');
+    expect(rendered).not.toContain('<script');
+    expect(rendered).not.toContain('onclick');
+    expect(rendered).not.toContain('href="javascript:');
   });
 
   it('shows Select labels and stores the value', () => {

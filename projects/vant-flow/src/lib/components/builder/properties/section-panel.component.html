@@ -58,6 +58,15 @@
   <!-- Section Toggles -->
   <div class="space-y-3 pt-2">
     <vf-toggle-card
+      title="Hide When Printing"
+      description="Leave this section out of printouts"
+      [checked]="!!section()!.print_hide"
+      activeClass="border-vf-neutral-100 bg-vf-neutral-50/50 hover:bg-vf-neutral-50"
+      inactiveClass="border-vf-neutral-100 bg-vf-neutral-50/50 hover:bg-vf-neutral-50"
+      (checkedChange)="state.updateSectionProperty(section()!.id, 'print_hide', $event)">
+    </vf-toggle-card>
+
+    <vf-toggle-card
       title="Collapsible"
       description="Allow users to toggle section visibility"
       [checked]="!!section()!.collapsible"

@@ -29,6 +29,24 @@ describe('Form layout combinations', () => {
       expect(!!fixture.nativeElement.querySelector('.vf-step-footer')).toBe(stepper);
     });
   }
+  it('shows tabs that open in any order, with one Submit and no Back or Continue, and opens the tab of an invalid field', () => {
+    const form = fixture.componentInstance;
+    form.document = { ...schema(true, false), is_tabbed: true };
+    fixture.detectChanges();
+    const root: HTMLElement = fixture.nativeElement;
+    const tabs = [...root.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+    expect(tabs.map(tab => tab.textContent!.trim())).toEqual(['First', 'Last']);
+    expect(root.querySelector('.vf-step-track')).toBeNull();
+    expect(root.querySelector('.vf-step-footer')).toBeNull();
+    tabs[1].click();
+    fixture.detectChanges();
+    expect(form.ctx.currentStepIndex()).toBe(1);
+    expect(tabs[1].getAttribute('aria-selected')).toBe('true');
+    form.onFieldChange('one', '');
+    form.onAction('submit');
+    expect(form.ctx.currentStepIndex()).toBe(0);
+  });
+
   it('validates progression, retains edits on Back and returns to earlier invalid data on final submission', async () => {
     const form = fixture.componentInstance;
     form.document = schema(true, true);

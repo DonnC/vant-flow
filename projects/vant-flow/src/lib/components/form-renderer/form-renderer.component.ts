@@ -5,6 +5,7 @@ import { FormsModule } from '@angular/forms';
 import { DEFAULT_FORM_ACTIONS, DocumentDefinition, DocumentField, DocumentSection, VfButtonActionContext, VfLinkDataSource, VfLinkRequestObserver, VfMediaHandler, VfMediaResolver, VfRendererButtonEvent, VfRendererChangeEvent, VfSecretHandler } from '../../models/document.model';
 import { withSecretTable } from '../../secret-field';
 import { VfFormContext } from '../../services/form-context';
+import { VF_PRINT_HANDLER } from '../../print-handler';
 import { VfUtilityService } from '../../services/app-utility.service';
 import { fillOnLinkChange } from '../../utils/link-fetch';
 
@@ -78,6 +79,7 @@ export class VfRenderer implements OnInit, OnChanges, OnDestroy, AfterViewInit {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly http = inject(HttpClient);
   private readonly changes = inject(ChangeDetectorRef);
+  private readonly printHandler = inject(VF_PRINT_HANDLER, { optional: true });
   private static rendererSequence = 0;
   readonly sectionPrefix = `vf-form-${++VfRenderer.rendererSequence}-section-`;
   private previousStep: number | null = null;
@@ -138,6 +140,23 @@ export class VfRenderer implements OnInit, OnChanges, OnDestroy, AfterViewInit {
 
   ngAfterViewInit() {
     this.scroller.attach();
+    document.addEventListener('scroll', this.onAnyScroll, { capture: true, passive: true });
+    this.markStuck();
+  }
+
+  private stuckFrame = 0;
+  private readonly onAnyScroll = () => {
+    if (this.stuckFrame) return;
+    this.stuckFrame = requestAnimationFrame(() => { this.stuckFrame = 0; this.markStuck(); });
+  };
+
+  /** The navigation is stuck when it has moved below its place in the form; it then fills the strip above itself. */
+  private markStuck() {
+    const root = this.host.nativeElement;
+    const anchor = root.querySelector<HTMLElement>('.vf-flow-navigation-anchor');
+    const nav = root.querySelector<HTMLElement>('.vf-flow-navigation');
+    if (!anchor || !nav) return;
+    nav.classList.toggle('vf-nav-stuck', nav.getBoundingClientRect().top - anchor.getBoundingClientRect().top > 0.5);
   }
 
   getSubmitActionConfig() {
@@ -151,8 +170,10 @@ export class VfRenderer implements OnInit, OnChanges, OnDestroy, AfterViewInit {
     return this.getSubmitActionConfig().type || 'primary';
   }
 
+  /** `frm.print()`: the host's print handler when given, else the browser prints the page (calling the form again would loop). */
   onPrint() {
-    printForm(this.ctx);
+    if (this.printHandler) { this.printHandler(this.ctx); return; }
+    printForm();
   }
 
   constructor() {
@@ -203,6 +224,8 @@ export class VfRenderer implements OnInit, OnChanges, OnDestroy, AfterViewInit {
   }
 
   ngOnDestroy() {
+    document.removeEventListener('scroll', this.onAnyScroll, { capture: true });
+    if (this.stuckFrame) cancelAnimationFrame(this.stuckFrame);
     this.scroller.detach();
     this.ctx.destroy();
   }
@@ -415,10 +438,12 @@ export class VfRenderer implements OnInit, OnChanges, OnDestroy, AfterViewInit {
 
   editTableRow(field: DocumentField, index: number) {
     const row = this.formData[field.fieldname][index];
-    const readOnly = this.ctx.isReadOnly();
+    const readOnly = this.ctx.isReadOnly() || !!this.ctx.getFieldSignal(field.fieldname, 'read_only')() || !!field.read_only;
     const title = readOnly ? (field.label || 'Row Detail') : `Edit Row #${index + 1}`;
     const secretHandler = this.secretHandler ? withSecretTable(this.secretHandler, { fieldname: field.fieldname, rowIndex: index }) : undefined;
-    this.ctx.prompt(rowPromptFields(field, row, readOnly), (values) => {
+    // The live columns, so choices a form script set with set_df_property reach the dialog as they reach the table.
+    const columns = this.ctx.getFieldSignal(field.fieldname, 'table_fields')() || field.table_fields;
+    this.ctx.prompt(rowPromptFields({ ...field, table_fields: columns }, row, readOnly), (values) => {
       Object.assign(row, values);
       this.onFieldChange(field.fieldname);
     }, title, readOnly, secretHandler);

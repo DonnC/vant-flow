@@ -62,5 +62,7 @@ export class VfFieldPanel {
     { label: 'Virtual', prop: 'virtual' },
     { label: 'Hidden', prop: 'hidden' },
     { label: 'Read Only', prop: 'read_only' },
+    { label: 'Hide When Printing', prop: 'print_hide' },
   ];
+  readonly totalToggle = computed(() => ['Int', 'Float'].includes(this.field()?.fieldtype ?? ''));
 }

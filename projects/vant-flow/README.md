@@ -57,7 +57,7 @@ Explore all four combinations at **http://localhost:4300/demo/form-layouts** aft
 
 ### 1. Install
 
-Vant Flow **6.0.0 targets Angular 22**. Its peer dependencies declare Angular core/common `^22.0.4` and CDK `^22.0.0`; use Node.js 22.22.3, 24.15 or 26 and later. Applications on Angular 20 stay on Vant Flow 1.8. See the [package manifest](https://github.com/DonnC/vant-flow/blob/main/projects/vant-flow/package.json) for the editor peer dependencies.
+Vant Flow **6.1.0 targets Angular 22**. Its peer dependencies declare Angular core/common `^22.0.4` and CDK `^22.0.0`; use Node.js 22.22.3, 24.15 or 26 and later. Applications on Angular 20 stay on Vant Flow 1.8. See the [package manifest](https://github.com/DonnC/vant-flow/blob/main/projects/vant-flow/package.json) for the editor peer dependencies.
 
 ```sh
 npm install vant-flow
@@ -228,14 +228,14 @@ flowchart LR
 
 **Schema and data are separate.** A definition describes fields, layout and actions. Record values enter through `initialData`. Runtime `[metadata]` supplies host context through `frm.metadata`; it is separate from persisted schema metadata.
 
-**Choices and code have their own fields.** Select and MultiSelect take one option per line, either `value` or `value | Label`: the value is stored and the label is shown. MultiSelect stores a list and shows it as small tokens in an input-sized box, with a checkbox menu (filterable for long lists). A Code field's `options` is its language (`json`, `python`, `sql`, ...): it highlights and formats with Monaco, checks JSON syntax, and falls back to a monospace text area when Monaco is not set up. Drag its bottom edge to resize it.
+**Choices and code have their own fields.** Select and MultiSelect take one option per line, either `value` or `value | Label`: the value is stored and the label is shown. MultiSelect stores a list and shows it as small tokens in an input-sized box, with a checkbox menu (filterable for long lists). A Code field's `options` is its language (`json`, `python`, `sql`, ...): it highlights and formats with Monaco, checks JSON syntax, and falls back to a monospace text area when Monaco is not set up. Drag its bottom edge to resize it. A Float field's `precision` is the decimal places it keeps (**Decimals** in the builder, 0 to 9); its input steps by that amount.
 
 ```json
 { "fieldname": "channels", "fieldtype": "MultiSelect", "label": "Channels", "options": "system | System\nemail | Email\nsms | SMS" }
 { "fieldname": "conditions", "fieldtype": "Code", "label": "Conditions", "options": "json", "placeholder": "[[\"status\", \"=\", \"Open\"]]" }
 ```
 
-**Help text and colours.** An Html field with `options` is static help: the content shows read-only on the form, and a blank label hides the label row. Put it in a collapsed section to keep long help out of the way. Without `options`, a script fills the Html field. A Color field shows a swatch and a hex box and stores `#RRGGBB`.
+**Help text and colours.** An Html field with `options` is static help: the content shows read-only on the form, and a blank label hides the label row. Put it in a collapsed section to keep long help out of the way. Without `options`, a script fills the Html field. Html fields, Text Editor content and Html page blocks are cleaned before they show (Angular's sanitizer): scripts, event handlers and `javascript:` links are removed, whoever wrote them. A Color field shows a swatch and a hex box and stores `#RRGGBB`.
 
 ```json
 { "fieldname": "help", "fieldtype": "Html", "label": "", "options": "<ul><li>Rules run when a record is saved.</li></ul>" }
@@ -275,10 +275,14 @@ Bind it from your component with `(formReady)="configureForm($event)"`. Other AP
 | Own scripts separately from schemas | `clientScript`, builder `detachedClientScript` |
 | Load remote Link and MultiSelect options | `linkDataSource` or field `link_config` |
 | Open a linked record | `provideVfFlow({ linkHref: ... })` |
+| Offer "Create a new …" in Link pickers (opens in a new tab; return null to leave it out) | `provideVfFlow({ linkCreateHref: document => url })` or provide `VF_LINK_CREATE_HREF` |
+| Print forms your own way when a script runs `frm.print()` (without it, the browser prints the page) | `provideVfFlow({ printHandler: form => … })` or provide `VF_PRINT_HANDLER` |
 | Forget Link lookups on sign-out | `clearVfLinkCaches()` |
 | Page long tables | `provideVfFlow({ tablePagination: true })`, or field `pagination` / `page_size` |
 | Search paged tables | `provideVfFlow({ tableSearch: true })`, or field `searchable` |
+| Keep passwords out of dialogs | `VF_PROMPT_PASSWORDS = false` from `vant-flow/config` at the app root (or `provideVfFlow({ promptPasswords: false })`): `frm.prompt` with a Password field then fails instead of opening |
 | Fill a field from a linked record | Field `fetch_from: 'customer.email'`, or **Fill From** in the builder |
+| Limit which records a Link offers | Field `link_config.filters` (`{ is_group: 0 }`); in the builder, **Records that can be chosen** lists the limits your host offers for the target document as `filter_presets` (`[{ label, filters }]`) in its runtime `documents` |
 | Highlight text such as `{{ name }}` | Field `text_highlights: ['placeholder']`; add your own with `provideVfFlow({ textHighlights: [...] })` |
 | Copy a record or a form, and paste it | `copyRecord`, `copyForm`, `readCopied`, `copyableValues`; field `no_copy` |
 | Upload attachments/signatures | `mediaHandler` |
@@ -342,13 +346,13 @@ page: VfPageDefinition = {
 <vf-page [page]="page" [dataSource]="load" (open)="go($event)" />
 ```
 
-- **Blocks:** `Text` (as a heading, subheading, subtitle or normal text), `Spacer`, `Html`, `Number`, `List`, `Shortcut` and `Links`. `width` is `quarter`, `third`, `half` or `full`; blocks stack on narrow screens. Add your own with `provideVfFlow({ pageBlocks })`; the component reads what to show from `inject(VF_PAGE_BLOCK)`.
+- **Blocks:** `Text` (as a heading, subheading, subtitle or normal text), `Spacer`, `Html`, `Number`, `List`, `Shortcut` and `Links`. `width` is `quarter`, `third`, `half`, `two_thirds`, `three_quarters` or `full`; blocks stack on narrow screens. Add your own with `provideVfFlow({ pageBlocks })`; the component reads what to show from `inject(VF_PAGE_BLOCK)`.
 - **Data:** `dataSource` gets every block that needs data in one call and answers by fieldname with `{ value }` or `{ error }`. A Number shows a number or `{ value, note, tone, target }`; a List shows `{ label, description, badge, target }` rows, or `{ rows, target }` to add a **See all** link. A Shortcut is a tile that opens its `target`; with a `count` text such as `{} open` it shows its number too.
 - **Scripts:** the same `frm` as in a form. `set_value` sets what a block shows and wins over data that arrives later, `set_df_property` changes or hides a block, `frm.on('overdue', value => ...)` runs when its value arrives, and `frm.refresh_link('overdue')` loads it again. Calls about validation, steps and saving have nothing to act on.
 - **Live data:** when your server says something changed, call `page.changed(block => block.settings?.document === 'Task')`. The page asks `dataSource` for those blocks again. Bursts are merged, a hidden tab waits until it is seen, and a failed refresh keeps what is on screen. For data nobody announces, give a block `settings.refresh_every` in seconds. A block that a script fills gets a `<fieldname>_refresh` event instead: `frm.on('rate_refresh', ...)`.
-- **Editing:** `<vf-page-builder [page]="page" [dataSource]="load" (pageChange)="draft = $event">` edits the page in place: drag or use the arrow keys to move blocks, press one to set it up. Buttons you put inside it, such as Done, show in its header. HTML, conditions and scripts are offered only with `[allowCode]="true"`; check that on your server too, because this only hides them. A block type lists its own settings as form fields in `settings`; `untitled` leaves out the label, and `rows` offers **Add** on the block for a setting that is a table.
+- **Editing:** `<vf-page-builder [page]="page" [dataSource]="load" (pageChange)="draft = $event">` edits the page in place: drag or use the arrow keys to move blocks, press one to set it up. Buttons you put inside it, such as Done, show in its header. HTML, conditions and scripts are offered only with `[allowCode]="true"`; check that on your server too, because this only hides them. A block type lists its own settings as form fields in `settings`; `untitled` leaves out the label, and `rows` offers **Add** on the block for a setting that is a table. Hosts that offer only their own blocks pass `[offer]` (the block types to list in **Add block**) and `[pageSettings]="false"` to keep the title and script themselves.
 - **Opening:** `(open)` gives the `target` of a pressed number, row or link. Call `event.preventDefault()` to navigate inside your application.
-- **Safety:** `Html` blocks and scripts run as written. Only let people you trust with code write them.
+- **Safety:** `Html` blocks are cleaned before they show, so they cannot run scripts. Form scripts run as written: only let people you trust with code write them.
 
 ## Cache answers in scripts
 
@@ -356,6 +360,9 @@ page: VfPageDefinition = {
 
 ```js
 const rate = await frm.cache(['rate', currency], () => frm.call({ method: '/api/rates', args: { currency }, type: 'GET' }), { hours: 1 });
+// A failed call resolves with { success: false, error } and shows the server's message. A host app that already
+// shows failed requests provides VF_HOST_SHOWS_CALL_ERRORS = true, so the message is not shown twice. Import it from
+// 'vant-flow/config' in the app's root providers, so providing it does not put the renderer in the first download.
 frm.clear_cache(['rate', currency]); // this answer
 frm.clear_cache(['rate']);           // every rate
 ```

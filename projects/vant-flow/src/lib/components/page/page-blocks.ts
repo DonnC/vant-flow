@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, InjectionToken } from '@angular/core';
 import { DomSanitizer } from '@angular/platform-browser';
+import { cleanHtml } from '../../utils/clean-html';
 import { DocumentField } from '../../models/document.model';
 import { mergeBlockTypes, VF_PAGE_BLOCK, VF_PAGE_BLOCK_TYPES, VfNumberValue, VfPageBlockType, VfPageLink } from '../../models/page.model';
 
@@ -42,8 +43,8 @@ export class VfSpacerBlock {
 export class VfHtmlBlock {
   readonly host = inject(VF_PAGE_BLOCK);
   private readonly sanitizer = inject(DomSanitizer);
-  /** As in a form's Html field: written by the page's author or a script, never by the person reading it. */
-  readonly html = computed(() => this.sanitizer.bypassSecurityTrustHtml(String(this.host.value() ?? this.host.block().options ?? '')));
+  /** As in a form's Html field: cleaned before it is shown, so scripts, event handlers and script links never run. */
+  readonly html = computed(() => this.sanitizer.bypassSecurityTrustHtml(cleanHtml(this.host.value() ?? this.host.block().options ?? '')));
 }
 
 const TONES: Record<string, string> = { success: 'text-vf-success-600', warning: 'text-vf-warning-600', danger: 'text-vf-danger-600' };
