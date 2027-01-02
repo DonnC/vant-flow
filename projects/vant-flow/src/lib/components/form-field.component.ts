@@ -19,13 +19,14 @@ import { VfHighlightLayer } from './fields/text-highlights';
 import { VF_TEXT_HIGHLIGHTS, VfHighlightRule, highlightRules } from '../text-highlights';
 import { VfSecretField } from './fields/secret-field.component';
 import { VfSignatureField } from './fields/signature-field.component';
+import { NUMBER_TYPES, currencyCode, decimalPlaces, formatDuration, formatNumber, parseDuration } from '../utils/number-fields';
 
 /**
  * One field: its label, value actions, validation and read-only state, with the input for its type. Simple inputs
  * live in this template; richer types are components under `fields/` that read this shell through `VF_FIELD_HOST`.
  */
 /** Field types drawn with a native control that takes the field's id; the rest name themselves. */
-const LABELLED_TYPES = new Set(['Data', 'Int', 'Float', 'Text', 'Select', 'Date', 'Datetime', 'Time', 'Link', 'Url', 'Password']);
+const LABELLED_TYPES = new Set(['Data', 'Int', 'Float', 'Currency', 'Percent', 'Duration', 'Text', 'Select', 'Date', 'Datetime', 'Time', 'Link', 'Url', 'Password']);
 
 @Component({
   selector: 'vf-field',
@@ -48,6 +49,9 @@ export class VfField implements DoCheck, VfFieldHost {
   @Input() value: any;
   @Input() readOnly: boolean = false;
   @Input() hideLabel: boolean = false;
+  /** A Duration being typed, until the person leaves the input. */
+  durationDraft: string | null = null;
+  durationInvalid = false;
   @Input() compact: boolean = false;
   @Input() preferFieldDefinition: boolean = false;
   @Input() mediaHandler?: VfMediaHandler;
@@ -106,7 +110,8 @@ export class VfField implements DoCheck, VfFieldHost {
 
   get shouldShowLabel() {
     if (this.field.fieldtype === 'Html' && !this.field.label?.trim()) return false;
-    return !this.hideLabel && !this.compact && this.field.fieldtype !== 'Button' && this.field.fieldtype !== 'Check';
+    const hidden = this.hideLabel || !!(this.runtime<boolean>('hide_label') ?? this.field.hide_label);
+    return !hidden && !this.compact && this.field.fieldtype !== 'Button' && this.field.fieldtype !== 'Check';
   }
 
   get label(): string {
@@ -165,16 +170,43 @@ export class VfField implements DoCheck, VfFieldHost {
     return getRegexPresetOption(this.regex)?.kind ?? null;
   }
 
-  /** Whole numbers step by 1; a Float by its decimal places, or freely when none are set. */
+  /** Whole numbers step by 1; Float, Currency and Percent by their decimal places, or freely when none are set. */
   get numberStep(): string | null {
-    if (this.field.fieldtype === 'Int') return '1';
-    if (this.field.fieldtype !== 'Float') return null;
-    const places = (this.field as { precision?: number }).precision;
-    return places == null ? 'any' : (1 / Math.pow(10, Math.max(0, Math.min(9, places)))).toFixed(Math.max(0, Math.min(9, places)));
+    if (!NUMBER_TYPES.has(this.field.fieldtype)) return null;
+    const places = decimalPlaces(this.field);
+    return places == null ? 'any' : (1 / Math.pow(10, places)).toFixed(places);
+  }
+
+  /** A Currency field's code: fixed in `options`, or read from the field `options` names. */
+  get currency(): string {
+    if (this.field.fieldtype !== 'Currency') return '';
+    this.ctx?.valueUpdateSignal();
+    return currencyCode(this.field, name => this.ctx?.get_value(name));
+  }
+
+  /** Currency and Percent as read, for read-only fields and table cells that show rather than edit. */
+  get formattedNumber(): string {
+    return formatNumber(this.field, this.value, this.currency);
+  }
+
+  /** What the Duration input shows: what is being typed, else the value as `1h 30m`. */
+  get durationText(): string {
+    return this.durationDraft ?? formatDuration(this.value);
+  }
+
+  /** Reads what was typed into a Duration once the person leaves the input; unreadable text stays for fixing. */
+  commitDuration() {
+    if (this.durationDraft === null) return;
+    const typed = this.durationDraft.trim();
+    const seconds = typed ? parseDuration(typed) : null;
+    this.durationInvalid = !!typed && seconds === null;
+    if (this.durationInvalid) return;
+    this.durationDraft = null;
+    this.onValueChange(seconds);
   }
 
   get resolvedTextInputType() {
-    if (this.field.fieldtype === 'Int' || this.field.fieldtype === 'Float') return 'number';
+    if (NUMBER_TYPES.has(this.field.fieldtype)) return 'number';
     if (this.regexPresetKind === 'email') return 'email';
     if (this.regexPresetKind === 'url') return 'url';
     return 'text';

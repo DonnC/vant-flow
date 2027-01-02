@@ -60,7 +60,16 @@
   </div>
 }
 
-@if (field()!.fieldtype === 'Float') {
+@if (field()!.fieldtype === 'Currency') {
+  <div class="space-y-1">
+    <label class="vf-label">Currency</label>
+    <input class="vf-control" placeholder="USD, or a field such as currency"
+      [ngModel]="field()!.options" (ngModelChange)="edits.update('options', $event || undefined)">
+    <p class="text-xs text-vf-neutral-500">A fixed code such as USD, or the name of the field that holds the code.</p>
+  </div>
+}
+
+@if (field()!.fieldtype === 'Float' || field()!.fieldtype === 'Currency' || field()!.fieldtype === 'Percent') {
   <div class="space-y-1">
     <label class="vf-label">Decimals</label>
     <input class="vf-control" type="number" min="0" max="9" step="1" placeholder="2"

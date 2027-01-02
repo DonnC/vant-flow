@@ -91,7 +91,7 @@
       <div class="flex items-center justify-between">
         <label class="text-sm font-medium text-vf-neutral-700" title="In a table, add this column up in a total row when printed">Total When Printing</label>
         <button role="switch" class="vf-switch" [attr.aria-checked]="field()!.print_total ? 'true' : 'false'" (click)="edits.toggle('print_total')">
-          <span class="vf-switch__thumb" [class.translate-x-4]="field()!.print_total" [class.translate-x-0]="!field()!.print_total"></span>
+          <span class="vf-switch__thumb"></span>
         </button>
       </div>
     }
@@ -104,10 +104,7 @@
           [attr.aria-checked]="field()![toggle.prop] ? 'true' : 'false'"
           (click)="edits.toggle(toggle.prop)"
         >
-          <span class="vf-switch__thumb" 
-            [class.translate-x-4]="field()![toggle.prop]"
-            [class.translate-x-0]="!field()![toggle.prop]">
-          </span>
+          <span class="vf-switch__thumb"></span>
         </button>
       </div>
     }
@@ -117,7 +114,7 @@
         <div class="flex items-center justify-between">
           <label class="text-sm font-medium text-vf-neutral-700">{{ highlight.label }}</label>
           <button role="switch" class="vf-switch" [attr.aria-label]="highlight.label" [attr.aria-checked]="edits.highlights(highlight.name) ? 'true' : 'false'" (click)="edits.toggleHighlight(highlight.name)" data-vf-highlight-toggle>
-            <span class="vf-switch__thumb" [class.translate-x-4]="edits.highlights(highlight.name)" [class.translate-x-0]="!edits.highlights(highlight.name)"></span>
+            <span class="vf-switch__thumb"></span>
           </button>
         </div>
       }
@@ -127,7 +124,7 @@
       <div class="flex items-center justify-between">
         <label class="text-sm font-medium text-vf-neutral-700">Paginate Rows</label>
         <button role="switch" class="vf-switch" [attr.aria-checked]="paginates() ? 'true' : 'false'" (click)="togglePagination()" data-vf-paginate-toggle>
-          <span class="vf-switch__thumb" [class.translate-x-4]="paginates()" [class.translate-x-0]="!paginates()"></span>
+          <span class="vf-switch__thumb"></span>
         </button>
       </div>
       @if (paginates()) {
@@ -138,7 +135,7 @@
         <div class="flex items-center justify-between">
           <label class="text-sm font-medium text-vf-neutral-700">Search Rows</label>
           <button role="switch" class="vf-switch" [attr.aria-checked]="searches() ? 'true' : 'false'" (click)="toggleSearch()" data-vf-search-toggle>
-            <span class="vf-switch__thumb" [class.translate-x-4]="searches()" [class.translate-x-0]="!searches()"></span>
+            <span class="vf-switch__thumb"></span>
           </button>
         </div>
       }
@@ -188,64 +185,6 @@
       placeholder="doc.priority === 'High'">
   </div>
 
-  <!-- Help Accordion -->
-  <div class="vf-separator"></div>
-  <div class="mt-2">
-    <details class="group border border-vf-neutral-200 rounded-lg overflow-hidden">
-      <summary class="flex items-center justify-between px-3 py-2 bg-vf-neutral-50 cursor-pointer hover:bg-vf-neutral-100 transition-colors list-none">
-        <span class="text-xs font-semibold text-vf-neutral-600 uppercase tracking-tight">Help & Documentation</span>
-        <svg class="w-4 h-4 text-vf-neutral-400 group-open:rotate-180 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
-        </svg>
-      </summary>
-      <div class="p-3 bg-vf-surface space-y-4 text-[11px] text-vf-neutral-600 leading-relaxed">
-        <!-- Field State Examples -->
-        <div>
-          <p class="font-bold text-vf-neutral-800 mb-1.5 flex items-center gap-1.5">
-            <span class="w-1.5 h-1.5 rounded-full bg-vf-primary-500"></span>
-            UI Manipulation (API)
-          </p>
-          <div class="bg-vf-neutral-900 text-vf-primary-300 p-2 rounded-sm font-mono text-[10px] space-y-1 overflow-x-auto">
-            <div><span class="text-vf-neutral-500">// Read Only / Hidden</span></div>
-            <div>frm.set_df_property('fieldname', 'read_only', 1);</div>
-            <div>frm.set_df_property(['field_a', 'field_b'], 'hidden', 1);</div>
-            <div>frm.set_df_property('fieldname', 'hidden', 1);</div>
-            <div>frm.set_df_property('fieldname', 'reqd', 1);</div>
-            <div><span class="text-vf-neutral-500">// Change Label / Desc</span></div>
-            <div>frm.set_df_property('fieldname', 'label', 'New Name');</div>
-          </div>
-        </div>
-
-        <!-- Event Snippets -->
-        <div>
-          <p class="font-bold text-vf-neutral-800 mb-1.5 flex items-center gap-1.5">
-            <span class="w-1.5 h-1.5 rounded-full bg-vf-primary-500"></span>
-            Event Listeners
-          </p>
-          <div class="bg-vf-neutral-900 text-vf-primary-300 p-2 rounded-sm font-mono text-[10px] space-y-2 overflow-x-auto">
-            <div><span class="text-vf-neutral-500">// Runs on form load</span>
-            <br>frm.on('refresh', () => {{ '{' }} ... {{ '}' }});</div>
-            <div><span class="text-vf-neutral-500">// Runs on field change</span>
-            <br>frm.on('fieldname', (val, frm) => {{ '{' }} ... {{ '}' }});</div>
-          </div>
-        </div>
-
-        <!-- Dialogs -->
-        <div>
-          <p class="font-bold text-vf-neutral-800 mb-1.5 flex items-center gap-1.5">
-            <span class="w-1.5 h-1.5 rounded-full bg-vf-primary-500"></span>
-            Prompts & Alerts
-          </p>
-           <div class="bg-vf-neutral-900 text-vf-primary-300 p-2 rounded-sm font-mono text-[10px] space-y-2 overflow-x-auto">
-             <div>frm.msgprint('Success!', 'success');</div>
-             <div>frm.prompt([
-               <br>&nbsp;&nbsp;{{ '{' }} label: 'Name', fieldname: 'n', fieldtype: 'Data' {{ '}' }}
-               <br>], (v) => ..., 'Dialog Title');</div>
-           </div>
-        </div>
-      </div>
-    </details>
-  </div>
 
   <!-- Delete field -->
   @if (state.canEditField(field()!.id)) {

@@ -161,6 +161,19 @@
             [disabled]="disabled">
         }
       }
+      @case ('Duration') {
+        @if (disabled) {
+          <div class="vf-control flex items-center min-h-[42px]">{{ durationText || placeholder }}</div>
+        } @else {
+          <input [id]="controlId" [attr.aria-label]="ariaLabel" [attr.aria-describedby]="helpId" [attr.aria-invalid]="durationInvalid || ariaInvalid" [attr.aria-required]="isMandatory || null"
+            type="text" class="vf-control" [class.vf-invalid]="durationInvalid"
+            [ngModel]="durationText" (ngModelChange)="durationDraft = $event; durationInvalid = false"
+            (change)="commitDuration()" (blur)="commitDuration()" (click)="onInputClick($event)"
+            [placeholder]="placeholder || '1h 30m'" [title]="durationInvalid ? 'Type a length such as 1h 30m, 90m or 1:30' : ''">
+        }
+      }
+      @case ('Currency') { <ng-container [ngTemplateOutlet]="numberWithUnit" /> }
+      @case ('Percent') { <ng-container [ngTemplateOutlet]="numberWithUnit" /> }
       @case ('Color') {
         @if (compact) {
           <div class="vf-control cursor-pointer truncate font-mono text-[11px] flex items-center gap-1.5" (click)="onInputClick($event)">
@@ -228,3 +241,22 @@
     }
   </div>
 </div>
+
+<!-- Currency and Percent: a number with its code or % beside it (never over it, so table cells stay readable); formatted when it can't be edited. -->
+<ng-template #numberWithUnit>
+  @if (disabled) {
+    <div class="vf-control flex items-center min-h-[42px] tabular-nums">{{ formattedNumber || placeholder }}</div>
+  } @else {
+    <div class="flex items-center gap-2">
+      @if (field.fieldtype === 'Currency' && currency) {
+        <span class="shrink-0 text-xs font-medium text-vf-neutral-500">{{ currency }}</span>
+      }
+      <input [id]="controlId" [attr.aria-label]="ariaLabel" [attr.aria-describedby]="helpId" [attr.aria-invalid]="ariaInvalid" [attr.aria-required]="isMandatory || null"
+        type="number" [attr.step]="numberStep" class="vf-control min-w-0 flex-1 tabular-nums"
+        (click)="onInputClick($event)" [ngModel]="value" (ngModelChange)="onValueChange($event)" [placeholder]="placeholder">
+      @if (field.fieldtype === 'Percent') {
+        <span class="shrink-0 text-xs font-medium text-vf-neutral-500">%</span>
+      }
+    </div>
+  }
+</ng-template>

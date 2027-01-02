@@ -136,6 +136,7 @@ export class VfScriptEditor {
         { label: 'frm.confirm', code: "frm.confirm('Proceed?', () => {\n  frm.msgprint('Confirmed');\n});" },
         { label: 'frm.prompt', code: "const vals = await frm.prompt([\n  { label: 'Reason', fieldname: 'reason', fieldtype: 'Data', mandatory: 1 }\n], undefined, 'Provide Reason');\nif (vals?.reason) {\n  console.log(vals.reason);\n}" },
         { label: 'frm.set_intro', code: "frm.set_intro('Welcome to VantFlow', 'blue');" },
+        { label: 'frm.prompt (named buttons)', code: "const vals = await frm.prompt([\n  { label: 'Why?', fieldname: 'why', fieldtype: 'Data', mandatory: 1 }\n], undefined, { title: 'Cancel this record?', submit_label: 'Cancel record', cancel_label: 'Keep' });" },
       ]
     },
     {
@@ -150,6 +151,9 @@ export class VfScriptEditor {
         { label: 'frm.set_df_property', code: "frm.set_df_property('fieldname', 'read_only', 1);" },
         { label: 'frm.set_df_property (Bulk)', code: "frm.set_df_property(['reviewer', 'manager', 'finance'], 'read_only', 1);" },
         { label: 'frm.set_df_property (reqd alias)', code: "frm.set_df_property('fieldname', 'reqd', 1);" },
+        { label: 'frm.set_df_property (hide label)', code: "frm.set_df_property('fieldname', 'hide_label', 1);" },
+        { label: 'frm.set_df_property (currency)', code: "frm.set_df_property('amount', 'options', 'ZAR'); // a code, or the field holding it" },
+        { label: 'frm.set_value (Duration)', code: "frm.set_value('time_on_site', 90 * 60); // seconds; shows as 1h 30m" },
         { label: 'frm.set_df_property (Table Column)', code: "frm.set_df_property('table_fieldname', 'options', '.pdf,.jpg', 'column_fieldname');" },
         { label: 'frm.set_filter (Url Lookup)', code: "frm.set_filter('item', { category: 'Voucher', brand: frm.get_value('brand') });" },
         { label: 'frm.refresh_link', code: "frm.refresh_link('item');" },
@@ -160,6 +164,7 @@ export class VfScriptEditor {
       items: [
         { label: 'frm.call (Remote Method)', code: "frm.call({\n  method: 'my_method',\n  args: {},\n  freeze: true,\n  callback: (r) => {\n    console.log(r);\n  }\n});" },
         { label: 'frm.add_custom_button', code: "frm.add_custom_button('Custom Button', async (frm) => {\n  const vals = await frm.prompt([\n    { label: 'Reason', fieldname: 'reason', fieldtype: 'Data', mandatory: 1 }\n  ], undefined, 'Provide Reason');\n  if (!vals?.reason) return false;\n  frm.msgprint('Captured: ' + vals.reason);\n}, 'primary');" },
+        { label: 'frm.add_custom_button (group)', code: "frm.add_custom_button('Statement', () => frm.print(), { group: 'Reports' });\nfrm.add_custom_button('Aging', () => frm.print(), { group: 'Reports' });" },
         { label: 'frm.set_button_label', code: "frm.set_button_label('submit', 'Send Now');" },
         { label: 'frm.set_button_action', code: "frm.set_button_action('decline', async (frm) => {\n  if (frm.get_value('comment')) return true;\n  const vals = await frm.prompt([\n    { label: 'Reason', fieldname: 'comment', fieldtype: 'Text', mandatory: 1 }\n  ], undefined, 'Decline Reason');\n  if (!vals?.comment) return false;\n  frm.set_value('comment', vals.comment);\n  return true;\n});" },
         { label: 'frm.set_button_property', code: "frm.set_button_property(['submit', 'approve'], 'visible', false);" },
@@ -170,10 +175,30 @@ export class VfScriptEditor {
       items: [
         { label: 'frm.next_step', code: "frm.next_step();" },
         { label: 'frm.prev_step', code: "frm.prev_step();" },
-        { label: 'frm.go_to_step', code: "frm.go_to_step('step_id'); // a step, or a tab in a tabbed form" },
+        { label: 'frm.go_to_step', code: "frm.go_to_step('step_id');" },
         { label: 'frm.set_step_hidden', code: "frm.set_step_hidden('step_id', true);" },
         { label: 'frm.on(before_step_change)', code: "frm.on('before_step_change', (val, frm) => {\n  // val is { from: number, to: number }; also when a tab is opened\n  // return false to cancel\n});" },
         { label: 'frm.on(after_step_change)', code: "frm.on('after_step_change', (val, frm) => {\n  // val is { from: number, to: number }\n});" },
+      ]
+    },
+    {
+      name: 'Form Tabs',
+      items: [
+        { label: 'frm.go_to_tab', code: "frm.go_to_tab('tab_id');" },
+        { label: 'frm.set_tab_hidden', code: "frm.set_tab_hidden('tab_id', true);" },
+        { label: 'frm.current_tab', code: "const tab = frm.current_tab();" },
+        { label: 'frm.on(before_tab_change)', code: "frm.on('before_tab_change', (val, frm) => {\n  // val is { from: 'tab_id', to: 'tab_id', from_index, to_index }\n  // return false to stay on this tab\n});" },
+        { label: 'frm.on(after_tab_change)', code: "frm.on('after_tab_change', (val, frm) => {\n  // val is { from: 'tab_id', to: 'tab_id', from_index, to_index }\n});" },
+      ]
+    },
+    {
+      name: 'Table Rows',
+      items: [
+        { label: 'frm.get_selected', code: "const rows = frm.get_selected('items');" },
+        { label: 'frm.set_selected', code: "frm.set_selected('items', []);" },
+        { label: 'frm.remove_rows', code: "frm.remove_rows('items', frm.get_selected('items'));" },
+        { label: 'frm.on(items_select)', code: "frm.on('items_select', (val, frm) => {\n  // val is { rows }: the ticked rows\n});" },
+        { label: 'frm.on(items_remove_rows)', code: "frm.on('items_remove_rows', (val, frm) => {\n  // val is { rows }: removed together\n});" },
       ]
     }
   ];

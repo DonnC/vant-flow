@@ -16,7 +16,8 @@ const isBlank = (value: unknown): boolean => value === undefined || value === nu
 
 const fits = (field: Field, value: unknown): boolean => {
   if (field.fieldtype === 'Int') return Number.isInteger(Number(value));
-  if (field.fieldtype === 'Float') return Number.isFinite(Number(value));
+  if (field.fieldtype === 'Float' || field.fieldtype === 'Currency' || field.fieldtype === 'Percent') return Number.isFinite(Number(value));
+  if (field.fieldtype === 'Duration') return Number.isInteger(Number(value));
   return !hasUnknownChoice(field.fieldtype, field.options, value);
 };
 

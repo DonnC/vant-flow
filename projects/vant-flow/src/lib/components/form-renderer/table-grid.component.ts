@@ -13,7 +13,7 @@ import { hasUnknownChoice } from '../../utils/field-options';
 /** At most this many columns show in the grid; the row dialog shows the rest. */
 const MAX_COLUMNS = 6;
 /** Types a cell edits in place; the others open the row dialog. */
-const INLINE_TYPES = ['Data', 'Int', 'Float', 'Check', 'Select', 'Url', 'Link', 'Date', 'Time'];
+const INLINE_TYPES = ['Data', 'Int', 'Float', 'Currency', 'Percent', 'Duration', 'Check', 'Select', 'Url', 'Link', 'Date', 'Time'];
 /** Types whose cell opens the row dialog when clicked. */
 const DIALOG_TYPES = ['Text', 'Text Editor', 'Attach', 'Signature', 'Datetime', 'MultiSelect', 'Code'];
 
@@ -189,6 +189,45 @@ export class VfTableGrid implements OnChanges {
 
   remove(index: number) {
     this.ctx.remove_row(this.field.fieldname, index);
+  }
+
+  /** Rows can be ticked: on for an editable table unless turned off, and on a read-only one only when asked for. */
+  get selectable(): boolean {
+    const setting = this.ctx.getFieldSignal(this.field.fieldname, 'selectable')() ?? this.field.selectable;
+    return this.readOnly() ? setting === true : setting !== false;
+  }
+
+  get ticked(): ReadonlySet<object> {
+    return this.ctx.selection(this.field.fieldname)();
+  }
+
+  isTicked(row: object): boolean {
+    return this.ticked.has(row);
+  }
+
+  /** Every drawn row is ticked (the header box); on a paged or searched table that means the rows in view. */
+  get allShownTicked(): boolean {
+    const shown = this.visibleRows;
+    return shown.length > 0 && shown.every(entry => this.ticked.has(entry.row));
+  }
+
+  toggleRow(row: object) {
+    const next = new Set(this.ticked);
+    if (!next.delete(row)) next.add(row);
+    this.ctx.set_selected(this.field.fieldname, [...next]);
+  }
+
+  toggleShown() {
+    const shown = this.visibleRows.map(entry => entry.row);
+    const next = new Set(this.ticked);
+    if (this.allShownTicked) shown.forEach(row => next.delete(row)); else shown.forEach(row => next.add(row));
+    this.ctx.set_selected(this.field.fieldname, [...next]);
+  }
+
+  /** Removes the ticked rows as one bulk delete (`<table>_remove_rows`). */
+  removeTicked() {
+    this.ctx.remove_rows(this.field.fieldname, [...this.ticked]);
+    this.ctx.set_selected(this.field.fieldname, []);
   }
 
   /** After a failed save: mark cells, and on a paged table show the first row with a missing or invalid value. */

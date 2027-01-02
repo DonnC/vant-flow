@@ -2,7 +2,28 @@
 
 ## Unreleased
 
+### Added
+
+- **Currency, Percent and Duration fields.** Currency holds an amount in a fixed code (`options: 'USD'`) or in the code
+  another field holds (`options: 'currency'`), with the code beside the input and the amount formatted when read-only.
+  Percent shows a `%` sign. Both keep `precision` decimals, 2 unless set. Duration stores whole seconds and is typed and
+  shown as `1d 2h 30m` (also `90m`, `1:30`, or minutes); text it can't read stays in the input, marked, until fixed.
+- **Ticking table rows.** Editable tables get a tick box per row and for the rows shown, with a button that removes the
+  ticked rows. `selectable: false` turns it off; `selectable: true` also offers it on a read-only table. Scripts use
+  `frm.get_selected`, `frm.set_selected`, `frm.remove_rows`, and the events `<table>_select` and `<table>_remove_rows`.
+- **Tab calls for tabbed forms:** `frm.go_to_tab`, `frm.set_tab_hidden`, `frm.current_tab`, `frm.is_tabbed`, and the
+  events `before_tab_change` and `after_tab_change` with tab ids. The step calls and events still fire for older scripts.
+- **`frm.prompt` names its buttons**: pass `{ title, submit_label, cancel_label }` as the title.
+- **Button groups and a More menu.** `frm.add_custom_button(label, action, { type, group })`: buttons with the same
+  group share one dropdown. The header shows three buttons or groups (`provideVfFlow({ headerButtons })`), and the rest
+  under ⋯ at the far right, primary buttons first; a narrow form puts them all under ⋯. Menus work from the keyboard.
+- **`hide_label`** shows a field without its label; screen readers still get it. The builder has a Hide Label switch.
+- The demo's Form layouts page has a Tabs layout and a section with every new field, tickable lines and a named dialog.
+
 ### Fixed
+
+- Builder switches no longer slide past their track when on.
+- The field panel drops its Help & documentation block; the script editor's reference has the calls, with examples.
 
 - **Links in an HTML field work on a read-only form.** The transparent cover that stops input on read-only fields
   no longer covers HTML fields, which only display content, so links a script puts there (such as a list of files)

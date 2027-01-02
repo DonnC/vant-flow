@@ -248,6 +248,9 @@ Field types:
 17. MultiSelect - pick several options; same options format as Select; stores a list of values
 18. Code - code editor with highlighting; options is the language (json, python, sql, javascript, yaml...); json is syntax-checked
 19. Color - colour picker; stores a hex value
+20. Currency - an amount; options is a code (USD) or the field holding the code; precision sets decimals (2 by default)
+21. Percent - a number shown with %; precision sets decimals (2 by default)
+22. Duration - a length of time, stored as whole seconds, typed and shown as 1d 2h 30m (also 90m, 1:30, or minutes)
 20. Html - display content set by options or a script; not sanitized
 21. Url - remote lookup through link_config that stores the chosen value
 22. JSONTable - child rows kept in the record itself; requires table_fields

@@ -4,6 +4,7 @@ import { VfPromptModal } from './prompt-modal.component';
 import { By } from '@angular/platform-browser';
 import { VfFormContext } from '../services/form-context';
 import { VfAttachField } from './fields/attach-field.component';
+import { VfUtilityService } from '../services/app-utility.service';
 
 describe('Prompt media integration', () => {
   it('passes the owning form context to media uploads in a table-row prompt', async () => {
@@ -76,5 +77,24 @@ describe('Prompt media integration', () => {
     fixture.detectChanges(false);
     expect(page.textContent).toContain('Approvers must');
     fixture.destroy();
+  });
+
+  it('names its buttons when asked, and keeps Submit and Cancel otherwise', async () => {
+    await TestBed.configureTestingModule({ providers: [provideHttpClient(withXhr())] }).compileComponents();
+    const utility = TestBed.inject(VfUtilityService);
+    const fields = [{ id: 'reason', fieldname: 'reason', label: 'Reason', fieldtype: 'Data' as const }];
+    const buttons = () => Array.from(document.body.querySelectorAll('vf-prompt-modal button.vf-btn')).map(button => button.textContent!.trim());
+    const closeLast = () => (Array.from(document.body.querySelectorAll('vf-prompt-modal button.vf-btn')).find(b => b.textContent!.trim() !== 'Cancel record') as HTMLButtonElement).click();
+
+    const named = utility.prompt(fields, { title: 'Cancel this record?', submit_label: 'Cancel record', cancel_label: 'Keep' }, false, {} as VfFormContext);
+    await vi.waitFor(() => expect(buttons()).toEqual(['Keep', 'Cancel record']));
+    expect(document.body.querySelector('vf-prompt-modal h3')!.textContent).toContain('Cancel this record?');
+    closeLast();
+    await named;
+
+    const plain = utility.prompt(fields, 'Why?', false, {} as VfFormContext);
+    await vi.waitFor(() => expect(buttons()).toEqual(['Cancel', 'Submit']));
+    (document.body.querySelector('vf-prompt-modal button.vf-btn') as HTMLButtonElement).click();
+    await plain;
   });
 });

@@ -2,7 +2,26 @@ import type { VfScriptEditorSupportOptions } from '../utils/script-editor-suppor
 import type { VfFieldHighlight } from '../text-highlights';
 import type { VfFormContext } from '../services/form-context';
 
-export type FieldType = 'Data' | 'Select' | 'MultiSelect' | 'Url' | 'Link' | 'Check' | 'Int' | 'Text' | 'Html' | 'Date' | 'Float' | 'Password' | 'Button' | 'Text Editor' | 'Table' | 'JSONTable' | 'ChildTable' | 'Datetime' | 'Time' | 'Signature' | 'Attach' | 'Code' | 'Color';
+/** What `frm.add_custom_button` may take in place of its style. */
+export interface VfCustomButtonOptions {
+  /** `primary`, `secondary` (default) or `danger`. */
+  type?: string;
+  /** Buttons with the same group share one dropdown named after it. */
+  group?: string;
+  /** Disabled while the form is read-only (default true). */
+  disable_on_readonly?: boolean;
+}
+
+/** What `frm.prompt` may take in place of its title: the title and the words on its two buttons. */
+export interface VfPromptOptions {
+  title?: string;
+  /** The confirming button, "Submit" by default; such as "Cancel record". */
+  submit_label?: string;
+  /** The dismissing button, "Cancel" by default; such as "Keep". */
+  cancel_label?: string;
+}
+
+export type FieldType = 'Data' | 'Select' | 'MultiSelect' | 'Url' | 'Link' | 'Check' | 'Int' | 'Text' | 'Html' | 'Date' | 'Float' | 'Password' | 'Button' | 'Text Editor' | 'Table' | 'JSONTable' | 'ChildTable' | 'Datetime' | 'Time' | 'Signature' | 'Attach' | 'Code' | 'Color' | 'Currency' | 'Percent' | 'Duration';
 
 
 export interface VfStoredMedia {
@@ -184,19 +203,21 @@ export interface DocumentField {
   virtual?: boolean;
   /** Left out when a record is copied or pasted. Unique fields and passwords always are. */
   no_copy?: boolean;
-  /** Float: decimal places kept, 0 to 9 (2 when left out). The input steps by it; hosts may size their storage by it. */
+  /** Float, Currency and Percent: decimal places kept, 0 to 9 (2 when left out). The input steps by it; hosts may size their storage by it. */
   precision?: number;
   /**
    * Data, Text and Text Editor: text to highlight, by name (`placeholder` for `{{ name }}`, or one given to
    * `provideVfFlow`) or as `{ pattern, tone }`. Only a look; the value stays as typed.
    */
   text_highlights?: VfFieldHighlight[];
-  options?: string; // Newline-separated `value` or `value | Label` for Select/MultiSelect, language for Code, autocomplete purpose for Password, target document for Link/ChildTable, button style for Button, content for Markdown
+  options?: string; // Newline-separated `value` or `value | Label` for Select/MultiSelect, language for Code, autocomplete purpose for Password, target document for Link/ChildTable, button style for Button, content for Markdown, currency code (`USD`) or the field holding it for Currency
   hidden?: boolean;
+  /** Shows the field without its label, such as a list a script fills under a section heading. */
+  hide_label?: boolean;
   read_only?: boolean;
   /** Left out when the record is printed. */
   print_hide?: boolean;
-  /** Int and Float columns of a table: add them up in a total row when printed. */
+  /** Int, Float, Currency and Duration columns of a table: add them up in a total row when printed. */
   print_total?: boolean;
   /** Shipped by the host, such as a workflow's state: the builder shows it but never edits, moves or removes it. */
   locked?: boolean;
@@ -214,6 +235,11 @@ export interface DocumentField {
   pagination?: boolean;
   /** Table fields: rows per page when paginated (default 10). */
   page_size?: number;
+  /**
+   * Table fields: tick rows for `frm.get_selected`, with a built-in Remove for ticked rows. On by default when the
+   * table can be edited; `false` turns it off, `true` also offers ticking on a read-only table.
+   */
+  selectable?: boolean;
   /** Paged table fields: offer a search box over the rows. Unset follows `provideVfFlow({ tableSearch })`, off by default. */
   searchable?: boolean;
   /** Filled when a Link changes: `customer.email` copies `email` of the record chosen in `customer`. */
@@ -370,6 +396,9 @@ export const PALETTE_ITEMS: PaletteItem[] = [
   { fieldtype: 'Check', label: 'Check', icon: 'M5 13l4 4L19 7', desc: 'Boolean toggle / checkbox' },
   { fieldtype: 'Int', label: 'Integer', icon: 'M7 20l4-16m2 16l4-16M6 9h14M4 15h14', desc: 'Whole number input' },
   { fieldtype: 'Float', label: 'Float', icon: 'M9 15l3 3m0 0l3-3m-3 3V10m0 0l3 3m-3-3l-3 3', desc: 'Decimal number input' },
+  { fieldtype: 'Currency', label: 'Currency', icon: 'M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1', desc: 'An amount in a currency' },
+  { fieldtype: 'Percent', label: 'Percent', icon: 'M19 5L5 19M6.5 9a2.5 2.5 0 100-5 2.5 2.5 0 000 5zm11 11a2.5 2.5 0 100-5 2.5 2.5 0 000 5z', desc: 'A number shown with %' },
+  { fieldtype: 'Duration', label: 'Duration', icon: 'M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z', desc: 'A length of time, such as 1d 2h 30m' },
   { fieldtype: 'Text', label: 'Text', icon: 'M4 6h16M4 12h16M4 18h7', desc: 'Multi-line text area' },
   { fieldtype: 'Html', label: 'HTML', icon: 'M8 6L3 12l5 6M16 6l5 6-5 6M14 4l-4 16', desc: 'Static help or HTML set by scripts' },
   { fieldtype: 'Text Editor', label: 'Text Editor', icon: 'M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z', desc: 'Rich text with formatting' },

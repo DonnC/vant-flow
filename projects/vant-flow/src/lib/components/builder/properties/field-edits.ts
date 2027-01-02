@@ -5,8 +5,8 @@ import { allFields } from '../../../utils/document-tree';
 import { canFetch, parseFetchFrom } from '../../../utils/link-fetch';
 import { VF_CODE_LANGUAGES, toMultiSelectValue } from '../../../utils/field-options';
 
-export const FIELD_TYPES: FieldType[] = ['Data', 'Select', 'MultiSelect', 'Url', 'Link', 'Check', 'Int', 'Text', 'Html', 'Text Editor', 'Code', 'JSONTable', 'ChildTable', 'Date', 'Datetime', 'Time', 'Float', 'Color', 'Password', 'Button', 'Signature', 'Attach'];
-export const TABLE_CHILD_TYPES = ['Data', 'Int', 'Float', 'Text', 'Select', 'MultiSelect', 'Url', 'Link', 'Check', 'Date', 'Datetime', 'Time', 'Color', 'Password', 'Text Editor', 'Attach', 'Signature'];
+export const FIELD_TYPES: FieldType[] = ['Data', 'Select', 'MultiSelect', 'Url', 'Link', 'Check', 'Int', 'Text', 'Html', 'Text Editor', 'Code', 'JSONTable', 'ChildTable', 'Date', 'Datetime', 'Time', 'Float', 'Currency', 'Percent', 'Duration', 'Color', 'Password', 'Button', 'Signature', 'Attach'];
+export const TABLE_CHILD_TYPES = ['Data', 'Int', 'Float', 'Currency', 'Percent', 'Duration', 'Text', 'Select', 'MultiSelect', 'Url', 'Link', 'Check', 'Date', 'Datetime', 'Time', 'Color', 'Password', 'Text Editor', 'Attach', 'Signature'];
 /** Types whose default is plain text, so changing between them keeps the default. */
 const PLAIN_TEXT_TYPES = new Set<FieldType>(['Data', 'Text', 'Text Editor', 'Url', 'Password', 'Code']);
 

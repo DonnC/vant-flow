@@ -22,10 +22,7 @@ import { VfUiPrimitivesModule } from '../../../ui/ui-primitives.module';
         class="vf-switch"
         [attr.aria-checked]="checked ? 'true' : 'false'"
         (click)="toggle($event)">
-        <span class="vf-switch__thumb"
-          [class.translate-x-4]="checked"
-          [class.translate-x-0]="!checked">
-        </span>
+        <span class="vf-switch__thumb"></span>
       </button>
     </label>
   `,

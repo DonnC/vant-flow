@@ -76,10 +76,10 @@ export const VF_FRM_METHOD_COMPLETIONS: readonly VfScriptEditorCompletion[] = [
   { label: 'set_intro', insertText: "set_intro('${1:message}', '${2:blue}')", documentation: 'Show a top intro banner.' },
   { label: 'msgprint', insertText: "msgprint('${1:message}', '${2:info}')", documentation: 'Show a toast message.' },
   { label: 'confirm', insertText: "confirm('${1:message}', () => {\n  $0\n})", documentation: 'Show a confirm dialog.' },
-  { label: 'prompt', insertText: "prompt([\n  { label: '${1:Reason}', fieldname: '${2:reason}', fieldtype: 'Data', mandatory: 1 }\n], undefined, '${3:Provide Reason}')", documentation: 'Show a prompt dialog and resolve entered values.' },
+  { label: 'prompt', insertText: "prompt([\n  { label: '${1:Reason}', fieldname: '${2:reason}', fieldtype: 'Data', mandatory: 1 }\n], undefined, { title: '${3:Provide Reason}', submit_label: '${4:Submit}', cancel_label: '${5:Cancel}' })", documentation: 'Show a prompt dialog and resolve entered values. The title may be text or { title, submit_label, cancel_label }.' },
   { label: 'throw', insertText: "throw('${1:message}')", documentation: 'Show an error and stop execution.' },
   { label: 'set_readonly', insertText: 'set_readonly(true)', documentation: 'Toggle whole-form readonly mode.' },
-  { label: 'add_custom_button', insertText: "add_custom_button('${1:Label}', async (frm) => {\n  $0\n}, '${2:primary}')", documentation: 'Add a custom action button to the renderer header.' },
+  { label: 'add_custom_button', insertText: "add_custom_button('${1:Label}', async (frm) => {\n  $0\n}, '${2:primary}')", documentation: 'Add a button to the form header. Pass { type, group } to put buttons with the same group in one dropdown; past 3 buttons the rest go under More.' },
   { label: 'clear_custom_buttons', insertText: 'clear_custom_buttons()', documentation: 'Remove all custom buttons.' },
   { label: 'set_button_label', insertText: "set_button_label('${1:submit}', '${2:New Label}')", documentation: 'Change a default button label.' },
   { label: 'set_button_action', insertText: "set_button_action('${1:decline}', async (frm) => {\n  $0\n})", documentation: 'Override a default action button handler.' },
@@ -90,10 +90,16 @@ export const VF_FRM_METHOD_COMPLETIONS: readonly VfScriptEditorCompletion[] = [
   { label: 'reset', insertText: 'reset()', documentation: 'Reset the form to defaults.' },
   { label: 'add_row', insertText: "add_row('${1:tableFieldname}', { ${2:key}: ${3:value} })", documentation: 'Add a row to a table field.' },
   { label: 'remove_row', insertText: "remove_row('${1:tableFieldname}', ${2:index})", documentation: 'Remove a table row.' },
+  { label: 'get_selected', insertText: "get_selected('${1:tableFieldname}')", documentation: 'The ticked rows of a table, in table order. With no name, every table with ticked rows.' },
+  { label: 'set_selected', insertText: "set_selected('${1:tableFieldname}', [${2}])", documentation: 'Tick exactly these rows (rows or indexes); an empty list clears. Fires <table>_select.' },
   { label: 'next_step', insertText: 'next_step()', documentation: 'Go to the next visible step or tab.' },
   { label: 'prev_step', insertText: 'prev_step()', documentation: 'Go to the previous visible step or tab.' },
   { label: 'go_to_step', insertText: "go_to_step('${1:step_id}')", documentation: 'Open a step or tab by id or index.' },
   { label: 'set_step_hidden', insertText: "set_step_hidden('${1:step_id}', true)", documentation: 'Hide or show a step or tab.' },
+  { label: 'go_to_tab', insertText: "go_to_tab('${1:tab_id}')", documentation: 'Open a tab of a tabbed form by id or index.' },
+  { label: 'set_tab_hidden', insertText: "set_tab_hidden('${1:tab_id}', true)", documentation: 'Hide or show a tab of a tabbed form.' },
+  { label: 'current_tab', insertText: 'current_tab()', documentation: 'The id of the open tab in a tabbed form.' },
+  { label: 'remove_rows', insertText: "remove_rows('${1:tableFieldname}', frm.get_selected('${1:tableFieldname}'))", documentation: 'Remove several rows at once; fires <table>_remove for each and <table>_remove_rows once.' },
   { label: 'freeze', insertText: "freeze('${1:Loading...}')", documentation: 'Show a global loading overlay.' },
   { label: 'unfreeze', insertText: 'unfreeze()', documentation: 'Hide the global loading overlay.' },
   { label: 'metadata', insertText: 'metadata', documentation: 'Read the injected runtime metadata object for current user, tenant, permissions, and host context.', kind: 'property' }
@@ -139,6 +145,7 @@ export function buildVfScriptEditorApiTypings(options: VfScriptEditorSupportOpti
       label?: string;
       fieldname: string;
       fieldtype: string;
+      /** Currency: a code (USD) or the field holding it; Select: one option per line; Link: the target. */
       options?: string;
       description?: string;
       placeholder?: string;
@@ -146,6 +153,12 @@ export function buildVfScriptEditorApiTypings(options: VfScriptEditorSupportOpti
       mandatory?: number;
       read_only?: number;
       hidden?: number;
+      /** Shows the field without its label. */
+      hide_label?: number;
+      /** Float, Currency and Percent: decimal places (2 for Currency and Percent when unset). */
+      precision?: number;
+      /** Table fields: tick rows (on for editable tables unless false). */
+      selectable?: boolean;
       regex?: string;
       link_config?: {
         data_source: string;
@@ -232,10 +245,10 @@ export function buildVfScriptEditorApiTypings(options: VfScriptEditorSupportOpti
       set_intro(message: string, color?: 'green' | 'blue' | 'orange' | 'red' | 'yellow' | 'gray'): void;
       msgprint(message: string, indicator?: 'success' | 'error' | 'info' | 'warning'): void;
       confirm(message: string, onConfirm?: () => void, onCancel?: () => void): void;
-      prompt(fields: DocumentField[], callback?: (values: unknown) => void, title?: string, readOnly?: boolean): Promise<unknown | null>;
+      prompt(fields: DocumentField[], callback?: (values: unknown) => void, title?: string | { title?: string; submit_label?: string; cancel_label?: string }, readOnly?: boolean): Promise<unknown | null>;
       throw(message: string): void;
       set_readonly(readonly: boolean): void;
-      add_custom_button(label: string, action: (frm: VfFormContext, context?: VfButtonActionContext) => boolean | void | Promise<boolean | void>, type?: 'primary' | 'secondary' | 'danger' | 'ghost', disable_on_readonly?: boolean): void;
+      add_custom_button(label: string, action: (frm: VfFormContext, context?: VfButtonActionContext) => boolean | void | Promise<boolean | void>, type?: 'primary' | 'secondary' | 'danger' | 'ghost' | { type?: 'primary' | 'secondary' | 'danger' | 'ghost'; group?: string; disable_on_readonly?: boolean }, disable_on_readonly?: boolean): void;
       clear_custom_buttons(): void;
       set_button_label(id: 'save' | 'submit' | 'approve' | 'decline', label: string): void;
       set_button_action(id: string, action: (frm: VfFormContext, context?: VfButtonActionContext) => boolean | void | Promise<boolean | void>): void;
@@ -255,10 +268,18 @@ export function buildVfScriptEditorApiTypings(options: VfScriptEditorSupportOpti
       reset(): void;
       add_row(fieldname: string, row?: Record<string, unknown>): void;
       remove_row(fieldname: string, index: number): void;
+      get_selected(fieldname: string): any[];
+      get_selected(): Record<string, any[]>;
+      set_selected(fieldname: string, rows: Array<object | number>): void;
       next_step(): void;
       prev_step(): void;
       go_to_step(indexOrId: number | string): void;
       set_step_hidden(stepId: string, hidden: boolean): void;
+      is_tabbed(): boolean;
+      go_to_tab(idOrIndex: number | string): void;
+      set_tab_hidden(tabId: string, hidden: boolean): void;
+      current_tab(): string | undefined;
+      remove_rows(fieldname: string, rows: Array<object | number>): void;
       freeze(message?: string): void;
       unfreeze(): void;
       metadata?: VfRuntimeMetadata;

@@ -3,13 +3,13 @@
 export const VALID_FIELD_TYPES = new Set([
     "Data", "Select", "MultiSelect", "Link", "Check", "Int", "Text", "Date", "Float",
     "Password", "Button", "Text Editor", "Code", "Table", "Datetime", "Time",
-    "Signature", "Attach", "Color", "Html"
+    "Signature", "Attach", "Color", "Html", "Currency", "Percent", "Duration"
 ]);
 
 export const VALID_TABLE_CHILD_TYPES = new Set([
     "Data", "Select", "MultiSelect", "Link", "Check", "Int", "Text", "Date", "Float",
     "Password", "Button", "Text Editor", "Datetime", "Time",
-    "Signature", "Attach", "Color"
+    "Signature", "Attach", "Color", "Currency", "Percent", "Duration"
 ]);
 
 export const VALID_INTRO_COLORS = new Set(["blue", "orange", "red", "green", "yellow", "gray"]);

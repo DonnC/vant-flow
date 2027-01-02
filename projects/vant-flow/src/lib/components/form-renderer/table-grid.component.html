@@ -1,4 +1,4 @@
-@if (ctx.getFieldSignal(field.fieldname, 'label')() || field.label || searchable) {
+@if (ctx.getFieldSignal(field.fieldname, 'label')() || field.label || searchable || ticked.size) {
   <div class="mb-1.5 flex items-center justify-between gap-3">
     <div class="vf-label !mb-0">
       {{ ctx.getFieldSignal(field.fieldname, 'label')() || field.label }}
@@ -6,6 +6,11 @@
         <span class="vf-required">*</span>
       }
     </div>
+    @if (selectable && ticked.size && !readOnly()) {
+      <button type="button" class="vf-btn vf-btn--danger vf-btn--sm" (click)="removeTicked()" data-vf-remove-ticked>
+        Remove {{ ticked.size }} {{ ticked.size === 1 ? 'row' : 'rows' }}
+      </button>
+    }
     @if (searchable) {
       <div class="relative flex items-center" data-vf-table-search>
         <svg class="pointer-events-none absolute left-2 text-vf-neutral-400" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
@@ -30,7 +35,11 @@
       <tr class="bg-vf-neutral-50/80 border-b border-vf-neutral-200">
         <th
           class="px-2 py-2 text-xs font-medium text-vf-neutral-400 w-10 text-center">
-          #
+          @if (selectable && visibleRows.length) {
+            <input type="checkbox" class="h-3.5 w-3.5 rounded-sm accent-vf-primary-600 cursor-pointer" aria-label="Tick the rows shown" [checked]="allShownTicked" (change)="toggleShown()" data-vf-tick-all>
+          } @else {
+            #
+          }
         </th>
         @for (col of columns; track col.id) {
           @if (!col.hidden) {
@@ -55,7 +64,15 @@
         @for (entry of visibleRows; track entry.index) {
           <tr class="hover:bg-vf-neutral-50/50 transition-colors group/row">
             <td
-              class="px-2 py-1.5 text-center text-[11px] font-mono text-vf-neutral-400">{{ entry.index + 1 }}
+              class="px-2 py-1.5 text-center text-[11px] font-mono text-vf-neutral-400">
+              @if (selectable) {
+                <label class="inline-flex items-center gap-1 cursor-pointer" [title]="'Row ' + (entry.index + 1)">
+                  <input type="checkbox" class="h-3.5 w-3.5 rounded-sm accent-vf-primary-600 cursor-pointer" [attr.aria-label]="'Tick row ' + (entry.index + 1)" [checked]="isTicked(entry.row)" (change)="toggleRow(entry.row)" data-vf-tick-row>
+                  <span>{{ entry.index + 1 }}</span>
+                </label>
+              } @else {
+                {{ entry.index + 1 }}
+              }
             </td>
             @for (col of columns; track col.id) {
               @if (!col.hidden) {

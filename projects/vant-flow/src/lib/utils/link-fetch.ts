@@ -7,7 +7,7 @@ import { allFields } from './document-tree';
 type Field = DocumentField | TableColumnDef;
 
 /** Types that can copy a value from a linked record. Secrets, files and tables never do. */
-const FILLABLE = new Set(['Data', 'Text', 'Text Editor', 'Code', 'Select', 'MultiSelect', 'Link', 'Url', 'Check', 'Int', 'Float', 'Date', 'Datetime', 'Time', 'Color']);
+const FILLABLE = new Set(['Data', 'Text', 'Text Editor', 'Code', 'Select', 'MultiSelect', 'Link', 'Url', 'Check', 'Int', 'Float', 'Currency', 'Percent', 'Duration', 'Date', 'Datetime', 'Time', 'Color']);
 
 export interface LinkFetchHost {
   frm: VfFormContext;

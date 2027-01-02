@@ -1,12 +1,14 @@
 import { FormGroup, Validators } from '@angular/forms';
 import { WritableSignal, signal, Injectable } from '@angular/core';
-import { DEFAULT_FORM_ACTIONS, DocumentField, DocumentSection, DocumentDefinition, FormActionButton, FormActionsConfig, VfButtonActionContext, VfLinkDataSource, VfLinkRequestObserver, VfMediaHandler, VfSecretHandler, VfMediaResolver } from '../models/document.model';
+import { DEFAULT_FORM_ACTIONS, DocumentField, DocumentSection, DocumentDefinition, FormActionButton, FormActionsConfig, VfButtonActionContext, VfCustomButtonOptions, VfPromptOptions, VfLinkDataSource, VfLinkRequestObserver, VfMediaHandler, VfSecretHandler, VfMediaResolver } from '../models/document.model';
 import { toSecretFormValue } from '../secret-field';
 import { VfCallOptions, VfUtilityService } from './app-utility.service';
 import { VfBuilderState } from './builder-state.service';
-import { applyRowDefaults, defaultFieldValue, isTableField, toMultiSelectValue } from '../utils/field-options';
+import { defaultFieldValue, isTableField, toMultiSelectValue } from '../utils/field-options';
 import { allFields } from '../utils/document-tree';
 import { cached, clearCached } from '../utils/script-cache';
+import { VfTableRows } from './table-rows';
+import { VfFormSteps } from './form-steps';
 
 @Injectable()
 export class VfFormContext {
@@ -22,7 +24,7 @@ export class VfFormContext {
     private valueSetHandler: ((fieldname: string, value: any) => void) | null = null;
 
     public isReadOnly = signal<boolean>(false);
-    public customButtons = signal<{ id: string; label: string; action: (frm: VfFormContext, context?: VfButtonActionContext) => boolean | void | Promise<boolean | void>; type?: string; disable_on_readonly?: boolean }[]>([]);
+    public customButtons = signal<{ id: string; label: string; action: (frm: VfFormContext, context?: VfButtonActionContext) => boolean | void | Promise<boolean | void>; type?: string; disable_on_readonly?: boolean; group?: string }[]>([]);
     public actionsConfig = signal<FormActionsConfig | undefined>(undefined);
 
     // Stepper state
@@ -36,6 +38,19 @@ export class VfFormContext {
     public linkDataSource?: VfLinkDataSource;
     public linkRequestObserver?: VfLinkRequestObserver;
     public linkRefreshSignals = new Map<string, WritableSignal<number>>();
+    private readonly steps = new VfFormSteps({
+        document: () => this.document,
+        index: this.currentStepIndex,
+        hidden: stepId => !!this.getStepSignal(stepId, 'hidden')(),
+        trigger: (event, data) => this.trigger(event, data),
+        scrollToTop: () => this.appUtility.scrollToTop()
+    });
+    private readonly rows = new VfTableRows({
+        values: () => this.formData,
+        columns: fieldname => this.getFieldSignal(fieldname, 'table_fields')() || allFields(this.document).find(f => f.fieldname === fieldname)?.table_fields,
+        trigger: (event, data) => this.trigger(event, data),
+        changed: () => this.valueUpdateSignal.update(n => n + 1)
+    });
     private validationHookDepth = 0;
     private validateHandler?: () => boolean;
     private validateBaseHandler?: () => boolean;
@@ -55,6 +70,7 @@ export class VfFormContext {
         this.document = document;
         this.formData = formData;
         this.metadata = metadata;
+        this.rows.clear();
 
         // Initialize signals
         this.fieldSignals.clear();
@@ -120,8 +136,9 @@ export class VfFormContext {
     /**
      * Script dialogs collect one-off input, so their Password fields stay plain strings for the script to use.
      * The renderer passes a secret handler only when the dialog edits stored record data (table rows).
+     * `title` may be the title, or `{ title, submit_label, cancel_label }` to name the buttons.
      */
-    prompt(fields: DocumentField[], callback?: (values: any) => void, title?: string, read_only: boolean = false, secretHandler?: VfSecretHandler) {
+    prompt(fields: DocumentField[], callback?: (values: any) => void, title?: string | VfPromptOptions, read_only: boolean = false, secretHandler?: VfSecretHandler) {
         return this.appUtility.prompt(
             fields,
             title,
@@ -232,51 +249,29 @@ export class VfFormContext {
         return !metadataId && (!metadataName || metadataName === 'new');
     }
 
-    next_step() {
-        const steps = this.document.is_stepper ? this.document.steps : undefined;
-        const from = this.currentStepIndex();
-        if (!steps || from >= steps.length - 1) return;
-        if (this.trigger('before_step_change', { from, to: from + 1 }) === false) return;
-        const to = this.visibleStepFrom(from + 1, 1);
-        if (to >= 0) this.enterStep(from, to);
+    next_step() { this.steps.next(); }
+
+    prev_step() { this.steps.previous(); }
+
+    go_to_step(indexOrId: number | string) { this.steps.goTo(indexOrId); }
+
+    /** True when the form shows its steps as tabs (`is_tabbed`). */
+    is_tabbed(): boolean { return this.steps.tabbed(); }
+
+    /** Opens a tab by id or index. Fires `before_tab_change` (return false to stay) and `after_tab_change`, with tab ids. */
+    go_to_tab(idOrIndex: number | string) {
+        if (!this.is_tabbed()) { console.warn('[frm] go_to_tab needs a tabbed form; use go_to_step for steps'); return; }
+        this.steps.goTo(idOrIndex);
     }
 
-    prev_step() {
-        const steps = this.document.is_stepper ? this.document.steps : undefined;
-        const from = this.currentStepIndex();
-        if (!steps || from <= 0) return;
-        const to = this.visibleStepFrom(from - 1, -1);
-        if (to >= 0) this.enterStep(from, to);
+    /** Hides or shows a tab of a tabbed form. */
+    set_tab_hidden(tabId: string, hidden: boolean) {
+        if (!this.is_tabbed()) { console.warn('[frm] set_tab_hidden needs a tabbed form; use set_step_hidden for steps'); return; }
+        this.set_step_hidden(tabId, hidden);
     }
 
-    go_to_step(indexOrId: number | string) {
-        const steps = this.document.is_stepper ? this.document.steps : undefined;
-        if (!steps) return;
-        const from = this.currentStepIndex();
-        const to = typeof indexOrId === 'number' ? indexOrId : steps.findIndex(step => step.id === indexOrId);
-        if (to < 0 || to >= steps.length || to === from) return;
-        if (this.getStepSignal(steps[to].id, 'hidden')()) {
-            console.warn(`[frm] cannot jump to hidden step: ${indexOrId}`);
-            return;
-        }
-        if (this.trigger('before_step_change', { from, to }) === false) return;
-        this.enterStep(from, to);
-    }
-
-    /** The first step at or after `index` (or at or before, going back) that is not hidden; -1 when none. */
-    private visibleStepFrom(index: number, direction: 1 | -1): number {
-        const steps = this.document.steps ?? [];
-        for (let at = index; at >= 0 && at < steps.length; at += direction) {
-            if (!this.getStepSignal(steps[at].id, 'hidden')()) return at;
-        }
-        return -1;
-    }
-
-    private enterStep(from: number, to: number) {
-        this.currentStepIndex.set(to);
-        this.trigger('after_step_change', { from, to });
-        this.appUtility.scrollToTop();
-    }
+    /** The id of the open tab in a tabbed form, else undefined. */
+    current_tab(): string | undefined { return this.steps.currentTab(); }
 
     set_step_hidden(stepId: string, hidden: boolean) {
         const s = this.stepSignals.get(stepId);
@@ -289,14 +284,20 @@ export class VfFormContext {
         return () => s ? (s() as any)[prop] : undefined;
     }
 
+    /**
+     * Adds a button to the form's header. The third argument is the style (`'primary'`), or
+     * `{ type, group, disable_on_readonly }`: buttons with the same `group` share one dropdown. Past
+     * `provideVfFlow({ headerButtons })` (3 by default), further buttons go under More.
+     */
     add_custom_button(
         label: string,
         action: (frm: VfFormContext, context?: VfButtonActionContext) => boolean | void | Promise<boolean | void>,
-        type: string = 'secondary',
+        typeOrOptions: string | VfCustomButtonOptions = 'secondary',
         disable_on_readonly: boolean = true
     ) {
-        const id = label.toLowerCase().replace(/\s+/g, '_');
-        const button = { id, label, action, type, disable_on_readonly };
+        const options: VfCustomButtonOptions = typeof typeOrOptions === 'string' ? { type: typeOrOptions, disable_on_readonly } : typeOrOptions;
+        const id = ((options.group ? options.group + ' ' : '') + label).toLowerCase().replace(/\s+/g, '_');
+        const button = { id, label, action, type: options.type ?? 'secondary', disable_on_readonly: options.disable_on_readonly ?? true, group: options.group };
         this.customButtons.update(buttons => buttons.some(b => b.id === id) ? buttons.map(b => b.id === id ? button : b) : [...buttons, button]);
     }
 
@@ -311,32 +312,30 @@ export class VfFormContext {
         }
         this.dynamicIntro.set(null);
         this.customButtons.set([]);
+        this.rows.clear();
         this.isReadOnly.set(false);
         this.valueUpdateSignal.update(n => n + 1);
         this.trigger('refresh');
     }
 
     /** Adds a row; columns the row leaves unset take their defaults, with Today and Now filled in. */
-    add_row(fieldname: string, row: any = {}) {
-        const table = this.formData[fieldname] ??= [];
-        const columns = this.getFieldSignal(fieldname, 'table_fields')() || allFields(this.document).find(f => f.fieldname === fieldname)?.table_fields;
-        applyRowDefaults(row, columns || []);
-        row.idx = table.length;
-        table.push(row);
-        const index = table.length - 1;
-        this.trigger(`${fieldname}_add`, { row, index });
-        this.trigger(fieldname, this.formData[fieldname]);
-        this.valueUpdateSignal.update(n => n + 1);
-    }
+    add_row(fieldname: string, row: any = {}) { this.rows.add(fieldname, row); }
 
-    remove_row(fieldname: string, index: number) {
-        if (!this.formData[fieldname]) return;
-        const row = this.formData[fieldname][index];
-        this.formData[fieldname].splice(index, 1);
-        this.trigger(`${fieldname}_remove`, { row, index });
-        this.trigger(fieldname, this.formData[fieldname]);
-        this.valueUpdateSignal.update(n => n + 1);
-    }
+    remove_row(fieldname: string, index: number) { this.rows.remove(fieldname, index); }
+
+    /** Removes several rows (rows or indexes); each fires `<table>_remove`, then `<table>_remove_rows` once with `{ rows }`. */
+    remove_rows(fieldname: string, rows: Array<object | number>) { this.rows.removeMany(fieldname, rows); }
+
+    /** Ticked rows of a table in table order: `frm.get_selected('items')`; with no name, `{ items: [...] }` for each. */
+    get_selected(): Record<string, any[]>;
+    get_selected(fieldname: string): any[];
+    get_selected(fieldname?: string): any[] | Record<string, any[]> { return this.rows.selected(fieldname); }
+
+    /** Ticks exactly these rows (rows or indexes); an empty list clears. Fires `<table>_select`. */
+    set_selected(fieldname: string, rows: Array<object | number>) { this.rows.tick(fieldname, rows); }
+
+    /** @internal The ticked rows of a table, for its grid. */
+    selection(fieldname: string): WritableSignal<ReadonlySet<object>> { return this.rows.signal(fieldname); }
 
     call(opts: VfCallOptions & { callback?: (r: any) => void }) {
         return this.appUtility.call(opts).then(r => {

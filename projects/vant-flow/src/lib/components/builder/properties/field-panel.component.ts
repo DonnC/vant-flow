@@ -6,6 +6,7 @@ import { VF_REGEX_PRESET_OPTIONS } from '../../../utils/regex-presets';
 import { VfUiPrimitivesModule } from '../../../ui/ui-primitives.module';
 import { VfFieldEdits } from './field-edits';
 import { isTableField } from '../../../utils/field-options';
+import { TOTAL_TYPES } from '../../../utils/number-fields';
 import { VF_TABLE_PAGINATION, tablePageSize, tablePaginates } from '../../../table-pagination';
 import { VF_TABLE_SEARCH, tableSearches } from '../../../table-search';
 import { VfFieldTypeOptions } from './field-type-options.component';
@@ -61,8 +62,9 @@ export class VfFieldPanel {
     { label: 'No Copy', prop: 'no_copy' },
     { label: 'Virtual', prop: 'virtual' },
     { label: 'Hidden', prop: 'hidden' },
+    { label: 'Hide Label', prop: 'hide_label' },
     { label: 'Read Only', prop: 'read_only' },
     { label: 'Hide When Printing', prop: 'print_hide' },
   ];
-  readonly totalToggle = computed(() => ['Int', 'Float'].includes(this.field()?.fieldtype ?? ''));
+  readonly totalToggle = computed(() => TOTAL_TYPES.has(this.field()?.fieldtype ?? ''));
 }

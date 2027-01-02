@@ -18,7 +18,8 @@ import definition from '../../../../../data/examples/example-form-layouts.json';
         </div>
         <fieldset><legend>Form flow</legend>
           <label><input type="radio" name="flow" [checked]="variant() < 2" (change)="setFlow(false)">Continuous form</label>
-          <label><input type="radio" name="flow" [checked]="variant() >= 2" (change)="setFlow(true)">Guided steps</label>
+          <label><input type="radio" name="flow" [checked]="variant() === 2 || variant() === 3" (change)="setFlow(true)">Guided steps</label>
+          <label><input type="radio" name="flow" [checked]="variant() === 4" (change)="variant.set(4)">Tabs</label>
         </fieldset>
         <fieldset><legend>Sections</legend><label><input type="checkbox" [checked]="withNavigation()" (change)="setNavigation($any($event.target).checked)">Section navigation</label></fieldset>
         <fieldset><legend>Preview width</legend><div class="widths"><button type="button" [attr.aria-pressed]="!narrow()" (click)="narrow.set(false)">Wide</button><button type="button" [attr.aria-pressed]="narrow()" (click)="narrow.set(true)">Narrow</button></div>
@@ -27,7 +28,7 @@ import definition from '../../../../../data/examples/example-form-layouts.json';
         <button type="button" class="builder-button" [attr.aria-pressed]="builder()" (click)="builder.set(!builder())">{{ builder() ? 'Show form' : 'Edit in builder' }}</button>
       </aside>
       <main class="preview-area">
-        <div class="caption">{{ variant() >= 2 ? 'Guided steps' : 'Continuous form' }} · {{ withNavigation() ? 'section navigation' : 'normal sections' }}</div>
+        <div class="caption">{{ variant() === 4 ? 'Tabs' : variant() >= 2 ? 'Guided steps' : 'Continuous form' }} · {{ withNavigation() ? 'section navigation' : 'normal sections' }}@if (lastEvent()) { · {{ lastEvent() }} }</div>
         <div class="viewport" [class.narrow]="narrow()" [class.building]="builder()">
           @if (builder()) {
             <vf-builder [initialSchema]="schema()" (schemaChange)="acceptSchema($event)"></vf-builder>
@@ -50,10 +51,12 @@ import definition from '../../../../../data/examples/example-form-layouts.json';
   `]
 })
 export class FormLayoutsDemoComponent {
-  readonly presets = ['Normal sections', 'Sections + navigation', 'Stepper + navigation', 'Stepper only'];
+  readonly presets = ['Normal sections', 'Sections + navigation', 'Stepper + navigation', 'Stepper only', 'Tabs'];
+  /** The last tab or table event a script heard, shown in the caption. */
+  readonly lastEvent = signal('');
   private readonly route = inject(ActivatedRoute);
   private readonly requestedVariant = Number(this.route.snapshot.queryParamMap.get('layout') ?? 1);
-  readonly variant = signal(Number.isInteger(this.requestedVariant) && this.requestedVariant >= 0 && this.requestedVariant <= 3 ? this.requestedVariant : 1);
+  readonly variant = signal(Number.isInteger(this.requestedVariant) && this.requestedVariant >= 0 && this.requestedVariant <= 4 ? this.requestedVariant : 1);
   readonly narrow = signal(this.route.snapshot.queryParamMap.get('width') === 'narrow');
   readonly extra = signal(false);
   readonly builder = signal(false);
@@ -67,17 +70,62 @@ export class FormLayoutsDemoComponent {
     if (this.extra()) for (const step of steps) {
       for (let i = 0; i < 8; i++) step.sections.push({ id: `extra-${step.id}-${i}`, label: ['Equipment checks', 'Measurements', 'Corrective actions', 'Supplier details', 'Related records', 'Compliance checks', 'Calibration records', 'Supporting documentation'][i], columns: [{ id: `extra-col-${step.id}-${i}`, fields: [{ id: `extra-field-${step.id}-${i}`, fieldname: `extra_${step.id}_${i}`, fieldtype: 'Text', label: 'Notes' }] }] });
     }
-    return { ...doc, is_stepper: this.variant() >= 2, show_section_navigator: this.withNavigation(), sections: this.variant() < 2 ? steps.flatMap(step => step.sections) : [], steps: this.variant() >= 2 ? steps : undefined };
+    if (!this.authored()) steps[0].sections.splice(1, 0, ...AMOUNTS_SECTIONS());
+    const stepped = this.variant() >= 2;
+    return { ...doc, is_stepper: stepped, is_tabbed: this.variant() === 4 || undefined, show_section_navigator: this.withNavigation(), sections: stepped ? [] : steps.flatMap(step => step.sections), steps: stepped ? steps : undefined };
   });
   setFlow(guided: boolean) { this.variant.set(guided ? (this.withNavigation() ? 2 : 3) : (this.withNavigation() ? 1 : 0)); }
-  setNavigation(enabled: boolean) { this.variant.set(this.variant() >= 2 ? (enabled ? 2 : 3) : (enabled ? 1 : 0)); }
+  setNavigation(enabled: boolean) { if (this.variant() !== 4) this.variant.set(this.variant() >= 2 ? (enabled ? 2 : 3) : (enabled ? 1 : 0)); }
   acceptSchema(doc: DocumentDefinition) {
     this.authored.set(doc);
-    this.variant.set(doc.is_stepper ? (doc.show_section_navigator ? 2 : 3) : (doc.show_section_navigator ? 1 : 0));
+    this.variant.set(doc.is_tabbed ? 4 : doc.is_stepper ? (doc.show_section_navigator ? 2 : 3) : (doc.show_section_navigator ? 1 : 0));
   }
   changed(event: VfRendererChangeEvent) { Object.assign(this.initialValues, event.data); }
   configure(frm: VfFormContext) {
     frm.add_custom_button('Save draft', context => { context.msgprint('Demo draft retained in this page only.'); return false; }, 'secondary', false);
+    // A prompt with named buttons, acting on the rows ticked in the table.
+    frm.add_custom_button('Remove ticked lines', async context => {
+      const ticked = context.get_selected('lines');
+      if (!ticked.length) { context.msgprint('Tick some lines first.'); return false; }
+      const answer = await context.prompt([{ id: 'why', fieldname: 'why', fieldtype: 'Data', label: 'Why remove them?', mandatory: true }],
+        undefined, { title: `Remove ${ticked.length} line(s)?`, submit_label: 'Remove lines', cancel_label: 'Keep' });
+      if (answer) context.remove_rows('lines', ticked);
+      return false;
+    }, 'secondary', false);
+    // Enough buttons to see the header stay tidy: groups become dropdowns, extras go under More (⋯).
+    for (const name of ['Statement', 'Aging', 'Audit trail']) frm.add_custom_button(name, context => { context.msgprint(name + ' (demo)'); return false; }, { group: 'Reports', disable_on_readonly: false });
+    for (const name of ['Email', 'WhatsApp']) frm.add_custom_button(name, context => { context.msgprint('Share by ' + name + ' (demo)'); return false; }, { group: 'Share', disable_on_readonly: false });
+    for (const name of ['Duplicate', 'Archive', 'Print label']) frm.add_custom_button(name, context => { context.msgprint(name + ' (demo)'); return false; }, 'secondary', false);
+    frm.on('after_tab_change', (move: { from: string; to: string }) => this.lastEvent.set(`tab ${move.from} → ${move.to}`));
+    frm.on('lines_select', (value: { rows: unknown[] }) => this.lastEvent.set(`${value.rows.length} line(s) ticked`));
+    frm.on('lines_remove_rows', (value: { rows: unknown[] }) => this.lastEvent.set(`${value.rows.length} line(s) removed together`));
   }
   submitted(event: VfRendererButtonEvent) { event.frm.msgprint('Demo validation passed. No data was sent.'); }
 }
+
+/** New field types and a table with tickable rows, added to the sample form. */
+const AMOUNTS_SECTIONS = () => [{
+  id: 'amounts', label: 'Amounts and time', columns: [
+    { id: 'amounts-a', fields: [
+      { id: 'f-currency', fieldname: 'currency', fieldtype: 'Select' as const, label: 'Currency', options: 'USD\nZAR\nEUR', default: 'USD' },
+      { id: 'f-quote', fieldname: 'quote_amount', fieldtype: 'Currency' as const, label: 'Quote', options: 'currency', default: 1250.5 },
+      { id: 'f-fee', fieldname: 'call_out_fee', fieldtype: 'Currency' as const, label: 'Call-out fee (always USD)', options: 'USD', read_only: true, default: 45 }
+    ] },
+    { id: 'amounts-b', fields: [
+      { id: 'f-discount', fieldname: 'discount', fieldtype: 'Percent' as const, label: 'Discount', precision: 1, default: 7.5 },
+      { id: 'f-time', fieldname: 'time_on_site', fieldtype: 'Duration' as const, label: 'Time on site', default: 5400, description: 'Type 1h 30m, 90m or 1:30.' },
+      { id: 'f-note', fieldname: 'plain_note', fieldtype: 'Html' as const, label: 'Note', hide_label: true, options: '<p style="font-size:12px;color:#6b7280">This note has no label (hide_label).</p>' }
+    ] }
+  ]
+}, {
+  id: 'lines-section', label: 'Lines', columns: [{ id: 'lines-col', fields: [{
+    id: 'f-lines', fieldname: 'lines', fieldtype: 'Table' as const, label: 'Lines', default: [
+      { item: 'Filter', cost: 12.5, time: 900 }, { item: 'Belt', cost: 30, time: 1800 }, { item: 'Labour', cost: 60, time: 3600 }
+    ],
+    table_fields: [
+      { id: 'c-item', fieldname: 'item', fieldtype: 'Data' as const, label: 'Item', in_list_view: true },
+      { id: 'c-cost', fieldname: 'cost', fieldtype: 'Currency' as const, label: 'Cost', options: 'USD', in_list_view: true },
+      { id: 'c-time', fieldname: 'time', fieldtype: 'Duration' as const, label: 'Time', in_list_view: true }
+    ]
+  }] }]
+}];

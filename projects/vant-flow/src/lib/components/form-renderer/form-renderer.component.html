@@ -24,14 +24,8 @@
         }
       </div>
       <div class="flex flex-wrap items-center justify-end gap-2">
-        <!-- Custom Buttons -->
-        @for (btn of ctx.customButtons(); track btn.id) {
-          <button (click)="onCustomButtonClick(btn)"
-                  [disabled]="disabled || (ctx.isReadOnly() && btn.disable_on_readonly !== false)"
-                  [class]="'shrink-0 ' + getButtonClass(btn.type)">
-            {{ btn.label }}
-          </button>
-        }
+        <!-- Custom buttons: a few shown, groups as dropdowns, the rest under More -->
+        <vf-header-buttons [disabled]="disabled" (pressed)="onCustomButtonClick($event)" />
 
         <!-- Default Actions (shown unless showActions=false) -->
         @if (showActions && (!document.is_stepper || document.is_tabbed)) {

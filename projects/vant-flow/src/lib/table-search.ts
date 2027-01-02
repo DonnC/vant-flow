@@ -2,6 +2,7 @@ import { InjectionToken } from '@angular/core';
 import { DocumentField, TableColumnDef } from './models/document.model';
 import { valueByPath, linkSelectionCache } from './components/fields/link-options';
 import { selectOptionLabel, toMultiSelectValue } from './utils/field-options';
+import { formatDuration } from './utils/number-fields';
 
 /** Whether paged tables offer a search box, unless a field says otherwise. Set through `provideVfFlow({ tableSearch })`. */
 export const VF_TABLE_SEARCH = new InjectionToken<boolean>('VF_TABLE_SEARCH', { providedIn: 'root', factory: () => false });
@@ -41,7 +42,11 @@ export function cellSearchText(column: TableColumnDef, value: unknown): string {
       return `${value} ${linkTitle(column, value)}`;
     case 'Int':
     case 'Float':
+    case 'Currency':
+    case 'Percent':
       return typeof value === 'number' ? `${value} ${value.toLocaleString()}` : String(value);
+    case 'Duration':
+      return `${value} ${formatDuration(value)}`;
     default:
       return typeof value === 'object' ? '' : String(value);
   }

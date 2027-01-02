@@ -12,6 +12,9 @@
 - `Text`
 - `Date`
 - `Float`
+- `Currency`
+- `Percent`
+- `Duration`
 - `Color`
 - `Password`
 - `Button`

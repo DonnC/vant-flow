@@ -42,3 +42,5 @@ export * from './lib/utils/script-editor-support';
 export * from './lib/utils/form-customization';
 export * from './lib/utils/field-options';
 export * from './lib/utils/clipboard';
+export * from './lib/utils/number-fields';
+export { VF_HEADER_BUTTONS, headerLayout } from './lib/header-buttons';

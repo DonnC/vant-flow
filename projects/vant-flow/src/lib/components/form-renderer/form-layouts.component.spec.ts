@@ -29,6 +29,36 @@ describe('Form layout combinations', () => {
       expect(!!fixture.nativeElement.querySelector('.vf-step-footer')).toBe(stepper);
     });
   }
+  it('gives tabbed forms their own calls and events, with tab ids', () => {
+    const form = fixture.componentInstance;
+    form.document = { ...schema(true, false), is_tabbed: true };
+    fixture.detectChanges();
+    const frm = form.ctx;
+    const ids = form.document.steps!.map(step => step.id);
+    const heard: Array<{ from: string; to: string }> = [];
+    frm.on('after_tab_change', (move: { from: string; to: string }) => heard.push(move));
+    expect(frm.is_tabbed()).toBe(true);
+    expect(frm.current_tab()).toBe(ids[0]);
+    frm.go_to_tab(ids[1]);
+    expect(frm.current_tab()).toBe(ids[1]);
+    expect(heard).toEqual([expect.objectContaining({ from: ids[0], to: ids[1] })]);
+    frm.on('before_tab_change', () => false);
+    frm.go_to_tab(0);
+    expect(frm.current_tab()).toBe(ids[1]);
+  });
+
+  it('keeps the tab calls to tabbed forms', () => {
+    const form = fixture.componentInstance;
+    form.document = schema(true, false);
+    fixture.detectChanges();
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    form.ctx.go_to_tab(1);
+    expect(form.ctx.currentStepIndex()).toBe(0);
+    expect(form.ctx.current_tab()).toBeUndefined();
+    expect(warn).toHaveBeenCalled();
+    warn.mockRestore();
+  });
+
   it('shows tabs that open in any order, with one Submit and no Back or Continue, and opens the tab of an invalid field', () => {
     const form = fixture.componentInstance;
     form.document = { ...schema(true, false), is_tabbed: true };

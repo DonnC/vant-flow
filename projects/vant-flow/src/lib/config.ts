@@ -6,6 +6,7 @@ import { VF_PRINT_HANDLER, VfPrintHandler } from './print-handler';
 import { VF_TABLE_PAGINATION, tablePaginationDefaults } from './table-pagination';
 import { VF_TABLE_SEARCH } from './table-search';
 import { VF_PROMPT_PASSWORDS } from './prompt-passwords';
+import { VF_HEADER_BUTTONS } from './header-buttons';
 import { VF_PAGE_BLOCK_TYPES, VfPageBlockType } from './models/page.model';
 import { VF_PLACEHOLDER_HIGHLIGHT, VF_TEXT_HIGHLIGHTS, VfTextHighlight } from './text-highlights';
 import { installVfTheme } from './theme/theme';
@@ -84,6 +85,8 @@ export interface VfFlowConfig {
     pageBlocks?: readonly VfPageBlockType[];
     /** Offer a search box on paged tables unless a field sets `searchable: false`. Off by default. */
     tableSearch?: boolean;
+    /** Custom buttons a form's header shows before the rest go under More (default 3; a narrow form puts them all under ⋯). */
+    headerButtons?: number;
     /** Whether `frm.prompt` may show Password fields (default true). False makes such a prompt fail instead of opening. */
     promptPasswords?: boolean;
 }
@@ -103,6 +106,7 @@ export function provideVfFlow(config?: VfFlowConfig): EnvironmentProviders {
         ...(config?.printHandler ? [{ provide: VF_PRINT_HANDLER, useValue: config.printHandler }] : []),
         ...(config?.tablePagination === undefined ? [] : [{ provide: VF_TABLE_PAGINATION, useValue: tablePaginationDefaults(config.tablePagination) }]),
         ...(config?.tableSearch === undefined ? [] : [{ provide: VF_TABLE_SEARCH, useValue: config.tableSearch }]),
+        ...(config?.headerButtons === undefined ? [] : [{ provide: VF_HEADER_BUTTONS, useValue: config.headerButtons }]),
         ...(config?.promptPasswords === undefined ? [] : [{ provide: VF_PROMPT_PASSWORDS, useValue: config.promptPasswords }]),
         ...(config?.textHighlights ? [{ provide: VF_TEXT_HIGHLIGHTS, useValue: [VF_PLACEHOLDER_HIGHLIGHT, ...config.textHighlights] }] : []),
         ...(config?.pageBlocks ? [{ provide: VF_PAGE_BLOCK_TYPES, useValue: config.pageBlocks }] : []),

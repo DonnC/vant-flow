@@ -1,7 +1,7 @@
 import { Injectable, inject, signal, ApplicationRef, EnvironmentInjector, createComponent } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
-import { DocumentField, VfLinkDataSource, VfLinkRequestObserver, VfMediaHandler, VfMediaResolver, VfSecretHandler } from '../models/document.model';
+import { DocumentField, VfLinkDataSource, VfLinkRequestObserver, VfMediaHandler, VfMediaResolver, VfPromptOptions, VfSecretHandler } from '../models/document.model';
 import { VfFormContext } from './form-context';
 import { relativeDefault } from '../utils/field-options';
 import { VF_HOST_SHOWS_CALL_ERRORS } from '../call-errors';
@@ -82,7 +82,7 @@ export class VfUtilityService {
    */
   prompt(
     fields: DocumentField[],
-    title: string = 'Enter Data',
+    title: string | VfPromptOptions = 'Enter Data',
     readOnly: boolean = false,
     frm: VfFormContext,
     mediaHandler?: VfMediaHandler,
@@ -104,7 +104,10 @@ export class VfUtilityService {
       });
 
       componentRef.instance.fields = fields;
-      componentRef.instance.title = title;
+      const options: VfPromptOptions = typeof title === 'string' ? { title } : (title ?? {});
+      componentRef.instance.title = options.title || 'Enter Data';
+      componentRef.instance.submitLabel = options.submit_label || 'Submit';
+      componentRef.instance.cancelLabel = options.cancel_label || 'Cancel';
       componentRef.instance.values = initialValues;
       componentRef.instance.readOnly = readOnly;
       componentRef.instance.mediaHandler = mediaHandler;

@@ -235,6 +235,21 @@ flowchart LR
 { "fieldname": "conditions", "fieldtype": "Code", "label": "Conditions", "options": "json", "placeholder": "[[\"status\", \"=\", \"Open\"]]" }
 ```
 
+**Amounts, percents and durations.** A Currency field holds an amount; `options` is a fixed code (`USD`) or the name of the field holding the code, so one form can price in several currencies. Percent shows a `%` sign. Both keep `precision` decimals (2 unless set). Duration stores whole seconds and is typed and shown as `1d 2h 30m` (also `90m`, `1:30`, or a number of minutes).
+
+```json
+{ "fieldname": "quote", "fieldtype": "Currency", "label": "Quote", "options": "currency" }
+{ "fieldname": "time_on_site", "fieldtype": "Duration", "label": "Time on site" }
+```
+
+**Ticking table rows.** Rows of an editable table can be ticked (turn it off with `selectable: false`; `selectable: true` also offers it on a read-only table). A built-in button removes the ticked rows. Scripts read them with `frm.get_selected('lines')`, tick rows with `frm.set_selected`, remove several with `frm.remove_rows`, and listen for `lines_select` and `lines_remove_rows`.
+
+**Tabs in scripts.** A tabbed form has its own calls: `frm.go_to_tab(id)`, `frm.set_tab_hidden(id, true)`, `frm.current_tab()`, and the events `before_tab_change` (return false to stay) and `after_tab_change`, each with tab ids (`{ from, to }`). The step calls keep working for older scripts.
+
+**Many buttons stay tidy.** `frm.add_custom_button(label, action, { group: 'Reports' })` puts buttons that share a group in one dropdown. A form's header shows three buttons or groups (set `provideVfFlow({ headerButtons })`) and the rest under a ⋯ menu at the far right; a narrow form puts them all under ⋯, primary buttons kept out first. The menus work from the keyboard: arrows move, Escape closes.
+
+**Dialog buttons.** `frm.prompt(fields, callback, { title, submit_label, cancel_label })` names the two buttons, such as "Remove lines" and "Keep". A field with `hide_label: true` shows without its label (screen readers still get it).
+
 **Help text and colours.** An Html field with `options` is static help: the content shows read-only on the form, and a blank label hides the label row. Put it in a collapsed section to keep long help out of the way. Without `options`, a script fills the Html field. Html fields, Text Editor content and Html page blocks are cleaned before they show (Angular's sanitizer): scripts, event handlers and `javascript:` links are removed, whoever wrote them. A Color field shows a swatch and a hex box and stores `#RRGGBB`.
 
 ```json

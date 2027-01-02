@@ -86,8 +86,8 @@ function searchable(field: DocumentField): DocumentField {
           @if (readOnly) {
             <button (click)="onCancel()" class="vf-btn vf-btn--primary w-full sm:w-auto">Close</button>
           } @else {
-            <button (click)="onCancel()" class="vf-btn">Cancel</button>
-            <button (click)="submit()" class="vf-btn vf-btn--primary">Submit</button>
+            <button (click)="onCancel()" class="vf-btn">{{ cancelLabel }}</button>
+            <button (click)="submit()" class="vf-btn vf-btn--primary">{{ submitLabel }}</button>
           }
         </div>
       </div>
@@ -115,6 +115,8 @@ export class VfPromptModal {
   }
   private preparedFields: DocumentField[] = [];
   @Input() title: string = 'Enter Data';
+  @Input() submitLabel = 'Submit';
+  @Input() cancelLabel = 'Cancel';
   @Input() values: Record<string, any> = {};
   @Input() readOnly: boolean = false;
   @Input() mediaHandler?: VfMediaHandler;

@@ -14,6 +14,7 @@ import { VfUiPrimitivesModule } from '../../ui/ui-primitives.module';
 import { VfAlertBox } from '../shared/alert-box.component';
 import { VfSectionNavigation } from './section-navigation.component';
 import { VfTableGrid } from './table-grid.component';
+import { VfHeaderButtons } from './header-buttons.component';
 import { VfSectionScroller } from './section-scroller';
 import {
   actionButtonClass, applyDependsOn, collectValidationErrors, columnClass, describeFieldError, documentSections, initialFormData,
@@ -25,7 +26,7 @@ import { VfSectionShell } from '../shared/section-shell.component';
 @Component({
   selector: 'vf-renderer',
   standalone: true,
-  imports: [CommonModule, FormsModule, VfField, VfTableGrid, VfUiPrimitivesModule, VfAlertBox, VfSectionNavigation, VfSectionShell],
+  imports: [CommonModule, FormsModule, VfField, VfTableGrid, VfHeaderButtons, VfUiPrimitivesModule, VfAlertBox, VfSectionNavigation, VfSectionShell],
   providers: [VfFormContext],
   templateUrl: './form-renderer.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
