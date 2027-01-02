@@ -270,6 +270,8 @@ export async function allowsAction(result: unknown): Promise<boolean> {
 /** Read-only fields get a click-through overlay, except Link, email and URL values that stay usable. */
 export function showsReadonlyOverlay(field: DocumentField, value: unknown, readOnly: unknown, runtimeRegex: unknown): boolean {
   if (!readOnly) return false;
+  // HTML fields only display content (often links set by scripts); covering them would block those links.
+  if (field.fieldtype === 'Html') return false;
   if (value === undefined || value === null || value === '') return true;
   if (field.fieldtype === 'Link') return false;
   const pattern = typeof runtimeRegex === 'string' && runtimeRegex ? runtimeRegex : field.regex;

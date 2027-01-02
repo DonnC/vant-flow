@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- **Links in an HTML field work on a read-only form.** The transparent cover that stops input on read-only fields
+  no longer covers HTML fields, which only display content, so links a script puts there (such as a list of files)
+  can be clicked.
+
 ## 6.1.0 - 2026-12-30
 
 ### Added
